@@ -64,7 +64,7 @@ class BudgetTests(unittest.TestCase):
 
 class SlotTests(unittest.TestCase):
     def test_slot_runs_and_enforces_budget(self):
-        slot = ROOT / "tools" / "slot"
+        slot = ROOT / "tools" / ("slot.cmd" if sys.platform == "win32" else "slot")
         ok = subprocess.run([str(slot), "--budget", "64,0,8", sys.executable, "-c", "print('ok')"], capture_output=True, text=True)
         self.assertEqual(ok.returncode, 0, ok.stderr)
         self.assertIn("ok", ok.stdout)
