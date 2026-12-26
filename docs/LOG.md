@@ -13,7 +13,7 @@
 
 ### 待完成
 - 当前环境未安装 Blender，尚未生成 `PropsTransit.blend`、`PropsTransit.glb` 或 Issue 要求的四角度构建渲染图。
-- npm registry 当前不可达，`npm test` 尚未完成，待依赖可用后补跑类型检查、框架测试和生产构建。
+- `npm test`、`npm run build` 与 `python tools/check.py --privacy-staged` 已在 Windows 本机通过；检查仅保留仓库既有的 `nailong-local` 警告。
 
 ## 2026-12-26 · 协作与自动化框架补齐
 
