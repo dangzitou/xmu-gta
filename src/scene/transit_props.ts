@@ -22,6 +22,21 @@ export const transitPropPlacements: readonly TransitPropPlacement[] = [
   {kind: 'barrier', x: 10.9, z: -235, side: 1},
 ]
 
+/** Validate a placement table before it mutates the shared collision index or scene. */
+export function validateTransitPropPlacements(placements: readonly TransitPropPlacement[]) {
+  const seen = new Set<string>()
+  for (const placement of placements) {
+    if (!Number.isFinite(placement.x) || !Number.isFinite(placement.z))
+      throw new Error(`Transit prop ${placement.kind} has a non-finite position`)
+    if (placement.side !== undefined && placement.side !== 1 && placement.side !== -1)
+      throw new Error(`Transit prop ${placement.kind} has an invalid side`)
+    const key = `${placement.kind}:${placement.x}:${placement.z}`
+    if (seen.has(key)) throw new Error(`Duplicate transit prop placement ${key}`)
+    seen.add(key)
+  }
+  return placements
+}
+
 const colors = {
   frame: 0x33434a,
   shelter: 0x9db7bd,
@@ -107,6 +122,7 @@ function buildPlacement(p: TransitPropPlacement) {
 
 /** Add the reviewed transport props to the live campus world. */
 export function transitProps(placements: readonly TransitPropPlacement[] = transitPropPlacements) {
+  validateTransitPropPlacements(placements)
   const root = new T.Group()
   root.name = 'Campus • reusable transport props'
   for (const placement of placements) root.add(buildPlacement(placement))
