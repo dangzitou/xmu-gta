@@ -9,6 +9,7 @@
 - 道具使用米制局部坐标、同源地形高程和独立碰撞边界，可通过 `TransitPropPlacement` 在其他校区地块复用。
 - 在 `architecture()` 初始化阶段接入默认示例点位，所有道具保持独立命名，便于后续替换为 Blender 资产或调整点位。
 - `python tools/check.py --privacy-staged` 通过，未引入本机路径、私有素材或参考照片。
+- Windows 验证补充了 `tools/slot.cmd` 与仓库级 `python3.cmd` 入口，框架测试和现有 npm 脚本可复用本机 Python。
 
 ### 待完成
 - 当前环境未安装 Blender，尚未生成 `PropsTransit.blend`、`PropsTransit.glb` 或 Issue 要求的四角度构建渲染图。
