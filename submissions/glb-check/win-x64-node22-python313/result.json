@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "taskId": "glb-check",
+  "toolVersions": {
+    "node": "22.23.4",
+    "python": "3.13.14",
+    "blender": null
+  },
+  "platform": "win32-x64",
+  "outputs": [
+    {
+      "path": "check.json",
+      "sha256": "2822e3f43b241000fbeb54440ce0c67fdfb074805e78cf8a0f07d5eee6943999"
+    }
+  ],
+  "notes": "Fresh run on Node 22 / Python 3.13. check.json: ok=true, 0 errors, 0 warnings (nailong-local warning from earlier submissions no longer present on current main)."
+}
