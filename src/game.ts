@@ -41,6 +41,7 @@ import { shuttleBarrier, updateShuttle } from "./scene/shuttle";
 import { installCampusBuses } from "./scene/campusBus";
 import { installRoadVehicles } from "./scene/roadVehicles";
 import { createMultiplayer, type GameSession } from "./scene/multiplayer";
+import { installPauseMenu } from "./pauseMenu";
 import * as environment from "./world";
 const reportLoad = (pct: number, label: string) => (globalThis as { __XMU_PROGRESS__?: (p: number, l: string) => void }).__XMU_PROGRESS__?.(pct, label);
 const activeSession = (globalThis as { __XMU_SESSION__?: GameSession }).__XMU_SESSION__;
@@ -573,14 +574,61 @@ window.onblur = () => {
   auto = false;
   if (request >= 0 || (exchange && !exchange.committed)) cancelExchange("已中止交接");
 };
-renderer.domElement.onclick = () =>
-  renderer.domElement.requestPointerLock()?.catch(() => {});
+renderer.domElement.onclick = () => {
+  if (!pauseMenu.isOpen()) renderer.domElement.requestPointerLock()?.catch(() => {});
+};
 onmousemove = (e) => {
+  if (pauseMenu.isOpen()) return;
   if (document.pointerLockElement || e.buttons) {
     p.yaw += e.movementX * 0.003;
     pitch = T.MathUtils.clamp(pitch + e.movementY * 0.0025, -0.68, 0.88);
   }
 };
+const WEATHER_NAMES = ["晴天", "雨天", "夜晚"];
+const pauseMenu = installPauseMenu({
+  campus: "xiangan",
+  online: activeSession?.mode === "online",
+  nickname: activeSession?.nickname,
+  pointerLockCanvas: renderer.domElement,
+  getWeatherLabel: () => WEATHER_NAMES[p.mode % 3] ?? "晴天",
+  onOpen: () => {
+    keys.clear();
+    locomotion.reset();
+    auto = false;
+  },
+  onClose: () => {
+    last = performance.now();
+  },
+  onSave: () => {
+    save();
+    return p.status === 3 ? "✓ 报到完成 · 已保存当前进度" : "✓ 已保存当前位置与进度";
+  },
+  onLoad: () => load(),
+  onRespawn: () => {
+    campusBuses.playerState.ridingBusId = null;
+    campusBuses.playerState.requestedStopId = null;
+    campusBuses.playerState.waitingStopId = null;
+    p.ride = false;
+    p.x = plan.spawn.x;
+    p.z = plan.spawn.z;
+    p.yaw = 0;
+    p.heading = 0;
+    p.lx = plan.spawn.x - 0.66;
+    p.lz = plan.spawn.z;
+    speed = vY = pivot = waveUntil = 0;
+    y = level(p.x, p.z);
+    auto = false;
+    say("已回到翔安东门起点");
+  },
+  onCycleWeather: () => {
+    p.mode = (p.mode + 1) % 3;
+    return WEATHER_NAMES[p.mode];
+  },
+  onExit: () => {
+    multiplayer.destroy();
+    location.href = location.pathname;
+  },
+});
 const key = (k: string) => +keys.has(k);
 const approach = (a: number, b: number, d: number) =>
   a + Math.sign(b - a) * Math.min(Math.abs(a - b), d);
@@ -998,7 +1046,7 @@ function frame(dt: number) {
       exchange = undefined;
     }
   }
-  let prompt = "WASD 行走　Shift 跑　点击转视角　H 隐藏";
+  let prompt = "WASD 行走　Shift 跑　点击转视角　ESC 菜单　H 隐藏";
   const nearBike = dist(p.bx, p.bz) <= bikeReach;
   const openBusNear = !p.ride && !busTick.riding ? campusBuses.nearOpenBus(p.x, p.z) : null;
   if (busTick.riding) {
@@ -1051,6 +1099,7 @@ function frame(dt: number) {
   castWeather.value = p.mode;
   light(p.mode, t);
   renderer.render(world, cam);
+  pauseMenu.syncHudHidden(Boolean(hud.hidden));
   if (!sentFirstFrame) {
     sentFirstFrame = true;
     (globalThis as { __XMU_READY__?: () => void }).__XMU_READY__?.();
@@ -1059,6 +1108,12 @@ function frame(dt: number) {
 let sentFirstFrame = false;
 let last = performance.now();
 function run(now: number) {
+  if (pauseMenu.isOpen() && activeSession?.mode !== "online") {
+    last = now;
+    pauseMenu.syncHudHidden(Boolean(hud.hidden));
+    requestAnimationFrame(run);
+    return;
+  }
   const rawDt = now - last;
   // Check the raw frame gap before the physics clock clamps it to 50 ms.
   if (rawDt > 250) exchange?.interruptSample();

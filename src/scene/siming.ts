@@ -10,6 +10,7 @@ import { furongHills } from './furongHills'
 import { renderer, cam as camera } from './engine'
 import { furongWalk } from './furongWalk'
 import { installTransit } from './transit'
+import { installPauseMenu } from '../pauseMenu'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { loadTerrain, sea, lakes, contains } from './simingTerrain'
@@ -224,15 +225,39 @@ for (const [name, side] of [
   hud.querySelector('nav')!.append(button)
 }
 controls[0].click()
+const SIMING_WEATHER = ['晴天', '雨天', '夜晚']
+const pauseMenu = installPauseMenu({
+  campus: 'siming',
+  getWeatherLabel: () => SIMING_WEATHER[mode % 3] ?? '晴天',
+  onCycleWeather: () => {
+    setWeather((mode + 1) % 3)
+    return SIMING_WEATHER[mode]
+  },
+  onRespawn: () => {
+    controls[0]?.click()
+  },
+  onExit: () => {
+    location.href = location.pathname
+  },
+})
 window.addEventListener('keydown', (e) => {
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+  if (pauseMenu.isOpen() || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
   if (e.code === 'KeyT') setWeather((mode + 1) % 3)
-  if (e.code === 'KeyH') hud.hidden = !hud.hidden
+  if (e.code === 'KeyH') {
+    hud.hidden = !hud.hidden
+    pauseMenu.syncHudHidden(Boolean(hud.hidden))
+  }
   if (e.code.startsWith('Digit')) controls[Number(e.key) - 1]?.click()
 })
 let previous = 0
 let canopyShadowAt = Infinity
 function animate(ms: number) {
+  pauseMenu.syncHudHidden(Boolean(hud.hidden))
+  if (pauseMenu.isOpen()) {
+    previous = ms
+    requestAnimationFrame(animate)
+    return
+  }
   const dt = Math.min(0.1, (ms - previous) / 1000)
   previous = ms
   time.value = ms / 1000

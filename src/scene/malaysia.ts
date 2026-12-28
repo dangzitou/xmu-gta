@@ -19,6 +19,7 @@ import { loadPlayer } from './player'
 import { malaysiaLand as land } from './malaysiaTerrain'
 import { plans, obstruction, floor, stops } from './sepangSite'
 import { installTransit } from './transit'
+import { installPauseMenu } from '../pauseMenu'
 import './siming.css'
 
 const playerPromise = loadPlayer()
@@ -132,10 +133,29 @@ const buttons = stops.map(([label, a, b, heading, tilt]) => {
 })
 buttons[0].click()
 const keys = new Set<string>()
+const MY_WEATHER = ['晴天', '阵雨', '夜晚']
+const pauseMenu = installPauseMenu({
+  campus: 'malaysia',
+  getWeatherLabel: () => MY_WEATHER[mode % 3] ?? '晴天',
+  onOpen: () => keys.clear(),
+  onCycleWeather: () => {
+    conditions((mode + 1) % 3)
+    return MY_WEATHER[mode]
+  },
+  onRespawn: () => {
+    buttons[0]?.click()
+  },
+  onExit: () => {
+    location.href = location.pathname
+  },
+})
 window.addEventListener('keydown', (e) => {
-  if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
+  if (pauseMenu.isOpen() || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
   keys.add(e.code)
-  if (e.code === 'KeyH') hud.hidden = !hud.hidden
+  if (e.code === 'KeyH') {
+    hud.hidden = !hud.hidden
+    pauseMenu.syncHudHidden(Boolean(hud.hidden))
+  }
   if (e.code === 'KeyT') conditions((mode + 1) % 3)
   if (/^Digit[1-9]$/.test(e.code)) buttons[+e.key - 1]?.click()
 })
@@ -143,16 +163,25 @@ window.addEventListener('keyup', (e) => keys.delete(e.code))
 window.addEventListener('blur', () => keys.clear())
 const canvas = renderer.domElement
 canvas.style.touchAction = 'none'
-canvas.onpointerdown = (e) => canvas.setPointerCapture(e.pointerId)
+canvas.onpointerdown = (e) => {
+  if (!pauseMenu.isOpen()) canvas.setPointerCapture(e.pointerId)
+}
 canvas.onpointermove = (e) => {
-  if (!canvas.hasPointerCapture(e.pointerId)) return
+  if (pauseMenu.isOpen() || !canvas.hasPointerCapture(e.pointerId)) return
   angle += e.movementX * 0.004
   pitch = T.MathUtils.clamp(pitch - e.movementY * 0.004, -0.75, 0.94)
 }
-canvas.onwheel = (e) => (distance = T.MathUtils.clamp(distance + e.deltaY * 0.005, 1.4, 12))
+canvas.onwheel = (e) => {
+  if (!pauseMenu.isOpen()) distance = T.MathUtils.clamp(distance + e.deltaY * 0.005, 1.4, 12)
+}
 sunshine.set(-0.65, 1.35, 0.54).normalize()
 let last = 0
 renderer.setAnimationLoop((ms) => {
+  pauseMenu.syncHudHidden(Boolean(hud.hidden))
+  if (pauseMenu.isOpen()) {
+    last = ms
+    return
+  }
   const dt = Math.max(0, Math.min(0.1, (ms - last) / 1000))
   last = ms
   const f = +keys.has('KeyW') - +keys.has('KeyS'),
