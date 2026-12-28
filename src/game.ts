@@ -64,7 +64,37 @@ const [player, updateCampus, welcome, campusLife] = await Promise.all([
 ]);
 reportLoad(78, "正在部署南强 1 线金龙纯电公交…");
 const campusBuses = await installCampusBuses(level, campusLife.template);
-const multiplayer = createMultiplayer(activeSession, campusLife.template);
+const multiplayer = createMultiplayer(activeSession, campusLife.template, (sp) => {
+  // Apply server-assigned anti-stacking spawn slot if player hasn't moved far yet.
+  if (p.ride || Math.hypot(p.x - plan.spawn.x, p.z - plan.spawn.z) > 3.2) return;
+  let sx = sp.x;
+  let sz = sp.z;
+  if (obstacle(sx, sz, 0.52, level(sx, sz))) {
+    for (let ring = 1; ring <= 6; ring++) {
+      let found = false;
+      for (let a = 0; a < 12; a++) {
+        const ang = (a / 12) * Math.PI * 2;
+        const cx = sp.x + Math.cos(ang) * ring * 1.4;
+        const cz = sp.z + Math.sin(ang) * ring * 1.4;
+        if (!obstacle(cx, cz, 0.52, level(cx, cz))) {
+          sx = cx;
+          sz = cz;
+          found = true;
+          break;
+        }
+      }
+      if (found) break;
+    }
+  }
+  p.x = sx;
+  p.z = sz;
+  p.yaw = sp.yaw;
+  p.heading = sp.yaw;
+  p.lx = sx - Math.cos(sp.yaw) * 0.66;
+  p.lz = sz + Math.sin(sp.yaw) * 0.66;
+  y = level(sx, sz);
+  vY = 0;
+});
 reportLoad(92, activeSession?.mode === "online" ? "正在连接联机大厅并同步玩家…" : "正在预热光影与第一帧…");
 const viewBudget = new ViewBudget(detectViewHints(renderer.getContext?.()));
 const updateCat = welcomeCat(environment);

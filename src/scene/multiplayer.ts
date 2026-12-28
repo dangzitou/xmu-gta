@@ -3,10 +3,21 @@ import { world } from './engine'
 import { classmate, type StudentPose } from './cast'
 import { cycle } from './transport'
 
+export type SpawnZoneId = 'east-gate' | 'red-tent' | 'sports' | 'dewang'
+
 export type GameSession = {
   mode: 'solo' | 'online'
   nickname: string
+  spawnId?: SpawnZoneId
   wsUrl?: string
+}
+
+export type AssignedSpawn = {
+  id: string
+  label: string
+  x: number
+  z: number
+  yaw: number
 }
 
 type PlayerSnapshot = {
@@ -34,6 +45,7 @@ type RemoteActor = {
   tagCanvas: HTMLCanvasElement
   tagTex: T.CanvasTexture
   lastTagKey: string
+  lastAnimAt: number
   targetX: number
   targetY: number
   targetZ: number
@@ -45,6 +57,16 @@ type RemoteActor = {
   speed: number
   ride: boolean
   busId: string | null
+}
+
+const RENDER_RADIUS = 220
+const TAG_RADIUS = 78
+const FAR_ANIM_RADIUS = 56
+const SEND_INTERVAL_S = 0.095
+const IDLE_HEARTBEAT_S = 2.0
+
+function r2(v: number) {
+  return Math.round(v * 100) / 100
 }
 
 function paintNameTag(canvas: HTMLCanvasElement, name: string, status: '' | 'bike' | 'bus') {
@@ -77,16 +99,16 @@ function makeOnlineHud(selfName: string) {
   const pill = document.createElement('button')
   pill.type = 'button'
   pill.style.cssText =
-    'display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,206,103,.42);background:rgba(12,24,34,.82);backdrop-filter:blur(10px);color:#fff;font:600 12.5px system-ui,sans-serif;cursor:pointer;'
+    'display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:4px;border:1px solid rgba(255,206,103,.42);background:rgba(12,16,26,.84);backdrop-filter:blur(12px);color:#fff;font:600 12.5px system-ui,sans-serif;cursor:pointer;'
   const dot = document.createElement('span')
   dot.style.cssText = 'width:8px;height:8px;border-radius:50%;background:#4be2a8;box-shadow:0 0 8px #4be2a8;'
   const text = document.createElement('span')
-  text.textContent = `在线 1 人 · ${selfName}`
+  text.textContent = `连接联机频道… · ${selfName}`
   pill.append(dot, text)
 
   const panel = document.createElement('div')
   panel.style.cssText =
-    'display:none;margin-top:6px;padding:10px 12px;min-width:168px;max-height:220px;overflow:auto;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(10,18,28,.9);backdrop-filter:blur(12px);'
+    'display:none;margin-top:6px;padding:10px 12px;min-width:190px;max-height:240px;overflow:auto;border-radius:4px;border:1px solid rgba(255,255,255,.16);background:rgba(10,14,24,.92);backdrop-filter:blur(14px);'
   pill.onclick = () => {
     panel.style.display = panel.style.display === 'none' ? 'block' : 'none'
   }
@@ -94,12 +116,20 @@ function makeOnlineHud(selfName: string) {
   document.body.append(box)
 
   return {
-    setStatus(online: boolean, names: string[], hidden: boolean) {
+    setStatus(online: boolean, names: string[], room: number, roomCapacity: number, totalOnline: number, hidden: boolean) {
       box.style.display = hidden ? 'none' : 'block'
       dot.style.background = online ? '#4be2a8' : '#ff7266'
       dot.style.boxShadow = online ? '0 0 8px #4be2a8' : '0 0 8px #ff7266'
-      text.textContent = online ? `在线 ${names.length} 人 · ${selfName}` : '联机已断开'
+      const chan = room > 0 ? `频道 #${room} · ` : ''
+      const totalSuffix = totalOnline > names.length ? `（全服 ${totalOnline} 人）` : ''
+      text.textContent = online ? `${chan}${names.length}/${roomCapacity} 人 · ${selfName}` : '联机已断开'
       panel.replaceChildren()
+      if (online) {
+        const hdr = document.createElement('div')
+        hdr.style.cssText = 'padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.12);font-size:11px;color:#ffc888;letter-spacing:.06em;'
+        hdr.textContent = `当前频道 #${room} · ${names.length}/${roomCapacity} 人${totalSuffix}`
+        panel.append(hdr)
+      }
       for (const n of names) {
         const row = document.createElement('div')
         row.style.cssText = 'padding:3px 0;font-size:12.5px;color:' + (n === selfName ? '#ffcf6b' : '#e8eef2') + ';'
@@ -132,6 +162,7 @@ export type MultiplayerHandle = {
 export function createMultiplayer(
   session: GameSession | undefined,
   studentsTemplate: T.Group | undefined,
+  onSpawn?: (sp: AssignedSpawn) => void,
 ): MultiplayerHandle {
   if (!session || session.mode !== 'online' || typeof WebSocket === 'undefined' || typeof document === 'undefined') {
     return {
@@ -146,14 +177,30 @@ export function createMultiplayer(
   const remotes = new Map<string, RemoteActor>()
   let ws: WebSocket | null = null
   let isConnected = false
+  let room = 1
+  let roomCapacity = 28
+  let totalOnline = 1
   let pendingToast: string | undefined
-  let lastSend = 0
+  let lastSend = -99
+  let lastSentState = { x: 1e9, y: 1e9, z: 1e9, yaw: 1e9, speed: 0, ride: false, busId: null as string | null, mode: 0 }
   let destroyed = false
   let lastHudHidden = false
 
   function refreshHud() {
     const names = [session!.nickname, ...[...remotes.values()].map((r) => r.name)]
-    hud.setStatus(isConnected, names, lastHudHidden)
+    hud.setStatus(isConnected, names, room, roomCapacity, Math.max(totalOnline, names.length), lastHudHidden)
+  }
+
+  function applyState(st: any) {
+    const r = remotes.get(st.id)
+    if (!r) return
+    r.targetX = st.x
+    r.targetY = st.y
+    r.targetZ = st.z
+    r.targetYaw = st.yaw
+    r.speed = st.speed
+    r.ride = Boolean(st.ride)
+    r.busId = st.busId || null
   }
 
   function addRemote(p: PlayerSnapshot) {
@@ -193,6 +240,7 @@ export function createMultiplayer(
       tagCanvas,
       tagTex,
       lastTagKey: p.name + status,
+      lastAnimAt: -1,
       targetX: p.x,
       targetY: p.y,
       targetZ: p.z,
@@ -226,7 +274,19 @@ export function createMultiplayer(
     }
     ws.onopen = () => {
       if (destroyed) return
-      ws!.send(JSON.stringify({ type: 'join', name: session.nickname, ...self }))
+      ws!.send(JSON.stringify({
+        type: 'join',
+        name: session.nickname,
+        spawnId: session.spawnId || 'east-gate',
+        x: r2(self.x),
+        y: r2(self.y),
+        z: r2(self.z),
+        yaw: r2(self.yaw),
+        speed: r2(self.speed),
+        ride: self.ride,
+        busId: self.busId,
+        mode: self.mode,
+      }))
     }
     ws.onmessage = (ev) => {
       if (destroyed) return
@@ -234,27 +294,29 @@ export function createMultiplayer(
       try { msg = JSON.parse(String(ev.data)) } catch { return }
       if (msg.type === 'welcome') {
         isConnected = true
+        room = Number(msg.room) || 1
+        roomCapacity = Number(msg.roomCapacity) || 28
+        totalOnline = Number(msg.online) || 1
+        if (msg.spawn && onSpawn) onSpawn(msg.spawn as AssignedSpawn)
         for (const pl of msg.players || []) addRemote(pl)
-        pendingToast = `已联机进入校园（在线 ${msg.online} 人）`
+        const spLabel = msg.spawn?.label ? ` · 出生点：${msg.spawn.label}` : ''
+        pendingToast = `已进入频道 #${room}（在线 ${msg.roomOnline ?? totalOnline} 人${spLabel}）`
         refreshHud()
       } else if (msg.type === 'join_error') {
         pendingToast = msg.message || '昵称已被占用，请刷新重试'
         isConnected = false
         refreshHud()
       } else if (msg.type === 'join' && msg.player) {
+        totalOnline = Number(msg.online) || totalOnline + 1
         addRemote(msg.player)
         pendingToast = `${msg.player.name} 加入了校园`
         refreshHud()
+      } else if (msg.type === 'states' && Array.isArray(msg.list)) {
+        for (const st of msg.list) applyState(st)
       } else if (msg.type === 'state' && remotes.has(msg.id)) {
-        const r = remotes.get(msg.id)!
-        r.targetX = msg.x
-        r.targetY = msg.y
-        r.targetZ = msg.z
-        r.targetYaw = msg.yaw
-        r.speed = msg.speed
-        r.ride = Boolean(msg.ride)
-        r.busId = msg.busId || null
+        applyState(msg)
       } else if (msg.type === 'leave') {
+        totalOnline = Number(msg.online) || Math.max(1, totalOnline - 1)
         removeRemote(msg.id)
         if (msg.name) pendingToast = `${msg.name} 离开了校园`
         refreshHud()
@@ -290,11 +352,32 @@ export function createMultiplayer(
         started = true
         startJoin(self)
       }
-      if (isConnected && ws && ws.readyState === WebSocket.OPEN && t - lastSend >= 0.055) {
-        lastSend = t
-        ws.send(JSON.stringify({ type: 'state', ...self }))
+      // 10 Hz delta-compressed send; idle players only emit a 0.5 Hz keepalive
+      if (isConnected && ws && ws.readyState === WebSocket.OPEN && t - lastSend >= SEND_INTERVAL_S) {
+        const moved =
+          Math.hypot(self.x - lastSentState.x, self.z - lastSentState.z) >= 0.03 ||
+          Math.abs(self.y - lastSentState.y) >= 0.03 ||
+          Math.abs(self.yaw - lastSentState.yaw) >= 0.025 ||
+          Math.abs(self.speed - lastSentState.speed) >= 0.15 ||
+          self.ride !== lastSentState.ride ||
+          self.busId !== lastSentState.busId ||
+          self.mode !== lastSentState.mode
+        if (moved || t - lastSend >= IDLE_HEARTBEAT_S) {
+          lastSend = t
+          lastSentState = {
+            x: r2(self.x),
+            y: r2(self.y),
+            z: r2(self.z),
+            yaw: r2(self.yaw),
+            speed: r2(self.speed),
+            ride: self.ride,
+            busId: self.busId,
+            mode: self.mode,
+          }
+          ws.send(JSON.stringify({ type: 'state', ...lastSentState }))
+        }
       }
-      const k = Math.min(1, dt * 12)
+      const k = Math.min(1, dt * 11)
       for (const r of remotes.values()) {
         r.x += (r.targetX - r.x) * k
         r.y += (r.targetY - r.y) * k
@@ -304,24 +387,33 @@ export function createMultiplayer(
         while (dy < -Math.PI) dy += Math.PI * 2
         r.yaw += dy * k
 
+        const dPeer = Math.hypot(r.x - self.x, r.z - self.z)
+        const visible = dPeer <= RENDER_RADIUS
+        r.root.visible = visible
+        if (!visible) continue
+
         const inBus = !!r.busId
         r.actor.root.visible = !inBus
         r.bike.visible = !inBus && r.ride
         r.root.position.set(r.x, r.y, r.z)
         r.root.rotation.y = r.yaw
-        if (!inBus) {
+        if (!inBus && (dPeer <= FAR_ANIM_RADIUS || t - r.lastAnimAt >= 0.09)) {
+          r.lastAnimAt = t
           r.pose.seat = r.ride ? new T.Vector3(0, 0.84, -0.14) : undefined
           r.pose.uprightSeat = r.ride
           r.actor.pose(t, Math.abs(r.speed), false, false, undefined, undefined, r.pose)
         }
-        const status: '' | 'bike' | 'bus' = inBus ? 'bus' : r.ride ? 'bike' : ''
-        const tagKey = r.name + status
-        if (tagKey !== r.lastTagKey) {
-          paintNameTag(r.tagCanvas, r.name, status)
-          r.tagTex.needsUpdate = true
-          r.lastTagKey = tagKey
+        r.tag.visible = dPeer <= TAG_RADIUS
+        if (r.tag.visible) {
+          const status: '' | 'bike' | 'bus' = inBus ? 'bus' : r.ride ? 'bike' : ''
+          const tagKey = r.name + status
+          if (tagKey !== r.lastTagKey) {
+            paintNameTag(r.tagCanvas, r.name, status)
+            r.tagTex.needsUpdate = true
+            r.lastTagKey = tagKey
+          }
+          r.tag.position.y = inBus ? 3.55 : r.ride ? 2.45 : 2.18
         }
-        r.tag.position.y = inBus ? 3.55 : r.ride ? 2.45 : 2.18
       }
       const msg = pendingToast
       pendingToast = undefined

@@ -40,28 +40,24 @@ jobs:
       - name: Verify strict CI dist hygiene
         run: python3 tools/check.py --ci --dist
 
-      - name: Package static web and multiplayer relay archive
-        run: |
-          mkdir -p release/web release/server
-          cp -a dist/. release/web/
-          cp server/index.mjs release/server/index.mjs
-          tar -czf xmu-gta-web.tar.gz -C release .
-
-      - name: Upload web artifact
+      - name: Upload web and server artifact
         uses: actions/upload-artifact@v4
         with:
-          name: xmu-gta-web
-          path: xmu-gta-web.tar.gz
+          name: xmu-gta-release
+          path: |
+            dist/
+            server/index.mjs
           retention-days: 3
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Download web artifact
+      - name: Download release artifact
         uses: actions/download-artifact@v4
         with:
-          name: xmu-gta-web
+          name: xmu-gta-release
+          path: release
 
       - name: Configure SSH
         env:
@@ -85,7 +81,7 @@ jobs:
             ssh-keyscan -p "${DEPLOY_PORT:-22}" -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
           fi
 
-      - name: Upload and zero-downtime static swap
+      - name: Incremental rsync deploy and relay sync
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
@@ -98,49 +94,39 @@ jobs:
             exit 0
           fi
           PORT="${DEPLOY_PORT:-22}"
-          scp -i ~/.ssh/deploy_key -P "$PORT" xmu-gta-web.tar.gz "${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/xmu-gta-web.tar.gz"
-          ssh -i ~/.ssh/deploy_key -p "$PORT" "${DEPLOY_USER}@${DEPLOY_HOST}" \
-            "DEPLOY_DIR='${DEPLOY_DIR}' DEPLOY_OWNER='${DEPLOY_OWNER:-${DEPLOY_USER}}' HEALTH_URL='${HEALTH_URL}' bash -s" <<'REMOTE_EOF'
+          SSH_CMD="ssh -i ~/.ssh/deploy_key -p ${PORT} -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
+          SERVER_DIR="$(dirname "$DEPLOY_DIR")/server"
+
+          $SSH_CMD "${DEPLOY_USER}@${DEPLOY_HOST}" "sudo mkdir -p '${DEPLOY_DIR}/assets' '${SERVER_DIR}' && sudo chown -R '${DEPLOY_OWNER:-${DEPLOY_USER}}:${DEPLOY_OWNER:-${DEPLOY_USER}}' '${DEPLOY_DIR}' '${SERVER_DIR}'"
+
+          # Upload hashed assets first (incremental checksum delta) so live visitors never hit 404s.
+          if [ -d "release/dist/assets" ]; then
+            rsync -az --checksum -e "$SSH_CMD" release/dist/assets/ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_DIR}/assets/"
+          fi
+          # Sync remaining static files (cover art, GLBs if changed, index.html) and prune stale chunks.
+          rsync -az --checksum --delete -e "$SSH_CMD" release/dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_DIR}/"
+
+          # Sync multiplayer relay server and restart only when changed.
+          if [ -f "release/server/index.mjs" ]; then
+            rsync -az --checksum -e "$SSH_CMD" release/server/index.mjs "${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/xmu-gta-index.mjs"
+          fi
+
+          $SSH_CMD "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            "DEPLOY_DIR='${DEPLOY_DIR}' SERVER_DIR='${SERVER_DIR}' OWNER='${DEPLOY_OWNER:-${DEPLOY_USER}}' HEALTH_URL='${HEALTH_URL}' bash -s" <<'REMOTE_EOF'
             set -euo pipefail
-            STAGE_DIR="/tmp/xmu-gta-staging"
-            OWNER="${DEPLOY_OWNER:-ubuntu}"
-
-            cleanup() {
-              rm -rf "$STAGE_DIR" /tmp/xmu-gta-web.tar.gz
-            }
-            trap cleanup EXIT
-
-            rm -rf "$STAGE_DIR"
-            mkdir -p "$STAGE_DIR"
-            tar -xzf /tmp/xmu-gta-web.tar.gz -C "$STAGE_DIR"
-            sudo mkdir -p "$DEPLOY_DIR"
-
-            # Copy new hashed assets first so active visitors never see 404s, then swap and prune.
-            if [ -d "$STAGE_DIR/web/assets" ]; then
-              sudo mkdir -p "$DEPLOY_DIR/assets"
-              sudo cp -a "$STAGE_DIR/web/assets/." "$DEPLOY_DIR/assets/"
-            fi
-            sudo cp -a "$STAGE_DIR/web/." "$DEPLOY_DIR/"
-            if command -v rsync >/dev/null 2>&1; then
-              sudo rsync -a --delete "$STAGE_DIR/web/" "$DEPLOY_DIR/"
-            fi
-            sudo chown -R "${OWNER}:${OWNER}" "$DEPLOY_DIR"
-
-            # Sync multiplayer relay server and restart only when changed.
-            if [ -f "$STAGE_DIR/server/index.mjs" ]; then
-              SERVER_DIR="$(dirname "$DEPLOY_DIR")/server"
-              sudo mkdir -p "$SERVER_DIR"
+            if [ -f /tmp/xmu-gta-index.mjs ]; then
               OLD_MP="$(sha256sum "$SERVER_DIR/index.mjs" 2>/dev/null | awk '{print $1}' || true)"
-              NEW_MP="$(sha256sum "$STAGE_DIR/server/index.mjs" | awk '{print $1}')"
+              NEW_MP="$(sha256sum /tmp/xmu-gta-index.mjs | awk '{print $1}')"
               if [ "$OLD_MP" != "$NEW_MP" ]; then
-                sudo cp -a "$STAGE_DIR/server/index.mjs" "$SERVER_DIR/index.mjs"
-                sudo chown -R "${OWNER}:${OWNER}" "$SERVER_DIR"
+                sudo mv /tmp/xmu-gta-index.mjs "$SERVER_DIR/index.mjs"
+                sudo chown "${OWNER}:${OWNER}" "$SERVER_DIR/index.mjs"
                 sudo systemctl restart xmu-gta-mp.service || true
+              else
+                rm -f /tmp/xmu-gta-index.mjs
               fi
             fi
-
             if [ -n "$HEALTH_URL" ]; then
               curl -sf --max-time 15 "$HEALTH_URL" >/dev/null
             fi
-            echo "[Deploy] xmu-gta static deploy complete -> $DEPLOY_DIR"
+            echo "[Deploy] xmu-gta incremental deploy complete -> $DEPLOY_DIR"
           REMOTE_EOF
