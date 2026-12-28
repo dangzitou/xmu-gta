@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
 import {preview} from 'vite'
+import {westWindow} from './stream-bench-window.mjs'
 
 const server=await preview({preview:{host:'127.0.0.1',open:false}})
 let browser
@@ -15,11 +16,13 @@ try{
  })
  const start=Date.now()
  await page.goto(server.resolvedUrls.local[0])
- await page.waitForFunction(()=>document.querySelector('footer')?.innerText.includes('WASD'))
+ // Record early district requests during startup as well as during the walk.
+ await page.evaluate(()=>performance.setResourceTimingBufferSize(1000))
+ await page.locator('#xl-solo').click()
+ await page.waitForFunction(()=>document.querySelector('footer')?.innerText.includes('WASD'),null,{timeout:90000})
  const readyMs=Date.now()-start
  await page.waitForTimeout(3500)
  await page.evaluate(()=>{
-  performance.setResourceTimingBufferSize(1000)
   window.walk=new Promise((resolve,reject)=>{
    const timeout=setTimeout(()=>reject(Error('Walk did not complete within 90 seconds')),90000)
    const frames=[]
@@ -47,9 +50,7 @@ try{
  assert.deepEqual(errors,[])
  assert.deepEqual(size,[1920,1080])
  const elapsedMs=frames.at(-1).end
- assert.ok(west>0&&west+1000<elapsedMs,'Walk must trigger the west district load during measurement')
- // Include any frame spanning the first second of the west request.
- const crossing=frames.filter(f=>f.end>=west&&f.end-f.dt<west+1000)
+ assert.ok(frames.some(f=>f.hud!==frames[0].hud),'Distance to the registration desk never changed')
  const sorted=frames.toSorted((a,b)=>a.dt-b.dt)
  const slow=sorted.slice(-Math.ceil(frames.length/100))
  console.log(JSON.stringify({
@@ -57,7 +58,7 @@ try{
   fps:1000*frames.length/elapsedMs,p95Ms:sorted[Math.ceil(.95*frames.length)-1].dt,
   low1Fps:1000*slow.length/slow.reduce((sum,f)=>sum+f.dt,0),
   over22:frames.filter(f=>f.dt>22).length,worst:sorted.at(-1),
-  westRequestMs:west,westWorst:crossing.reduce((a,b)=>a.dt>b.dt?a:b),
+  ...westWindow(frames,west),
  },(_,v)=>typeof v==='number'?Math.round(v*100)/100:v,2))
 }finally{
  await browser?.close()

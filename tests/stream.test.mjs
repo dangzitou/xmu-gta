@@ -1,6 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {streamDistricts} from '../src/scene/stream.ts'
+import {westWindow} from './stream-bench-window.mjs'
+
+test('west benchmark reports only the part of a startup request observed on the walk',()=>{
+ const frames=[{dt:20,end:20},{dt:690,end:710},{dt:1290,end:2000}]
+ assert.deepEqual(westWindow(frames,-300),{westRequestMs:-300,westSampleMs:700,westWorst:frames[1]})
+ for(const start of [-3500,-1000])
+  assert.deepEqual(westWindow(frames,start),{westRequestMs:start,westSampleMs:0,westWorst:null})
+})
+
+test('west benchmark includes straddling frames but not neighbours outside the window',()=>{
+ const frames=[{dt:1200,end:1200},{dt:300,end:1500},{dt:700,end:2200},{dt:1400,end:3600}]
+ assert.deepEqual(westWindow(frames,1200),{westRequestMs:1200,westSampleMs:1000,westWorst:frames[2]})
+ assert.equal(westWindow(frames,0).westWorst,frames[0])
+ assert.equal(westWindow(frames,2600).westWorst,frames[3])
+ for(const start of [undefined,null,NaN,Infinity,-Infinity])
+  assert.throws(()=>westWindow(frames,start),/Missing CampusWest/)
+ assert.throws(()=>westWindow(frames,2601),/Walk ended/)
+})
 
 const district={
  id:'test',url:'/test.glb',bounds:[[0,10,0,10],[100,110,100,110]],
