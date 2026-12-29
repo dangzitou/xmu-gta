@@ -703,11 +703,11 @@ export async function installCampusBuses(
         const b = rig.state
         const c = Math.cos(b.yaw), s = Math.sin(b.yaw)
         const sampleW = (lx: number, lz: number) => ground(b.x + lx * c + lz * s, b.z - lx * s + lz * c)
-        const fl = sampleW(2.15, -1.01), fr = sampleW(2.15, 1.01)
-        const rl = sampleW(-2.15, -1.01), rr = sampleW(-2.15, 1.01)
-        const targetPitch = Math.atan((fl + fr - rl - rr) / 8.6) - Math.max(-0.042, Math.min(0.042, b.accel * 0.0085))
+        const fl = sampleW(2.28, -1.05), fr = sampleW(2.28, 1.05)
+        const rl = sampleW(-3.32, -0.96), rr = sampleW(-3.32, 0.96)
+        const targetPitch = Math.atan((fl + fr - rl - rr) / 11.2) - Math.max(-0.042, Math.min(0.042, b.accel * 0.0085))
         // Outward centrifugal body roll on turns (left turn +latAccel tilts right side down -> negative X rot).
-        const targetRoll = Math.atan((fl + rl - fr - rr) / 4.04) - Math.max(-0.055, Math.min(0.055, b.latAccel * 0.016))
+        const targetRoll = Math.atan((fl + rl - fr - rr) / 4.02) - Math.max(-0.055, Math.min(0.055, b.latAccel * 0.016))
         rig.pitch += (targetPitch - rig.pitch) * Math.min(1, dt * 7.5)
         rig.roll += (targetRoll - rig.roll) * Math.min(1, dt * 7.5)
 
