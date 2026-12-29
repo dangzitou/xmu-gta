@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import test from 'node:test'
+import * as T from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { batchBusParts } from '../src/scene/busBatch.ts'
 import {
   BUS_CAPACITY,
   NANQIANG_ROUTE,
@@ -240,4 +245,82 @@ test('bus steers front wheels into turns smoothly without jerky heading snaps', 
   }
   assert.ok(maxSteerAbs > 0.14, `expected visible front-wheel steering on roundabout, got maxSteer=${maxSteerAbs.toFixed(3)}`)
   assert.ok(maxYawStep < 0.12, `heading snapped too sharply in 50ms: maxYawStep=${maxYawStep.toFixed(3)}`)
+})
+
+function meshes(root) {
+  const result = []
+  root.traverse(o => { if (o.isMesh) result.push(o) })
+  return result
+}
+
+test('far bus batches the original triangles, wheel offsets and finishes, keeping the four lamps independent', async () => {
+  const bytes = await readFile(new URL('../public/veh/CampusBus.glb', import.meta.url))
+  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+    .parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')
+  const far = scene.getObjectByName('CampusBus_Far')
+  const near = meshes(scene.getObjectByName('CampusBus_Near'))
+  const before = meshes(far)
+  const lamps = before.filter(o => o.material.emissive.getHex())
+  assert.deepEqual(lamps.map(o => o.material.name).sort(),
+    ['CampusBus_Amber', 'CampusBus_DRL', 'CampusBus_Head', 'CampusBus_Tail'])
+
+  batchBusParts(far)
+  assert.deepEqual(meshes(scene.getObjectByName('CampusBus_Near')), near)
+  const after = meshes(far)
+  assert.equal(after.length, 5)
+  for (const lamp of lamps) assert.ok(after.includes(lamp))
+  const { geometry, material } = after.find(o => !lamps.includes(o))
+  assert.ok(material.vertexColors)
+  assert.equal(material.metalnessMap, material.roughnessMap)
+  const { data, width } = material.roughnessMap.image
+  const { position, normal, color, uv } = geometry.attributes
+  const point = (attr, i) => new T.Vector3().fromBufferAttribute(attr, i)
+  let vertex = 0, index = 0
+  for (const o of before) {
+    if (lamps.includes(o)) continue
+    assert.equal(o.material.side, material.side)
+    const g = o.geometry
+    for (const i of g.index.array) assert.equal(geometry.index.array[index++], vertex + i)
+    for (let i = 0; i < g.attributes.position.count; i++, vertex++) {
+      const p = point(g.attributes.position, i).applyMatrix4(o.matrixWorld)
+      const n = point(g.attributes.normal, i).transformDirection(o.matrixWorld)
+      assert.ok(p.distanceTo(point(position, vertex)) < 1e-6, o.name)
+      assert.ok(n.distanceTo(point(normal, vertex)) < 1e-6, o.name)
+      assert.deepEqual(point(color, vertex).toArray(), o.material.color.toArray().map(Math.fround))
+      const pixel = Math.floor(uv.getX(vertex) * width) * 4
+      assert.equal(data[pixel + 1], Math.fround(o.material.roughness))
+      assert.equal(data[pixel + 2], Math.fround(o.material.metalness))
+    }
+  }
+  assert.equal(vertex, position.count)
+  assert.equal(index, geometry.index.count)
+})
+
+test('shelter parts keep separate shadow passes, transparent glass and textured surfaces', () => {
+  const stop = new T.Group()
+  stop.position.set(84, 1, -21)
+  stop.rotation.y = 0.65
+  for (const cast of [false, true]) for (const receive of [false, true]) {
+    for (const x of [-2, 2]) {
+      const part = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial())
+      part.position.x = x
+      part.castShadow = cast
+      part.receiveShadow = receive
+      stop.add(part)
+    }
+  }
+  const glass = new T.Mesh(new T.BoxGeometry(), new T.MeshStandardMaterial({ transparent: true }))
+  const screen = new T.Mesh(new T.PlaneGeometry(), new T.MeshStandardMaterial({ map: new T.Texture() }))
+  stop.add(glass, screen)
+  batchBusParts(stop)
+  assert.equal(stop.children.length, 6)
+  assert.equal(glass.parent, stop)
+  assert.equal(screen.parent, stop)
+  for (const cast of [false, true]) for (const receive of [false, true]) {
+    const batch = stop.children.find(o => o.material.vertexColors && o.castShadow === cast && o.receiveShadow === receive)
+    batch.geometry.computeBoundingBox()
+    assert.equal(batch.geometry.boundingBox.min.x, -2.5)
+    assert.equal(batch.geometry.boundingBox.max.x, 2.5)
+    assert.equal(batch.geometry.index.count, 72)
+  }
 })

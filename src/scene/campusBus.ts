@@ -16,6 +16,7 @@ import {
   type YieldObstacle,
 } from './busRoute'
 import { createBusHud } from './busHud'
+import { batchBusParts } from './busBatch'
 
 type RealActor = ReturnType<typeof classmate>
 
@@ -213,15 +214,8 @@ function buildWaiter(source: T.Group, slot: number, stopSeed: number): WaiterRig
   return { actor, pose, baseX, baseZ, prop, kind, phase: Math.random() * Math.PI * 2, avoidX: 0, avoidZ: 0 }
 }
 
-function buildShelter(stop: StopRuntime, studentsTemplate: T.Group, ground: (x: number, z: number) => number): StopVisual {
-  const def = stop.def
+function shelterFrame(hasBuiltShelter: boolean) {
   const g = new T.Group()
-  g.name = 'BusStop_' + def.id
-  const pos = stopWorldPoint(def, def.shelterOffset)
-  const baseY = ground(pos.x, pos.z)
-  g.position.set(pos.x, baseY, pos.z)
-  // Align local +X along forward road tangent, +Z pointing back away from road (curb is -Z).
-  g.rotation.y = Math.atan2(-def.fz, def.fx)
 
   const frameMat = new T.MeshStandardMaterial({ color: 0x124954, roughness: 0.42, metalness: 0.35 })
   const roofMat = new T.MeshStandardMaterial({ color: 0xf2f0e6, roughness: 0.55 })
@@ -231,7 +225,7 @@ function buildShelter(stop: StopRuntime, studentsTemplate: T.Group, ground: (x: 
   })
   const woodMat = new T.MeshStandardMaterial({ color: 0x8f6239, roughness: 0.72 })
 
-  if (!def.hasBuiltShelter) {
+  if (!hasBuiltShelter) {
     // Grounded curb pad with skirt so sloped verges never expose a floating bottom edge.
     const pad = new T.Mesh(new T.BoxGeometry(5.6, 0.24, 1.48), new T.MeshStandardMaterial({ color: 0xcfc9bd, roughness: 0.88 }))
     pad.position.set(0, -0.04, 0)
@@ -275,12 +269,29 @@ function buildShelter(stop: StopRuntime, studentsTemplate: T.Group, ground: (x: 
   }
 
   // Electronic real-time arrival sign pole placed cleanly outside the 5.2 m shelter roof edge.
-  const poleX = def.hasBuiltShelter ? 0 : 3.5
-  const poleZ = def.hasBuiltShelter ? 0 : -0.15
+  const poleX = hasBuiltShelter ? 0 : 3.5
+  const poleZ = hasBuiltShelter ? 0 : -0.15
   const pole = new T.Mesh(new T.CylinderGeometry(0.045, 0.055, 2.8, 10), frameMat)
   pole.position.set(poleX, 1.4, poleZ)
   pole.castShadow = true
   g.add(pole)
+  const box = new T.Mesh(new T.BoxGeometry(1.16, 0.38, 0.11), frameMat)
+  box.position.set(poleX, 2.55, poleZ)
+  g.add(box)
+  batchBusParts(g)
+  return { frame: g, poleX, poleZ }
+}
+
+function buildShelter(stop: StopRuntime, studentsTemplate: T.Group, ground: (x: number, z: number) => number,
+                      { frame, poleX, poleZ }: ReturnType<typeof shelterFrame>): StopVisual {
+  const def = stop.def
+  const g = frame.clone()
+  g.name = 'BusStop_' + def.id
+  const pos = stopWorldPoint(def, def.shelterOffset)
+  const baseY = ground(pos.x, pos.z)
+  g.position.set(pos.x, baseY, pos.z)
+  // Align local +X along forward road tangent, +Z pointing back away from road (curb is -Z).
+  g.rotation.y = Math.atan2(-def.fz, def.fx)
 
   const ledCanvas = document.createElement('canvas')
   ledCanvas.width = 512
@@ -295,9 +306,6 @@ function buildShelter(stop: StopRuntime, studentsTemplate: T.Group, ground: (x: 
     emissiveIntensity: 1.05,
     roughness: 0.3,
   })
-  const box = new T.Mesh(new T.BoxGeometry(1.16, 0.38, 0.11), frameMat)
-  box.position.set(poleX, 2.55, poleZ)
-  g.add(box)
   const faceF = new T.Mesh(new T.PlaneGeometry(1.1, 0.32), screenMat)
   faceF.position.set(poleX, 2.55, poleZ + 0.058)
   g.add(faceF)
@@ -518,7 +526,11 @@ export async function installCampusBuses(
     ])
     if (!studentsTemplate && stAsset) studentsTemplate = stAsset.scene
     if (studentsTemplate) {
-      for (const st of stops) stopVisuals.push(buildShelter(st, studentsTemplate, ground))
+      const shelter = shelterFrame(false), sign = shelterFrame(true)
+      for (const st of stops) {
+        stopVisuals.push(buildShelter(st, studentsTemplate, ground, st.def.hasBuiltShelter ? sign : shelter))
+      }
+      batchBusParts(asset.scene.getObjectByName('CampusBus_Far')!)
       buses.forEach((b, i) => rigs.push(buildBusRig(asset.scene, studentsTemplate!, b, i)))
     }
   }

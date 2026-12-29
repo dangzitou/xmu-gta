@@ -1304,6 +1304,9 @@ function frame(dt: number) {
   resetActors = false;
   castWeather.value = p.mode;
   light(p.mode, t);
+  // Queue the initial scene's shaders together once the sky and lights are
+  // set. This includes the hidden cars that rotate in on the next lap.
+  if (!sentFirstFrame) renderer.compile?.(world, cam);
   renderer.render(world, cam);
   pauseMenu.syncHudHidden(Boolean(hud.hidden));
   if (!sentFirstFrame) {
