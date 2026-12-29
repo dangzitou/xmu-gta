@@ -1,5 +1,6 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { enterSolo } from "./arrivalBrowser.mjs";
 const browser = await chromium.launch({
   channel:
     process.env.BROWSER_CHANNEL ||
@@ -13,6 +14,7 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("http://127.0.0.1:5187");
+  await enterSolo(page);
   await page.waitForFunction(() =>
     document.querySelector("footer").innerText.includes("WASD"),
   );

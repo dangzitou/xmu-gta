@@ -25,7 +25,8 @@ await withArrival(async ({k,tick,save,stored,open,restore,prompt,until}) => {
   await until(async()=> !(await prompt()).includes('收手'),'release')
   await k.down('Shift')
   await k.down('w')
-  await at(s=>s.z<=-70.7,'bike',1500,8)
+  // The parked bike's 0.26 m clearance plus the 0.43 m character radius stops the walk at z=-70.36.
+  await at(s=>s.z<=-70.3,'bike',1500,8)
   await k.up('w')
   await k.up('Shift')
   await tick(40)

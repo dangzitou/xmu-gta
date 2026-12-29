@@ -50,7 +50,7 @@ await withArrival(async ({k,tick,save,stored,restore,prompt,until}) => {
     }
     console.log(branch,a.status,a.helper,a.z)
   }
-  // Stone plinth at the east gate, plus the 43 cm character radius.
+  // East gate turnstile edge at x=9.778 plus the 43 cm character radius.
   await restore({...gate,x:10.84,z:0,lx:10.426,lz:.32,status:2,helper:-1})
   await k.press('b')
   await k.press('b')
@@ -59,7 +59,7 @@ await withArrival(async ({k,tick,save,stored,restore,prompt,until}) => {
   await tick(120)
   await k.up('a')
   const wall=await save()
-  assert.ok(wall.x >= 9.805 - 1e-6 && wall.x < 9.86, 'walk through wall '+wall.x)
+  assert.ok(wall.x >= 10.208 - 1e-6 && wall.x < 10.26, 'walk through wall '+wall.x)
   assert.ok(Math.abs(wall.z)<.001)
   await k.down('d')
   await until(async()=> (await save()).x > 10.6,'step away from plinth',75,5)

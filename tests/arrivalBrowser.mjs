@@ -11,6 +11,12 @@ export function launchBrowser() {
   return chromium.launch({ executablePath, channel, args: process.env.ARRIVAL_SOFTWARE === '1' ? ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] : ['--enable-gpu'] })
 }
 
+// The launcher gates the game bundle; wait for solo entry before game readiness.
+export async function enterSolo(page) {
+  const solo = page.locator('#xl-solo')
+  if (await solo.count()) await solo.click()
+}
+
 // Software rendering thousands of intermediate frames is optional. This mode
 // still executes the production loop and draw traversal. Never use for timing.
 export function sampleFrames() {
@@ -74,6 +80,7 @@ export async function withArrival(test, options = {}) {
     }
     async function open() {
       await page.goto(server.resolvedUrls.local[0])
+      await enterSolo(page)
       await page.waitForFunction(()=>window.readyForFrame?.(), null, {polling:50,timeout:40000})
       await tick(2)
       assert.match(await prompt(), /WASD/)

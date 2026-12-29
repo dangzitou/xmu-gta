@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { enterSolo } from "./arrivalBrowser.mjs";
 const browser = await chromium.launch({
   channel: "chrome",
   args: ["--enable-gpu", "--use-angle=metal"],
@@ -9,6 +10,7 @@ page.on("pageerror", console.error);
 console.log(browser.version());
 for (let run = 0; run < 2; run++) {
   await page.goto("http://localhost:4187");
+  await enterSolo(page);
   await page.waitForFunction(() =>
     document.querySelector("footer")?.innerText.includes("WASD"),
   );

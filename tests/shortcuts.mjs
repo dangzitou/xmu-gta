@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
+import { enterSolo } from "./arrivalBrowser.mjs";
 
 const server = await preview({ preview: { host: "127.0.0.1", open: false } });
 let browser;
@@ -15,6 +16,7 @@ try {
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   await page.goto(server.resolvedUrls.local[0]);
+  await enterSolo(page);
   await page.waitForFunction(() => document.querySelector("footer")?.innerText.includes("WASD"));
   const k = page.keyboard;
   const slot = () => page.evaluate(() => JSON.parse(localStorage.getItem("jingxian1")));
@@ -52,8 +54,12 @@ try {
   await k.up("Shift");
   await page.waitForTimeout(600);
   assert.equal((await save()).status, 0);
+  // Escape toggles the pause menu without accepting the offer.
   await k.press("Escape");
-  assert.equal((await save()).status, 0, "Escape declined the offer");
+  assert.equal(await page.locator("#xmu-pause-overlay").getAttribute("aria-hidden"), "false");
+  await k.press("Escape");
+  assert.equal(await page.locator("#xmu-pause-overlay").getAttribute("aria-hidden"), "true");
+  assert.equal((await save()).status, 0, "Pausing did not accept the offer");
   await k.press("e");
   await page.waitForFunction(() => document.querySelector("aside").innerText.includes("同伴"));
   // Reload the unanswered offer and take the other branch.

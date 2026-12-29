@@ -1,5 +1,6 @@
 // Run under tools/slot. Arguments: [game URL or /tests/terrain.html URL] [seconds] [--swiftshader]
 import { chromium } from 'playwright-core'
+import { enterSolo } from '../arrivalBrowser.mjs'
 
 const args = process.argv.slice(2)
 const [address = 'http://127.0.0.1:5187/', duration = '60'] = args.filter(a => a !== '--swiftshader')
@@ -24,6 +25,7 @@ try {
   })
   async function run() {
     await page.goto(url.href, { timeout: 90000 })
+    if (!preview) await enterSolo(page)
     await page.waitForFunction(preview => preview ? typeof window.captureTerrain === 'function'
       : document.querySelector('footer')?.textContent.includes('WASD'), preview, { timeout: 90000 })
 

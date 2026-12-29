@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
+import { enterSolo } from './arrivalBrowser.mjs'
 const server = await createServer({ server: { host: '127.0.0.1', open: false } })
 let browser
 try {
@@ -25,6 +26,7 @@ try {
     await route.continue()
   })
   await page.goto(server.resolvedUrls.local[0])
+  await enterSolo(page)
   await page.waitForFunction(() => document.querySelector('footer')?.innerText.includes('WASD'))
   const report = await page.evaluate(async () => {
     const { world, obstacle } = await import('/src/world.ts')

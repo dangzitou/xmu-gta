@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {preview} from 'vite'
-import {launchBrowser} from './arrivalBrowser.mjs'
+import {enterSolo,launchBrowser} from './arrivalBrowser.mjs'
 
 function timings(deltas) {
   const a = [...deltas].sort((x,y)=>x-y)
@@ -19,6 +19,7 @@ assert.deepEqual(timings(Array.from({length:100},(_,i)=>i+1)),
 async function sample(page, url, run, warm) {
   const start = page.waitForResponse(r=>r.url().endsWith('/char/Welcome.glb') && r.ok())
   await page.goto(url)
+  await enterSolo(page)
   await start
   await page.waitForFunction(()=>document.querySelector('footer')?.textContent.includes('WASD'),
     null,{polling:60,timeout:90000})

@@ -1,6 +1,6 @@
 // python3 tools/slot --budget 2800,1500,480 node tests/interaction-prompts.mjs
 import assert from "node:assert/strict";
-import { fixedClock, launchBrowser, sampleFrames } from "./arrivalBrowser.mjs";
+import { enterSolo, fixedClock, launchBrowser, sampleFrames } from "./arrivalBrowser.mjs";
 import { createServer } from "vite";
 
 const server = await createServer({ server: { host: "127.0.0.1", open: false } });
@@ -14,6 +14,7 @@ try {
   await page.addInitScript(fixedClock, 60);
   if (process.env.ARRIVAL_FAST === "1") await page.addInitScript(sampleFrames);
   await page.goto(server.resolvedUrls.local[0]);
+  await enterSolo(page);
   await page.waitForFunction(() => window.readyForFrame?.(), null, { polling: 50, timeout: 90000 });
   await page.evaluate(() => window.advance(3));
   const results = await page.evaluate(async () => {
@@ -42,7 +43,8 @@ try {
     const near = await attempt(10.82, -69.1, 10.82, -71.6);
     // The direct segment cuts across the corner of the east gate's plinth.
     const corner = await attempt(9, 3.25, 9.85, 1.75);
-    const parked = await attempt(10.7, 0, 9.77, 0);
+    // 5 mm clear of the east gate turnstile edge at x=9.778.
+    const parked = await attempt(10.7, 0, 10.173, 0);
     const car = world.children.find(o => o.userData.ready && o.position.x > 0);
     const occupied = await attempt(1, car.position.z, car.position.x, car.position.z);
     const exit = await attempt(1, car.position.z, 1, car.position.z, true);
@@ -76,7 +78,7 @@ try {
     const arrived = handoff(1.15);
     const farBox = handoff(1.15,true);
     const lostOwn = handoff(1.15,true,true);
-    // At x=9.77 there is only 5 mm of spare clearance beside the plinth.
+    // At x=10.173 there is only 5 mm of spare clearance beside the turnstile.
     // A rejected turn must not leave the front or rear wheel inside it.
     async function steer(x, drive, turn, escape) {
       const mounted = await attempt(10.7, 0, x, 0);
@@ -94,9 +96,9 @@ try {
       key("keyup", escape);
       return { riding: mounted.riding, hits, heading: pose.heading, travel: save().z - pose.z };
     }
-    const forward = await steer(9.77, "KeyW", "KeyD", "KeyW");
-    const reverse = await steer(9.77, "KeyS", "KeyD", "KeyS");
-    const backOut = await steer(9.77, "KeyW", "KeyA", "KeyS");
+    const forward = await steer(10.173, "KeyW", "KeyD", "KeyW");
+    const reverse = await steer(10.173, "KeyS", "KeyD", "KeyS");
+    const backOut = await steer(10.173, "KeyW", "KeyA", "KeyS");
     const open = await steer(10.82, "KeyW", "KeyD", "KeyW");
     // Only the front (or rear) wheel reaches the traffic entry at z=-8.
     // Reuse a live car at the loop boundary instead of waiting for a full lap.
