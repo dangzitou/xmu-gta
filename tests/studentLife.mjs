@@ -55,6 +55,8 @@ try {
         lz: z,
       })
       press('L')
+      if (!document.querySelector('#toast').textContent.includes('已回到'))
+        throw Error('Rejected test save at ' + [x, z])
       await frame()
     }
     // A student at (12.64,21.15) stands on the first proposed dismount side.
@@ -95,9 +97,9 @@ try {
     const athletes = () => world.children.filter((o) => o.name.startsWith('Track')).length
     const count = athletes()
     for (const i of [0, 2, 4, 6]) inspect(track(i), 0.32)
-    // The East Gate is still inside the stadium loading radius. Go down
-    // Qunxian East Road to verify an actual unload before returning.
-    await spawn(-220, -332)
+    // At the highest view budget the stadium stays mounted for 150 * 12 m.
+    // The southwest corner is over 1,850 m from its nearest bounds.
+    await spawn(-600, -2050)
     await frame()
     const unloaded = !sportsMounted.value && athletes() === 0
     await spawn(10.84, 26.35)

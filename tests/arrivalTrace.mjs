@@ -106,7 +106,8 @@ function instrument(code, id) {
   edit('function run(now: number) {',
     'const trace = window.arrivalTrace = ('+probe.toString()+')('+manual+');\n'+
     'function run(now: number) { trace.gapMs=Math.max(0,now-last);')
-  edit('requestAnimationFrame(run);','if (trace.live) requestAnimationFrame(run);',2)
+  // Initial frame, paused loop and running loop must all yield to replay.
+  edit('requestAnimationFrame(run);','if (trace.live) requestAnimationFrame(run);',3)
   return code
 }
 

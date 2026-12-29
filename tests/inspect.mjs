@@ -53,9 +53,15 @@ try {
           "CampusB_Foot" + (s > 0 ? "L" : "R"),
         );
         foot.getWorldPosition(target);
+        // As in castMotion, the highest corner of the rotating 35 x 80 mm
+        // pedal supports the sole. The ankle offset scales with the rig.
+        let top = -Infinity;
+        for (const y of [-0.0175, 0.0175])
+          for (const z of [-0.04, 0.04])
+            top = Math.max(top, 0.34 + (s * 0.16 + y) * Math.cos(a) - z * Math.sin(a));
         const expected = new V(
           0.167 * s,
-          0.449 + s * 0.16 * Math.cos(a),
+          top + 0.088 * actor.rig.scale.y,
           s * 0.16 * Math.sin(a) - 0.066,
         );
         pedalError = Math.max(pedalError, target.distanceTo(expected));
