@@ -1,5 +1,6 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
+import { enterGame } from "./arrivalBrowser.mjs";
 const browser = await chromium.launch({
   channel:
     process.env.BROWSER_CHANNEL ||
@@ -12,10 +13,7 @@ try {
   });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("http://127.0.0.1:5187");
-  await page.waitForFunction(() =>
-    document.querySelector("footer").innerText.includes("WASD"),
-  );
+  await enterGame(page, "http://127.0.0.1:5187");
   const result = await page.evaluate(async () => {
     const { world, renderer, V } = await import("/src/world.ts");
     const { human, loadCast } = await import("/src/scene/cast.ts");

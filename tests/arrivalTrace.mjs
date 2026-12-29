@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
-import { launchBrowser, sampleFrames } from './arrivalBrowser.mjs'
+import { enterGame, launchBrowser, sampleFrames } from './arrivalBrowser.mjs'
 
 const [, , mode = '--auto', arg] = process.argv
 const manual = mode === '--record', replay = mode === '--replay'
@@ -155,7 +155,7 @@ try {
   const errors=[]
   page.on('pageerror',e=>{ errors.push(e.message); console.error(e.message) })
   if (!manual && process.env.ARRIVAL_FAST==='1') await page.addInitScript(sampleFrames)
-  await page.goto(server.resolvedUrls.local[0])
+  await enterGame(page,server.resolvedUrls.local[0],{readyForFrame:true})
   await page.waitForFunction(()=>!!window.arrivalTrace,null,{timeout:45000})
   if (manual) {
     console.log('请在游戏窗口中操作，'+seconds+' 秒后结束采集。仅记录游戏操作和场景状态。')

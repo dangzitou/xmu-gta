@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {createServer} from 'vite'
-import {launchBrowser,fixedClock,sampleFrames} from './arrivalBrowser.mjs'
+import {enterGame,launchBrowser,fixedClock,sampleFrames} from './arrivalBrowser.mjs'
 
 const out = '.work/arrival-looks'
 await mkdir(out,{recursive:true})
@@ -17,8 +17,7 @@ try {
   page.on('pageerror',e=>errors.push(e.message))
   await page.addInitScript(fixedClock,60)
   await page.addInitScript(sampleFrames)
-  await page.goto(server.resolvedUrls.local[0])
-  await page.waitForFunction(()=>window.readyForFrame?.(),null,{polling:50,timeout:90000})
+  await enterGame(page,server.resolvedUrls.local[0],{readyForFrame:true})
   await page.evaluate(()=>window.advance(3))
   await page.keyboard.press('k')
   await page.evaluate(()=>{

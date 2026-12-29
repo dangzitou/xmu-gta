@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { preview } from "vite";
+import { enterGame } from "./arrivalBrowser.mjs";
 
 const server = await preview({ preview: { host: "127.0.0.1", open: false } });
 let browser;
@@ -14,8 +15,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
-  await page.goto(server.resolvedUrls.local[0]);
-  await page.waitForFunction(() => document.querySelector("footer")?.innerText.includes("WASD"));
+  await enterGame(page, server.resolvedUrls.local[0]);
   const k = page.keyboard;
   const slot = () => page.evaluate(() => JSON.parse(localStorage.getItem("jingxian1")));
   const save = async () => {
@@ -54,6 +54,9 @@ try {
   assert.equal((await save()).status, 0);
   await k.press("Escape");
   assert.equal((await save()).status, 0, "Escape declined the offer");
+  // The pause menu (#107) swallows gameplay keys while open; close it so E reaches the game.
+  await k.press("Escape");
+  await page.waitForFunction(() => !document.querySelector("#xmu-pause-overlay.is-open"), null, { timeout: 15000 });
   await k.press("e");
   await page.waitForFunction(() => document.querySelector("aside").innerText.includes("同伴"));
   // Reload the unanswered offer and take the other branch.

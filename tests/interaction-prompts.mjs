@@ -1,6 +1,6 @@
 // python3 tools/slot --budget 2800,1500,480 node tests/interaction-prompts.mjs
 import assert from "node:assert/strict";
-import { fixedClock, launchBrowser, sampleFrames } from "./arrivalBrowser.mjs";
+import { enterGame, fixedClock, launchBrowser, sampleFrames } from "./arrivalBrowser.mjs";
 import { createServer } from "vite";
 
 const server = await createServer({ server: { host: "127.0.0.1", open: false } });
@@ -13,8 +13,7 @@ try {
   page.on("pageerror", e => errors.push(e.message));
   await page.addInitScript(fixedClock, 60);
   if (process.env.ARRIVAL_FAST === "1") await page.addInitScript(sampleFrames);
-  await page.goto(server.resolvedUrls.local[0]);
-  await page.waitForFunction(() => window.readyForFrame?.(), null, { polling: 50, timeout: 90000 });
+  await enterGame(page, server.resolvedUrls.local[0], { readyForFrame: true });
   await page.evaluate(() => window.advance(3));
   const results = await page.evaluate(async () => {
     const { world, obstacle } = await import("/src/world.ts");

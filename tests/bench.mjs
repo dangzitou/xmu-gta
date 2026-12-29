@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { enterGame } from "./arrivalBrowser.mjs";
 const browser = await chromium.launch({
   channel: "chrome",
   args: ["--enable-gpu", "--use-angle=metal"],
@@ -8,10 +9,7 @@ const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } }),
 page.on("pageerror", console.error);
 console.log(browser.version());
 for (let run = 0; run < 2; run++) {
-  await page.goto("http://localhost:4187");
-  await page.waitForFunction(() =>
-    document.querySelector("footer")?.innerText.includes("WASD"),
-  );
+  await enterGame(page, "http://localhost:4187");
   console.log(
     "first frame",
     await page.evaluate(() => {

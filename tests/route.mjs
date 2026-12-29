@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { enterGame } from "./arrivalBrowser.mjs";
 
 const browser = await chromium.launch({
   channel: "chrome",
@@ -19,8 +20,7 @@ const wait = (n) => page.waitForTimeout(n),
     );
 const until = async (expr) =>
   page.waitForFunction(expr, null, { timeout: 85000 });
-await page.goto("http://localhost:4187/");
-await until(() => document.querySelector("footer").innerText.includes("WASD"));
+await enterGame(page, "http://localhost:4187/");
 const snap = async (name) => {
   await page.screenshot({ path: "tests/" + name + ".png" });
   await log();

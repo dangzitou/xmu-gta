@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { enterGame } from "./arrivalBrowser.mjs";
 const browser = await chromium.launch({
   channel: "chrome",
   args: ["--enable-gpu", "--use-angle=metal"],
@@ -19,15 +20,12 @@ async function drag(dx, dy = 0) {
   await wait(330);
 }
 try {
-  await page.goto("http://localhost:4187/");
-  await page.waitForFunction(() =>
-    document.querySelector("footer").innerText.includes("WASD"),
-  );
+  await enterGame(page, "http://localhost:4187/");
   await press("h");
   await drag(-96, -15);
   await shot("frontal");
   await page.reload();
-  await page.waitForFunction(()=>document.querySelector("footer").innerText.includes("WASD"))
+  await page.waitForFunction(()=>document.querySelector("footer").innerText.includes("WASD"),null,{timeout:90000})
   await k.down("Shift");
   await k.down("w");
   await page.waitForFunction(() =>

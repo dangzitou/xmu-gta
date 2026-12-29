@@ -45,6 +45,26 @@ export function fixedClock(hz) {
   }
 }
 
+// The production launcher gates the game chunk behind a click. Scripts must
+// enter through the solo button, mirroring what a player does. Reused so every
+// test fixes the entry in one place (see issue #104, fixed in stream-bench
+// by #101).
+export async function enterGame(page, url, wait = {}) {
+  await page.goto(url)
+  const solo = page.locator('#xl-solo')
+  if (await solo.count()) {
+    await solo.click()
+  } else {
+    // Campus deep links (?campus=) start without a launcher.
+    await page.waitForFunction(() => !document.querySelector('#xmu-launcher'), null, {timeout: 10000}).catch(() => {})
+  }
+  if (wait.readyForFrame) {
+    await page.waitForFunction(() => window.readyForFrame?.(), null, {polling: 50, timeout: 40000})
+  } else {
+    await page.waitForFunction(() => document.querySelector('footer')?.innerText.includes('WASD'), null, {timeout: 90000})
+  }
+}
+
 export async function withArrival(test, options = {}) {
   const server = await preview({preview:{host:'127.0.0.1',open:false,port:0},build:{outDir:options.dist || 'dist'}})
   let browser
@@ -73,8 +93,7 @@ export async function withArrival(test, options = {}) {
       throw Error(label+' timed out: '+await prompt()+' '+JSON.stringify(await save()))
     }
     async function open() {
-      await page.goto(server.resolvedUrls.local[0])
-      await page.waitForFunction(()=>window.readyForFrame?.(), null, {polling:50,timeout:40000})
+      await enterGame(page, server.resolvedUrls.local[0], {readyForFrame: true})
       await tick(2)
       assert.match(await prompt(), /WASD/)
     }
