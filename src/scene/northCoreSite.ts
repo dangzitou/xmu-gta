@@ -1,12 +1,13 @@
 import plan from './northCore.json'
-import type {Pad} from './landform'
+import {polygonDistance,type Pad,type Point} from './landform'
 
 export function northPads(grade:(x:number,z:number)=>number):Pad[]{
  return [
   {id:'AQ',bounds:[348,489,-992,-891],height:grade(408,-942),transition:20},
   {id:'SWIM',bounds:[327,484,-829,-747],height:grade(397,-786),transition:6},
   {id:'AIR',bounds:[58,125,-938,-832],height:grade(92,-885),transition:8},
-  {id:'CAN',bounds:[379,465,-1122,-1049],height:grade(425,-1080),transition:8},
+  // Stop before the northern dorm ramps and keep the road grade at the bend.
+  {id:'CAN',bounds:[372,465,-1137,-1049],height:grade(425,-1080),transition:16,roadBlend:4},
   {id:'EXP',bounds:[290,346,-1215,-1189],height:grade(320,-1203),transition:12},
   {id:'LA1',bounds:[89,155,-1270,-1186],height:grade(126,-1224),transition:10},
   {id:'LA2',bounds:[174,237,-1216,-1171],height:grade(205,-1196),transition:12},
@@ -26,6 +27,19 @@ export function intersects(q:Zone,x:number,z:number,r:number){
  return du*du+dv*dv<=r*r
 }
 
+// Keep the recess behind the piers open, including when loading an old save.
+const annex=plan.annex.outline.map<Point>(([x,west])=>[x,-west])
+const piers=plan.annex.piers.map(zone)
+export function inSiyuanAnnex(x:number,z:number,r:number){
+ if(x<370-r||x>462+r||z< -1138-r||z> -1096+r)return false
+ return polygonDistance(x,z,annex)<=r+.25||piers.some(q=>intersects(q,x,z,r))
+}
+export const siyuanCourt:Point[]=[
+ [371,-1070],[367,-1081],[366,-1095],[369,-1110],[373,-1119],
+ [385,-1131],[405,-1132],[419,-1140],[433,-1140],[452,-1139],
+ [462,-1131],[465,-1124],[465,-1107],[475,-1096],[475,-1085],
+ [456,-1080],[418,-1080],[396,-1070]
+]
 const buckets=new Map<number,Zone[]>()
 const cell=(x:number)=>Math.floor(x/12)
 for(const q of plan.walls.map(zone)){
@@ -42,6 +56,7 @@ export function reserveNorthCore(){
 }
 export function northCoreBlocked(x:number,z:number,r:number,above=0,restore=false){
  if((!active&&!restore)||x>490+r||x< -98-r||z> -746+r||z< -1272-r)return false
+ if(above<=3.97&&inSiyuanAnnex(x,z,r))return true
  for(let i=cell(x-r);i<=cell(x+r);i++){
   if(buckets.get(i)?.some(q=>q.h>=above&&intersects(q,x,z,r)))return true
  }
@@ -74,4 +89,16 @@ export function drawNorthPaths(c:CanvasRenderingContext2D){
   [[399,-1080],[374,-1080],[365,-1066],[344,-1061]],
   [[-91,-1050],[-99,-1050],[-107,-1062],[-108,-1142]],
  ])path(pts,5)
+ // Reuse the northwest paving mask so the plaza and arcade floor follow
+ // the terrain triangles all the way to the existing restaurant steps.
+ c.save()
+ c.beginPath()
+ for(const [x,z] of siyuanCourt)c.lineTo(x,z)
+ c.closePath()
+ c.fillStyle='#0000e9'
+ c.fill()
+ c.globalCompositeOperation='destination-out'
+ c.globalAlpha=.5
+ c.fill()
+ c.restore()
 }

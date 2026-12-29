@@ -268,38 +268,168 @@ def academic(key,idx,x,y,w,d,n,a,door=False,flat=False):
              height,3.26,1.51,False,names[key])
 
 
-def canteen():
-    # The long and short axes of the oval coincide with campus north and
-    # west. Fins join consecutive chords, keeping the footprint permeable.
+def canteen_annex():
+    # Way 1459556764, converted to campus north/west metres (see refs/来源.md).
+    # The ends turn back above the shared terrace. Only the front row of
+    # columns reaches the edge of the curved deck, leaving a public arcade.
+    south=[(396,1128),(392.2,1128),(387.7,1126.9),(382.9,1124.1),(380,1121.2),
+           (376.9,1118.3),(373.5,1114.4),(372.5,1108.1),(375.1,1103.9),
+           (378.5,1101.3),(383.5,1099.1),(388.3,1098.7),(393.6,1100.1),
+           (397.4,1101.3),(403,1105.6),(405.8,1109.7),(407.2,1114.2),
+           (407,1119.6),(405.2,1123.9),(401.3,1127.4)]
+    north=[(439.1,1111.8),(442.7,1109.2),(446.4,1108.7),(451.3,1109.2),
+           (455.2,1111.5),(458,1116.2),(459.4,1119.1),(459.5,1122.4),
+           (459.2,1125.5),(457.1,1129.2),(452.2,1131.4),(447,1131.7),
+           (442.5,1130),(439.1,1127.1),(437.1,1122.2),(436.7,1116.9)]
+    gallery=[south[14],(407,1107.55),(411.1,1109.5),(414.8,1110.75),
+             (418.5,1112),(423,1112.65),(427.6,1113.3),(431.8,1113.25),
+             (436.1,1113.2),north[0]]
+    west=[north[10],(451.5,1134.8),(442.5,1131.8),(438,1131.9),(432,1134.5),
+          (425.4,1135.7),(419,1134.8),(413.3,1131.9),(409.7,1129.2),
+          (406.5,1127.4),south[-1],south[0]]
+    arcade=[(407.1,1113.9),(412,1115.9),(417.6,1117.5),(423.6,1118.5),
+            (430,1118.9),(436.8,1118.5),north[-1]]
+    deck=south[:14]+gallery[:-1]+north[:10]+west[:-1]
+    ground=south[:16]+arcade+north[:10]+west[:-1]
+    entrances=(south[7],south[11],arcade[1],arcade[3],north[2],north[5],west[4])
     b=f.Batch()
-    for x,y,rx,ry,height in [(427.3,1080.1,32.2,25.3,12.19),(399.5,1110.5,9.13,8.71,7.41),
-                             (450.2,1111.2,8.43,8.93,7.41)]:
-        tr=f.local((x,y,0))
-        size=44 if height>8 else 18
-        b.tr=tr
-        for z,w,h,m in [(.24,0,.84,MASON),(height,.97,.26,PLASTER),(height+.24,.36,.28,BRICK)]:
-            ring=[((rx+w)*cos(j*2*pi/size),(ry+w)*sin(j*2*pi/size)) for j in range(size)]
-            points=[(u,v,z+s*h/2) for s in (-1,1) for u,v in ring]
-            b.add(m,points,[tuple(reversed(range(size))),tuple(range(size,2*size)),*f.shell(size)])
-        for j in range(size):
-            a=j*2*pi/size
-            c=(j+1)*2*pi/size
-            u,v=rx*cos(a),ry*sin(a)
-            s,t=rx*cos(c),ry*sin(c)
-            length=hypot(s-u,t-v)
-            b.tr=tr@f.local((u,v,0),atan2(t-v,s-u))
-            b.box(BRICK,length/2,.118,height/2,length,.239,height)
-            b.box(CUT,0,0,height/2,.283,.398,height)
-            marker(walls,'CAN',b,length/2,.06,length+.03,.327,height)
-            for k in range(3 if height>8 else 2):
-                h=k*(height/3 if height>8 else height/2)
-                window(b,None,length/2,h+.628,length-.38,2.66,-.043,3,depth=.152)
-                b.box(PLASTER,length/2,-.097,h+.504,length,.413,.182)
-        b.tr=tr
-        # Cover the enclosed volume too, for recovery from a pre-build save.
-        for k in range(-int(rx)+1,int(rx)):
-            r=(ry-.2)*(1-(abs(k)/rx)**2)**.5
-            marker(walls,'CAN',b,k,0,1.01,2*r,height)
+
+    def slab(material,outline,lo,hi):
+        b.tr=None
+        n=len(outline)
+        points=[(x,y,z) for z in (lo,hi) for x,y in outline]
+        b.add(material,points,[tuple(reversed(range(n))),tuple(range(n,2*n)),*f.shell(n)])
+
+    def chord(p,q):
+        x,y=p
+        u,v=q
+        b.tr=f.local((x,y,0),atan2(v-y,u-x))
+        return hypot(u-x,v-y)
+
+    def facade(outline,base,top,upper=False):
+        for p,q in zip(outline,outline[1:]+outline[:1]):
+            w=chord(p,q)
+            # The return at the service yard is mostly brick, with vents
+            # and smaller openings. Ivory piers carry the upper eaves.
+            service=not upper and p in west[:-1]
+            pier=PLASTER if upper else BRICK
+            b.box(BRICK,w/2,.14,(base+top)/2,w,.285,top-base)
+            b.box(pier,0,.036,(base+top)/2,.47 if upper else .72,.49,top-base)
+            b.box(CUT,0,.013,base+.17,.76,.54,.34)
+            if w<2 or (service and west.index(p)%3!=1):
+                if w>2:
+                    b.box(METAL,w/2,-.04,base+2.46,w*.6,.11,1.28)
+                    for j in range(6):
+                        b.box('NorthFin',w/2,-.15,base+1.93+j*.21,w*.61,.22,.09)
+                continue
+            door=not upper and p in entrances
+            sill=base+(.46 if upper else .12 if door else .26)
+            width=w-(.59 if upper else 1.18)
+            panes=4 if door else max(3,round(width/.95))
+            window(b,None,w/2,sill,width,top-sill-.25,-.066,panes,depth=.11)
+            b.box(CUT,w/2,-.09,sill-.074,width+.19,.32,.14)
+            if door:
+                b.box(METAL,w/2,-.15,.24,width*.5,.05,.23)
+                for side in (-1,1):
+                    b.box('NorthGold',w/2+side*.134,-.192,1.26,.058,.105,.84)
+                b.box(PLASTER,w/2,-.33,3.79,width+.44,.91,.16)
+            if not upper and p not in west:
+                b.box(LIGHT,w/2,-.63 if door else -.165,3.683 if door else top-.195,
+                      1.92 if door else .87,.09,.066)
+
+    def railing(length,z):
+        b.box(PLASTER,length/2,0,z+.14,length+.09,.29,.28)
+        b.box(PLASTER,length/2,0,z+.98,length+.09,.2,.14)
+        b.box('NorthFin',length/2,0,z+.56,length+.05,.074,.07)
+        count=max(1,round(length/2))
+        for i in range(count):
+            b.box(PLASTER,i*length/count,0,z+.59,.137,.153,.75)
+
+    slab(MASON,ground,-.24,.139)
+    facade(ground,0,3.97)
+    slab(PLASTER,deck,3.92,4.21)
+    slab(BRICK,deck,4.19,4.32)
+    for p,q in zip(deck,deck[1:]+deck[:1]):
+        w=chord(p,q)
+        b.box(PLASTER,w/2,-.14,4.07,w+.21,.49,.29)
+    for ring in (south,north):
+        facade(ring,4.29,8.23,True)
+        slab(PLASTER,ring,8.19,8.52)
+        slab(BRICK,ring,8.49,8.61)
+        for p,q in zip(ring,ring[1:]+ring[:1]):
+            w=chord(p,q)
+            b.box(PLASTER,w/2,-.22,8.31,w+.29,.61,.27)
+            b.box(CUT,w/2,-.48,8.22,w+.28,.13,.17)
+            railing(w,8.61)
+
+    # Keep the gaps between individual piers traversable at ground level.
+    piers=[]
+    for i,(p,q) in enumerate(zip(gallery,gallery[1:])):
+        w=chord(p,q)
+        if i:
+            b.box(CUT,0,.32,.26,.71,.71,.76)
+            b.box(PLASTER,0,.32,2.21,.44,.44,3.62)
+            b.box(PLASTER,0,.32,3.78,.68,.68,.34)
+            marker(piers,'CAN',b,0,.32,.71,.71,3.92)
+        b.box(LIGHT,w/2,1.82,3.88,1.01,.26,.09)
+        if i!=1:
+            railing(w,4.32)
+    for p,q in zip(west,west[1:]):
+        railing(chord(p,q),4.32)
+
+    # Connect the open bay to the opposite second-floor glazing.
+    width=chord(gallery[1],gallery[2])
+    b.box(PLASTER,width/2,-3.55,4.05,width,7.16,.37)
+    b.box(BRICK,width/2,-3.56,4.27,width-.14,7.12,.094)
+    for p in (gallery[1],gallery[2]):
+        railing(chord(p,(p[0]+3.05,p[1]-6.44)),4.32)
+
+    # Roof planting is inset so both decks retain a continuous brick walk.
+    def bed(ring,x,y,z):
+        slab(PLASTER,ring,z-.023,z+.134)
+        lawn=[(x+.95*(u-x),y+.95*(v-y)) for u,v in ring]
+        slab('GrassTip',lawn,z+.12,z+.16)
+    bed([(448+.69*(x-448),1120+.69*(y-1120)) for x,y in north],448,1120,8.61)
+    bed([(410,1121),(411.7,1117.3),(415,1115.9),(418.2,1117.3),
+         (421.5,1120.1),(425,1120.7),(430.4,1118.4),(433,1119.3),
+         (434.5,1123.1),(433,1127.4),(429.3,1130.1),(423.4,1131.3),
+         (418.7,1129.8),(414.3,1127.4)],422,1124,4.32)
+    b.tr=f.local((389.5,1113,0),.38)
+    for i in (-1,1):
+        b.box(CUT,0,i*4.9,8.77,9.1,1.95,.38)
+        b.box('GrassTip',0,i*4.9,8.99,8.56,1.46,.12)
+    b.finish('CAN_Annex',names['CAN'])
+    return dict(outline=ground,piers=piers)
+
+
+def canteen():
+    b=f.Batch()
+    rx,ry,height,size=32.2,25.3,12.19,44
+    tr=f.local((427.3,1080.1,0))
+    b.tr=tr
+    for z,w,h,m in [(.24,0,.84,MASON),(height,.97,.26,PLASTER),(height+.24,.36,.28,BRICK)]:
+        ring=[((rx+w)*cos(j*2*pi/size),(ry+w)*sin(j*2*pi/size)) for j in range(size)]
+        points=[(u,v,z+s*h/2) for s in (-1,1) for u,v in ring]
+        b.add(m,points,[tuple(reversed(range(size))),tuple(range(size,2*size)),*f.shell(size)])
+    for j in range(size):
+        a=j*2*pi/size
+        c=(j+1)*2*pi/size
+        u,v=rx*cos(a),ry*sin(a)
+        s,t=rx*cos(c),ry*sin(c)
+        length=hypot(s-u,t-v)
+        b.tr=tr@f.local((u,v,0),atan2(t-v,s-u))
+        b.box(BRICK,length/2,.118,height/2,length,.239,height)
+        b.box(CUT,0,0,height/2,.283,.398,height)
+        marker(walls,'CAN',b,length/2,.06,length+.03,.327,height)
+        for k in range(3):
+            h=k*(height/3)
+            window(b,None,length/2,h+.628,length-.38,2.66,-.043,3,depth=.152)
+            b.box(PLASTER,length/2,-.097,h+.504,length,.413,.182)
+    b.tr=tr
+    # Cover the enclosed volume too, for recovery from a pre-build save.
+    for k in range(-int(rx)+1,int(rx)):
+        r=(ry-.2)*(1-(abs(k)/rx)**2)**.5
+        marker(walls,'CAN',b,k,0,1.01,2*r,height)
     b.tr=f.local((395.1,1080.1,0),-pi/2)
     stair(b,'CAN',0,10,4,2.46,2)
     b.box(PLASTER,0,-.948,4.1,11.18,3.713,.33)
@@ -356,13 +486,14 @@ academic('LA2','Second',178,1180,56,32,3,0,True,True)
 academic('CLUB','Hall',-90,1076.5,52,16,3,-pi/2,True)
 academic('CLUB','Studio',-56.5,1058,32,12,2,-pi/2)
 canteen()
+annex=canteen_annex()
 express()
 path=root/'art/XA_NorthCore.blend'
 (root/'art/exports').mkdir(exist_ok=True)
 if path.exists():
     copy2(path,root/'.work'/f'XA_NorthCore-{time_ns()}.blend')
 (root/'src/scene/northCore.json').write_text(
-    json.dumps(dict(walls=walls,steps=steps,entries=entries),separators=(',',':')).replace('],[','],\n[')+'\n')
+    json.dumps(dict(walls=walls,steps=steps,entries=entries,annex=annex),separators=(',',':')).replace('],[','],\n[')+'\n')
 B.context.scene.render.filepath='//'
 for screen in B.data.screens:
     for area in screen.areas:

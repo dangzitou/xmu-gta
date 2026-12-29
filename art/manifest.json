@@ -849,7 +849,7 @@
         "--quantize-texcoord",
         "16"
       ],
-      "origin": "Project-original north campus sports and academic buildings. Placement estimates from the campus map and OpenStreetMap contributors (ODbL 1.0), see refs/来源.md.",
+      "origin": "Project-original north campus sports, academic and service buildings. Placement from the campus map and OpenStreetMap contributors (ODbL 1.0), including Siyuan annex way 1459556764. Exterior proportions estimated from XMU construction photos, see refs/来源.md.",
       "license": "Project-original",
       "usedBy": [
         "src/scene/northCore.ts"

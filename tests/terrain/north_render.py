@@ -1,4 +1,4 @@
-"""Reopen the submitted north campus and render four Cycles proof views."""
+"""Reopen the north campus. Use -- siyuan for the west dining annex."""
 from pathlib import Path
 import sys
 import json
@@ -18,7 +18,9 @@ assert scene.unit_settings.scale_length == 1
 assert all(any(obj.name.startswith(prefix) for obj in scene.objects)
            for prefix in ('AQ_', 'SWIM_', 'AIR_', 'CAN_', 'EXP_', 'LA1_', 'LA2_', 'CLUB_'))
 f.register(dict(ProofLawn='899e70',ProofRoad='84827e',ProofStone='c7bfaf'))
-profile=json.loads((root/'.work/north-proof.json').read_text())
+select=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+annex=select==['siyuan']
+profile=json.loads((root/'.work'/('siyuan-proof.json' if annex else 'north-proof.json')).read_text())
 for obj in scene.objects:
     obj.location.z+=profile['grades'][obj.name.split('_')[0]]
 bch=f.Batch()
@@ -79,7 +81,22 @@ views = [
     ('oblique',(228,698,h+134),(408,869,h-12),24),
     ('rear',(570,950,h+19),(432,940,h+9),33),
 ]
-select=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+if annex:
+    assert scene.objects.get('CAN_Annex')
+    h=profile['grades']['CAN']
+    views=[
+        ('south',(327,1093,h+9),(390,1110,h+5),44),
+        ('oblique',(322,1063,h+76),(414,1100,h+1),36),
+        ('gallery',(410,1104,h+2.3),(428,1116,h+2.98),24),
+        ('west',(416,1208,h+30),(416,1120,h+4),31),
+        ('north',(487,1091,h+13),(440,1122,h+3),36),
+    ]
+    target=target/'siyuan'
+    target.mkdir(exist_ok=True)
+    scene.cycles.samples=5
+    scene.render.image_settings.file_format='JPEG'
+    scene.render.image_settings.quality=91
+    select=[]
 for name,eye,at,lens in views:
     if select and name not in select:
         continue
@@ -90,6 +107,6 @@ for name,eye,at,lens in views:
         cam.data.lens=lens
     else:
         cam.data.ortho_scale=193
-    scene.render.filepath=str(target / f'blender-{name}.png')
+    scene.render.filepath=str(target / f'blender-{name}{scene.render.file_extension}')
     b.ops.render.render(write_still=True)
     print('Rendered',name,flush=True)
