@@ -374,15 +374,15 @@ function buildBusRig(template: T.Group, studentsTemplate: T.Group, state: BusSta
     emissiveIntensity: 0.95,
     roughness: 0.28,
   })
-  const frontSign = new T.Mesh(new T.PlaneGeometry(1.56, 0.23), ledMat)
-  frontSign.position.set(4.272, 2.66, 0)
+  const frontSign = new T.Mesh(new T.PlaneGeometry(1.56, 0.21), ledMat)
+  frontSign.position.set(4.226, 2.65, 0)
   frontSign.rotation.y = Math.PI / 2
   near.add(frontSign)
-  const sideSign = new T.Mesh(new T.PlaneGeometry(1.30, 0.20), ledMat)
-  sideSign.position.set(1.60, 2.50, 1.242)
+  const sideSign = new T.Mesh(new T.PlaneGeometry(1.30, 0.19), ledMat)
+  sideSign.position.set(1.42, 2.58, 1.246)
   near.add(sideSign)
-  const rearSign = new T.Mesh(new T.PlaneGeometry(1.30, 0.19), ledMat)
-  rearSign.position.set(-4.316, 2.56, 0)
+  const rearSign = new T.Mesh(new T.PlaneGeometry(1.22, 0.16), ledMat)
+  rearSign.position.set(-4.274, 2.60, 0)
   rearSign.rotation.y = -Math.PI / 2
   near.add(rearSign)
 
@@ -394,12 +394,12 @@ function buildBusRig(template: T.Group, studentsTemplate: T.Group, state: BusSta
   const plateTex = new T.CanvasTexture(plateCanvas)
   plateTex.colorSpace = T.SRGBColorSpace
   const plateMat = new T.MeshStandardMaterial({ map: plateTex, roughness: 0.34 })
-  const fPlate = new T.Mesh(new T.PlaneGeometry(0.45, 0.125), plateMat)
-  fPlate.position.set(4.369, 0.36, 0)
+  const fPlate = new T.Mesh(new T.PlaneGeometry(0.44, 0.12), plateMat)
+  fPlate.position.set(4.352, 0.34, 0)
   fPlate.rotation.y = Math.PI / 2
   near.add(fPlate)
-  const rPlate = new T.Mesh(new T.PlaneGeometry(0.45, 0.125), plateMat)
-  rPlate.position.set(-4.294, 1.08, 0)
+  const rPlate = new T.Mesh(new T.PlaneGeometry(0.44, 0.12), plateMat)
+  rPlate.position.set(-4.336, 0.42, 0)
   rPlate.rotation.y = -Math.PI / 2
   near.add(rPlate)
 
@@ -411,8 +411,8 @@ function buildBusRig(template: T.Group, studentsTemplate: T.Group, state: BusSta
   const leftBlinkMats: T.MeshStandardMaterial[] = []
   const rightBlinkMats: T.MeshStandardMaterial[] = []
   for (const [bx, by, bz, isRight] of [
-    [4.30, 0.58, 1.06, true], [-4.29, 0.82, 1.02, true],
-    [4.30, 0.58, -1.06, false], [-4.29, 0.82, -1.02, false],
+    [4.19, 0.69, 1.04, true], [-4.25, 0.88, 1.04, true],
+    [4.19, 0.69, -1.04, false], [-4.25, 0.88, -1.04, false],
   ] as [number, number, number, boolean][]) {
     const bm = makeBlinkMat()
     const lamp = new T.Mesh(new T.BoxGeometry(0.035, 0.085, 0.12), bm)

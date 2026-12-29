@@ -1,5 +1,12 @@
 import * as T from 'three'
 import { loader } from './engine'
+import {
+  createRealBikeVisual,
+  createRealScooterVisual,
+  hideLegacyMeshes,
+  loadRealTwoWheelers,
+  updateRealScooterLights,
+} from './realVehicles2w'
 
 export interface VehicleState {
   /** Metres rolled, radians of steering and crank rotation. */
@@ -233,7 +240,8 @@ let ready:Promise<void>|undefined
 async function build(){
   const [cycleFile,scooterFile]=await Promise.all([
     loader.loadAsync('/TransportCycle.glb'),
-    loader.loadAsync('/TransportScooter.glb')
+    loader.loadAsync('/TransportScooter.glb'),
+    loadRealTwoWheelers(),
   ])
   for (const name of ['Mini','Commuter','MiniPark','CommuterPark','CargoTrunk','HalfHelmet']){
     const pivots=(name==='Mini'||name==='Commuter')?['Fork','WheelF','WheelR','Stand'].map(n=>name+n):[]
@@ -245,21 +253,30 @@ async function build(){
 export function loadTransport() { return ready??=build() }
 
 const steerAxis=new T.Vector3(0,1,-.304).normalize()
+let bikeSpawnCounter = 0
 export function cycle() {
   const {g,part,lamps}=vehicle(bicycle)
   const fork=part('CycleSteering'), front=part('CycleWheelF'),rear=part('CycleWheelR')
   const arm=part('CycleCrank'),stand=part('CycleStand')
   const pedals:Pair=[part('CyclePedalN'),part('CyclePedalP')]
-  const grips:Pair=[mark(fork,'GripN',-.341,.355,-.163), mark(fork,'GripP',.341,.355,-.163)]
-  const seat=mark(g,'Seat',0,.93,-.18)
+  let grips:Pair=[mark(fork,'GripN',-.341,.355,-.163), mark(fork,'GripP',.341,.355,-.163)]
+  let seat=mark(g,'Seat',0,.93,-.18)
   const rack=mark(g,'Rack',0,.737,-.585)
+  const real = createRealBikeVisual((bikeSpawnCounter++ % 2 === 0) ? 'mountain' : 'commuter')
+  if (real) {
+    hideLegacyMeshes(g)
+    g.add(real.root)
+    const a = real.anchors
+    grips = [mark(g, 'RealGripN', -a.gripX, a.gripY, a.gripZ), mark(g, 'RealGripP', a.gripX, a.gripY, a.gripZ)]
+    seat = mark(g, 'RealSeat', 0, a.seatY, a.seatZ)
+  }
   function update(o:VehicleState){
     fork.quaternion.setFromAxisAngle(steerAxis,o.steer)
     front.rotation.x=rear.rotation.x=o.distance/cycleRadius
     arm.rotation.x=o.crank
     pedals[0].rotation.x=pedals[1].rotation.x=-o.crank
     stand.rotation.x=(o.mounted??(o.distance!==0))?1.18:0
-    lamps(o)
+    if (!real) lamps(o)
   }
   return {g,update,grips,pedals,seat,rack,wheelbase:cycleWheelbase,radius:cycleRadius}
 }
@@ -274,7 +291,11 @@ function scooterStyle(index:number) {
 export function scooter(index:number) {
   const {name,color,compact,trunk}=scooterStyle(index)
   const {g,part,lamps}=vehicle(scooters[name],color,index)
-  if (trunk){
+  const real = createRealScooterVisual(index)
+  if (real) {
+    hideLegacyMeshes(g)
+    g.add(real.root)
+  } else if (trunk){
     const pod=scooters.CargoTrunk.clone()
     const body=part(name+'Surface') as Draw
     pod.traverse(o=>{if(o instanceof T.Mesh)o.material=body.material})
@@ -282,17 +303,38 @@ export function scooter(index:number) {
   }
   const steer=part(name+'Fork'),front=part(name+'WheelF'),rear=part(name+'WheelR')
   const stand=part(name+'Stand')
-  const radius=compact?.187:.221,wheelbase=compact?1.056:1.21
+  const radius=real?real.radius:(compact?.187:.221),wheelbase=compact?1.056:1.21
   const grip=(s:number)=>mark(steer,'Grip'+s,s*(compact?.256:.295),compact?.403:.374,compact?-.138:-.18)
-  const grips:Pair=[grip(-1),grip(1)]
+  let grips:Pair=[grip(-1),grip(1)]
   const foot=(s:number)=>mark(g,'Rest'+s,s*(compact?.086:.11),compact?.274:.299,.123)
-  const pedals:Pair=[foot(-1),foot(1)]
-  const seat=mark(g,'Seat',0,compact?.75:.768,compact?-.243:-.235)
+  let pedals:Pair=[foot(-1),foot(1)]
+  let seat=mark(g,'Seat',0,compact?.75:.768,compact?-.243:-.235)
+  if (real) {
+    const a = real.anchors
+    const host = real.steerPivot ?? g
+    const ox = real.steerPivot ? real.steerPivot.position.x : 0
+    const oy = real.steerPivot ? real.steerPivot.position.y : 0
+    const oz = real.steerPivot ? real.steerPivot.position.z : 0
+    grips = [
+      mark(host, 'RealGripN', -a.gripX - ox, a.gripY - oy, a.gripZ - oz),
+      mark(host, 'RealGripP', a.gripX - ox, a.gripY - oy, a.gripZ - oz),
+    ]
+    pedals = [
+      mark(g, 'RealRestN', -a.footX, a.footY, a.footZ),
+      mark(g, 'RealRestP', a.footX, a.footY, a.footZ),
+    ]
+    seat = mark(g, 'RealSeat', 0, a.seatY, a.seatZ)
+  }
   function update(o:VehicleState) {
     steer.quaternion.setFromAxisAngle(compact?miniAxis:commuterAxis,o.steer)
     front.rotation.x=rear.rotation.x=o.distance/radius
     stand.rotation.x=(o.mounted??true)?1.09:0
-    lamps(o)
+    if (real) {
+      if (real.steerPivot) real.steerPivot.rotation.y = o.steer * 0.85
+      if (real.wheelF) real.wheelF.rotation.x = o.distance / real.radius
+      if (real.wheelR) real.wheelR.rotation.x = o.distance / real.radius
+      updateRealScooterLights(real, o.night, o.brake, o.signal)
+    } else lamps(o)
   }
   return {g,update,grips,seat,pedals,radius,wheelbase}
 }
@@ -300,6 +342,16 @@ interface Spot { x:number;y:number;z:number;yaw:number }
 export function parkScooters(spots:Spot[]){
   const g=new T.Group()
   g.name='EastGateScooterParking'
+  if (createRealScooterVisual(0)) {
+    spots.forEach(({x,y,z,yaw},i)=>{
+      const sc=createRealScooterVisual(i)
+      if(!sc)return
+      sc.root.position.set(x,y,z)
+      sc.root.rotation.set(0,yaw,-.025-(i%3)*.004,'YXZ')
+      g.add(sc.root)
+    })
+    return g
+  }
   const rows:Record<string,{i:number;color:number}[]>={MiniPark:[],CommuterPark:[],CargoTrunk:[],HalfHelmet:[]}
   for(let i=0;i<spots.length;i++){
     const {name,color,trunk,helmet}=scooterStyle(i)

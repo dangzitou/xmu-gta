@@ -127,7 +127,7 @@ export const BUS_MIN_DWELL = 4.5
 export const BUS_MAX_DWELL = 12.5
 export const BUS_OPEN_TIME = 0.72
 export const BUS_CLOSE_TIME = 0.85
-export const BUS_WHEELBASE = 4.3
+export const BUS_WHEELBASE = 5.6
 export const BUS_WHEEL_RADIUS = 0.45
 export const BUS_CAPACITY = 24
 
@@ -478,8 +478,8 @@ export function stopWorldPoint(stop: BusStopDef, lateral = stop.shelterOffset, a
 
 export function busDoorWorldPoint(bus: BusState, outDist = 1.86, door: 'front' | 'rear' | 'mid' = 'mid') {
   const rx = -bus.fz, rz = bus.fx
-  // Front boarding door x=+3.27, rear alighting door x=-0.10 on right (+local Z) curb.
-  const lx = door === 'front' ? 3.27 : door === 'rear' ? -0.1 : 1.58
+  // King Long M8 doors: front boarding x=+3.43, mid alighting x=-0.60 on right (+local Z) curb.
+  const lx = door === 'front' ? 3.43 : door === 'rear' ? -0.60 : 1.42
   return {
     x: bus.x + bus.fx * lx + rx * outDist,
     z: bus.z + bus.fz * lx + rz * outDist,

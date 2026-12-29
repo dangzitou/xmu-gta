@@ -255,7 +255,9 @@ function meshes(root) {
 
 test('far bus batches the original triangles, wheel offsets and finishes, keeping the four lamps independent', async () => {
   const bytes = await readFile(new URL('../public/veh/CampusBus.glb', import.meta.url))
-  const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+  const { scene } = await new GLTFLoader()
+    .setMeshoptDecoder(MeshoptDecoder)
+    .register(() => ({ name: 'node_skip_near_textures', loadTexture: () => Promise.resolve(null) }))
     .parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '')
   const far = scene.getObjectByName('CampusBus_Far')
   const near = meshes(scene.getObjectByName('CampusBus_Near'))

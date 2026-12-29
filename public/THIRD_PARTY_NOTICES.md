@@ -18,3 +18,23 @@ This build includes the following third-party 3D vehicle assets used on campus r
 ## `veh/wuling.glb` — Wuling Hongguang MINIEV Macaron
 - **Source**: Project-original geometry sculpted in Blender 5.2.2 LTS.
 - **License**: Project-original
+
+## `veh/mountain_bike.glb` — Mountain Bike
+- **Source**: Adapted from `mountain-bike` via `mint.gg` (`https://mint.gg/free-3d-models/mountain-bike`), stainless-steel wheel spokes added and rescaled to 1.06 m wheelbase in Blender 5.2.2 LTS.
+- **License**: [CC0 1.0 Universal (Public Domain)](https://creativecommons.org/publicdomain/zero/1.0/)
+
+## `veh/commuter_bike.glb` — City Commuter Bicycle (with Rear Rack)
+- **Source**: Adapted from `electric-bike` via `mint.gg` (`https://mint.gg/free-3d-models/electric-bike`), stainless-steel wheel spokes added and rescaled to 1.06 m wheelbase in Blender 5.2.2 LTS.
+- **License**: [CC0 1.0 Universal (Public Domain)](https://creativecommons.org/publicdomain/zero/1.0/)
+
+## `veh/yadea.glb` — Yadea Guanneng Q50 Vintage Scooter
+- **Source**: Adapted from `mint-green-retro-scooter` via `mint.gg` (`https://mint.gg/free-3d-models/mint-green-retro-scooter`), rigged with steering fork, wheels, PBR maps, and emissive lamps in Blender 5.2.2 LTS.
+- **License**: [CC0 1.0 Universal (Public Domain)](https://creativecommons.org/publicdomain/zero/1.0/)
+
+## `veh/scooter_modern.glb` — Modern Commuter Scooter
+- **Source**: Adapted from `modern-commuter-scooter` via `mint.gg` (`https://mint.gg/free-3d-models/modern-commuter-scooter`), grounded and scaled to 1.24 m height in Blender 5.2.2 LTS.
+- **License**: [CC0 1.0 Universal (Public Domain)](https://creativecommons.org/publicdomain/zero/1.0/)
+
+## `veh/ninebot.glb` — Ninebot Mechanic MMAX E-Scooter
+- **Source**: Project-original geometry sculpted in Blender 5.2.2 LTS (`xmu-island` vehicle builder), rigged with steering fork, wheels, PBR maps, and emissive lamps.
+- **License**: Project-original

@@ -41,6 +41,7 @@ import { shelterBarrier, welcomeCat } from "./scene/npc";
 import { shuttleBarrier, updateShuttle } from "./scene/shuttle";
 import { installCampusBuses } from "./scene/campusBus";
 import { installRoadVehicles } from "./scene/roadVehicles";
+import { createRealBikeVisual, hideLegacyMeshes } from "./scene/realVehicles2w";
 import { createMultiplayer, type GameSession } from "./scene/multiplayer";
 import { installPauseMenu } from "./pauseMenu";
 import { createMobileControls, type MobileActionSlot } from "./mobileControls";
@@ -116,6 +117,11 @@ const bike = cycle(),
   luggage = bag(),
   caseObj = luggage.root,
   cars = [car(0xe6e6db), car(0x355775)];
+const realPlayerBike = createRealBikeVisual("commuter");
+if (realPlayerBike) {
+  hideLegacyMeshes(bike.g);
+  bike.g.add(realPlayerBike.root);
+}
 const roadFleet = await installRoadVehicles(cars);
 const strapCase = rackStraps(caseObj);
 const walker = createCrossing(), roadUsers = [root, ...helpers.map(h => h.root)];
@@ -128,6 +134,11 @@ world.add(caseObj);
 shadow(caseObj, 0.7, 0.55);
 for (let i = 0; i < 7; i++) {
   let parked = cycle();
+  const realParked = createRealBikeVisual(i % 2 === 0 ? "mountain" : "commuter");
+  if (realParked) {
+    hideLegacyMeshes(parked.g);
+    parked.g.add(realParked.root);
+  }
   const z = 7.33 + i * 1.22;
   parked.g.position.set(13.95, level(13.95, z), z);
   parked.g.rotation.y = 1.13;

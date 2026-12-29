@@ -444,6 +444,84 @@
       ]
     },
     {
+      "id": "veh-mountain-bike",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/mountain_bike.glb",
+      "sources": [
+        "art/source/adapt_cc0_vehicles.py"
+      ],
+      "inputs": [],
+      "origin": "Mountain bike adapted from mountain-bike via mint.gg with added stainless-steel wheel spokes and 1.06 m wheelbase in Blender 5.2.2 LTS (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
+      "usedBy": [
+        "src/scene/realVehicles2w.ts",
+        "src/scene/transport.ts",
+        "src/game.ts"
+      ]
+    },
+    {
+      "id": "veh-commuter-bike",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/commuter_bike.glb",
+      "sources": [
+        "art/source/adapt_cc0_vehicles.py"
+      ],
+      "inputs": [],
+      "origin": "City commuter bicycle with tubular rear rack adapted from electric-bike via mint.gg with added stainless-steel wheel spokes and 1.06 m wheelbase in Blender 5.2.2 LTS (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
+      "usedBy": [
+        "src/scene/realVehicles2w.ts",
+        "src/scene/transport.ts",
+        "src/game.ts"
+      ]
+    },
+    {
+      "id": "veh-yadea",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/yadea.glb",
+      "sources": [],
+      "inputs": [],
+      "origin": "Yadea Guanneng Q50 vintage scooter adapted from mint-green-retro-scooter via mint.gg, rigged in Blender 5.2.2 LTS (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
+      "usedBy": [
+        "src/scene/realVehicles2w.ts",
+        "src/scene/transport.ts"
+      ]
+    },
+    {
+      "id": "veh-scooter-modern",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/scooter_modern.glb",
+      "sources": [
+        "art/source/adapt_cc0_vehicles.py"
+      ],
+      "inputs": [],
+      "origin": "Modern commuter scooter adapted from modern-commuter-scooter via mint.gg, grounded and scaled to 1.24 m height in Blender 5.2.2 LTS (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
+      "usedBy": [
+        "src/scene/realVehicles2w.ts",
+        "src/scene/transport.ts"
+      ]
+    },
+    {
+      "id": "veh-ninebot",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/ninebot.glb",
+      "sources": [],
+      "inputs": [],
+      "origin": "Ninebot Mechanic MMAX e-scooter sculpted in Blender 5.2.2 LTS (imported from local xmu-island vehicle builder), rigged with steering fork, wheels, PBR maps, and emissive lamps.",
+      "license": "Project-original",
+      "usedBy": [
+        "src/scene/realVehicles2w.ts",
+        "src/scene/transport.ts"
+      ]
+    },
+    {
       "id": "char-arrival",
       "visibility": "public",
       "kind": "runtime-glb",
