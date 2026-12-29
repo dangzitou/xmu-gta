@@ -162,6 +162,27 @@ test('bus yields smoothly before a pedestrian in its lane and resumes once clear
   assert.ok(bus.speed > 1.5, `bus should accelerate again, got speed=${bus.speed}`)
 })
 
+test('bus yields when a pedestrian is already inside its close front blind zone', () => {
+  const { buses, stops } = createBusFleet()
+  const bus = buses[1]
+  const player = {
+    waitingStopId: null,
+    ridingBusId: null,
+    requestedStopId: null,
+    doorwayOccupied: false,
+    seatIndex: 0,
+  }
+  const nearX = bus.x + bus.fx * 1.2
+  const nearZ = bus.z + bus.fz * 1.2
+  let yielded = false
+  for (let i = 0; i < 60; i++) {
+    stepBusSystem(buses, stops, 0.05, player, [{ x: nearX, z: nearZ, radius: 0.43, label: '玩家' }])
+    yielded ||= bus.yielding
+  }
+  assert.equal(yielded, true, 'bus should yield for an obstacle inside the 2 m blind zone')
+  assert.ok(bus.speed < 0.5, 'bus should stop before driving through a close pedestrian, got speed=' + bus.speed)
+})
+
 test('bus heading stays aligned with straight road segments and continuous across corners', () => {
   const { points, length } = NANQIANG_ROUTE
   const n = points.length

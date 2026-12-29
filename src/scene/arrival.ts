@@ -11,11 +11,13 @@ const bearing = new Quaternion();
 
 // Move the shell first so the hand solver sees its actual grip, including
 // turns and detours. The bike rack is a fixed attachment.
+export type CaseFollow = 'rack' | 'held' | 'air' | 'left';
+const wasAirborne = new WeakMap<Object3D, boolean>();
 export function rollCase(
   shell: Object3D, owner: Object3D, x: number, z: number, dt: number,
   level: (x: number, z: number) => number, onRack: boolean, shelter: boolean, reset: boolean, reversed = false,
   barrier = shelterBarrier,
-) {
+): CaseFollow {
   const target = owner.localToWorld(onRack ? new Vector3(0, .739, rackZ) : reversed ? new Vector3(.456, 0, -.134) : new Vector3(.414, 0, -.32));
   const active = shelter || barrier !== shelterBarrier;
   const shift = active && !onRack && barrier.caseTargetShift(target.x, target.z, owner.position);
@@ -23,12 +25,22 @@ export function rollCase(
     target.x += shift[0];
     target.z += shift[1];
   }
+  if (reset) wasAirborne.delete(shell);
   const gap = Math.hypot(target.x - x, target.z - z);
-  if (!onRack && gap > 5 * dt)
-    [x, z] = barrier.slideCase(x, z, target.x, target.z, 5 * dt / gap, owner.position, active);
-  else {
+  const airborne = !onRack && owner.position.y - level(owner.position.x, owner.position.z) > .02;
+  const rejoin = wasAirborne.get(shell) ? .85 : 2;
+  const mode: CaseFollow = onRack ? 'rack' : airborne ? 'air' : gap > rejoin ? 'left' : 'held';
+  wasAirborne.set(shell, mode === 'air');
+  if (mode === 'rack') {
     x = target.x;
     z = target.z;
+  } else if (mode === 'held') {
+    if (gap > 5 * dt)
+      [x, z] = barrier.slideCase(x, z, target.x, target.z, 5 * dt / gap, owner.position, active);
+    else {
+      x = target.x;
+      z = target.z;
+    }
   }
   shell.position.set(x, onRack ? target.y : level(x, z), z);
   // Retain the physical front of the case after handing it to someone
@@ -36,7 +48,8 @@ export function rollCase(
   bearing.copy(owner.quaternion);
   if (reversed && !onRack) bearing.multiply(reverseRail);
   if (onRack || reset) shell.quaternion.copy(bearing);
-  else shell.quaternion.rotateTowards(bearing, 9 * dt);
+  else if (mode === 'held') shell.quaternion.rotateTowards(bearing, 9 * dt);
+  return mode;
 }
 
 const localFrame = new Quaternion(), handleFrame = new Quaternion(), axis = new Vector3();

@@ -583,7 +583,7 @@ export function stepBusSystem(
       const dz = obs.z - bus.z
       const ahead = dx * bus.fx + dz * bus.fz
       const lat = Math.abs(-dx * bus.fz + dz * bus.fx)
-      if (ahead > 2.0 && ahead < 19 && lat < 1.42 + obs.radius) {
+      if (ahead > -4.5 && ahead < 19 && lat < 1.42 + obs.radius) {
         const clearance = ahead - (4.35 + obs.radius)
         if (clearance < yieldDist) {
           yieldDist = clearance

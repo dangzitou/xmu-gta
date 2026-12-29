@@ -228,9 +228,9 @@ function blockedMove(x: number, z: number, fromX: number, fromZ: number) {
   return blocked(x, z, r) ||
     campusLife.blocks(x, z, fromX, fromZ) ||
     campusBuses.blocked(x, z, r, fromX, fromZ) ||
-    bikePenetration(x, z, r) > Math.max(0, bikePenetration(fromX, fromZ, r)) ||
-    castPenetration(x, z, r) > Math.max(0, castPenetration(fromX, fromZ, r)) ||
-    cars.some(c => overlap(c, x, z) > Math.max(0, overlap(c, fromX, fromZ)));
+    bikePenetration(x, z, r) > Math.max(0, bikePenetration(fromX, fromZ, r)) + 1e-4 ||
+    castPenetration(x, z, r) > Math.max(0, castPenetration(fromX, fromZ, r)) + 1e-4 ||
+    cars.some(c => overlap(c, x, z) > Math.max(0, overlap(c, fromX, fromZ)) + 1e-4);
 }
 function canSteer(heading: number) {
   const dx = Math.sin(heading), dz = -Math.cos(heading);
@@ -239,7 +239,7 @@ function canSteer(heading: number) {
     blockedMove(p.x + dx * q, p.z + dz * q, p.x + oldX * q, p.z + oldZ * q),
   );
 }
-let caseOnGround = false;
+let caseOnGround = false, caseTowed = false, busHitAt = -10;
 function canUseCase() {
   return !caseOnGround && caseReady(p, clearLine);
 }
@@ -890,13 +890,20 @@ function frame(dt: number) {
   luggage.retract(onRack ? 1 : 0.039 / 0.298);
   strapCase(onRack);
   if (caseOnGround) {
+    caseTowed = false;
     caseObj.position.set(p.lx, level(p.lx, p.lz), p.lz);
     if (resetActors) caseObj.quaternion.identity();
   } else if (!exchange) {
     const atBay = shuttle && (shuttleBarrier.near(owner.position.x, owner.position.z) || shuttleBarrier.near(p.lx, p.lz));
-    rollCase(caseObj, owner, p.lx, p.lz, dt, level, onRack, shelter, resetActors, p.helper >= 0,
+    const follow = rollCase(caseObj, owner, p.lx, p.lz, dt, level, onRack, shelter, resetActors, p.helper >= 0,
       atBay ? shuttleBarrier : undefined);
-  }
+    caseTowed = follow === 'held' || follow === 'rack';
+    if (follow === 'left' && p.helper < 0 && !onRack) {
+      caseOnGround = true;
+      p.lx = caseObj.position.x;
+      p.lz = caseObj.position.z;
+    }
+  } else caseTowed = false;
   p.lx = caseObj.position.x;
   p.lz = caseObj.position.z;
   const crossing = stepTraffic(walker, cars, p.ride ? bikeTraffic : onFootTraffic, dt, level, campusLife.traffic);
@@ -954,6 +961,35 @@ function frame(dt: number) {
     Boolean(hud.hidden),
   );
   if (busTick.toast) say(busTick.toast);
+  // A moving bus must not pass through the player or leave them trapped inside.
+  if (!busTick.riding) {
+    for (const b of campusBuses.buses) {
+      const dx = p.x - b.x, dz = p.z - b.z;
+      const lx = dx * b.fx + dz * b.fz, lz = -dx * b.fz + dz * b.fx;
+      if (Math.abs(lx) >= 4.28 + 0.43 || Math.abs(lz) >= 1.23 + 0.43) continue;
+      const side = lz >= 0 ? 1 : -1;
+      const rx = -b.fz, rz = b.fx;
+      for (const s of [side, -side]) {
+        const px = b.x + b.fx * lx + rx * s * (1.23 + 0.43 + 0.08);
+        const pz = b.z + b.fz * lx + rz * s * (1.23 + 0.43 + 0.08);
+        if (blockedMove(px, pz, p.x, p.z)) continue;
+        p.x = px; p.z = pz; y = level(px, pz);
+        if (p.ride) { p.bx = px; p.bz = pz; }
+        root.position.set(px, y, pz);
+        break;
+      }
+      if (t - busHitAt > 2.5) {
+        busHitAt = t;
+        if (!p.ride && !fall.active && b.speed >= 1.5) {
+          if (fall.trigger(side * rx, side * rz, 3.2)) {
+            cancelExchange("被校巴蹭到了");
+            say("小心看路，被校巴蹭到了！");
+          }
+        } else say(p.ride ? "小心校巴！" : "校巴停靠中，请绕行");
+      }
+      break;
+    }
+  }
   const mpToast = multiplayer.update(
     t,
     dt,
@@ -1041,7 +1077,7 @@ function frame(dt: number) {
     if (!first) cam.rotateX(0.109);
   }
   const shared = exchange?.hands;
-  const pulling = shared ? !!shared.player : !caseOnGround && p.helper < 0 && !p.ride;
+  const pulling = shared ? !!shared.player : !caseOnGround && p.helper < 0 && !p.ride && caseTowed;
   const greeting = p.status || shared ? -1 : near;
   const rail = arrivals.animate(t, greeting, caseOnGround ? -1 : p.helper, owner, luggage.grip, crossing, resetActors, shared);
   const focus = greeting >= 0 ? helpers[greeting].root : atDesk() ? attendant.root : undefined;

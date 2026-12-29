@@ -924,7 +924,7 @@ export async function installCampusBuses(
       }
       const nextP = pen(x, z)
       if (fromX === undefined || fromZ === undefined) return nextP > 0
-      return nextP > Math.max(0, pen(fromX, fromZ))
+      return nextP > Math.max(0, pen(fromX, fromZ)) + 1e-4
     },
   }
 }

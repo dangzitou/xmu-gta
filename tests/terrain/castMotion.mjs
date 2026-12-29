@@ -412,6 +412,24 @@ try {
     }
     assert.ok(box.position.distanceTo(goal)<.001 && box.quaternion.angleTo(owner.quaternion)<.001)
   }
+  // Jumping releases the grip: the case stays on the pavement instead of chasing the airborne owner.
+  {
+    const owner = new Group(), shell = new Group(), flat = () => 0
+    owner.rotation.y = Math.PI
+    const target = owner.localToWorld(new Vector3(.414, 0, -.32))
+    shell.position.copy(target)
+    assert.equal(rollCase(shell, owner, shell.position.x, shell.position.z, 1/60, flat, false, false, false), 'held')
+    owner.position.set(0, .7, 1.2)
+    const parked = shell.position.clone()
+    assert.equal(rollCase(shell, owner, shell.position.x, shell.position.z, 1/60, flat, false, false, false), 'air')
+    assert.ok(shell.position.distanceTo(parked) < 1e-9, 'airborne pull dragged the case')
+    owner.position.set(0, 0, 1.2)
+    assert.equal(rollCase(shell, owner, shell.position.x, shell.position.z, 1/60, flat, false, false, false), 'left')
+    assert.ok(shell.position.distanceTo(parked) < 1e-9, 'landing chased the left case')
+    owner.position.set(0, 0, .65)
+    assert.equal(rollCase(shell, owner, shell.position.x, shell.position.z, 1/60, flat, false, false, false), 'held')
+    assert.ok(shell.position.distanceTo(parked) > 0 && shell.position.distanceTo(parked) <= 5 / 60 + 1e-6)
+  }
   // During a swivel, local +Z of the gripping hand runs along the rail.
   const hand = joint('HandL'), across = new Vector3(), tangent = new Vector3()
   const frame = new Quaternion()
