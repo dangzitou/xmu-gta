@@ -228,9 +228,9 @@ function blockedMove(x: number, z: number, fromX: number, fromZ: number) {
   return blocked(x, z, r) ||
     campusLife.blocks(x, z, fromX, fromZ) ||
     campusBuses.blocked(x, z, r, fromX, fromZ) ||
-    bikePenetration(x, z, r) > Math.max(0, bikePenetration(fromX, fromZ, r)) + 1e-4 ||
-    castPenetration(x, z, r) > Math.max(0, castPenetration(fromX, fromZ, r)) + 1e-4 ||
-    cars.some(c => overlap(c, x, z) > Math.max(0, overlap(c, fromX, fromZ)) + 1e-4);
+    bikePenetration(x, z, r) > Math.max(1e-4, bikePenetration(fromX, fromZ, r)) ||
+    castPenetration(x, z, r) > Math.max(1e-4, castPenetration(fromX, fromZ, r)) ||
+    cars.some(c => overlap(c, x, z) > Math.max(1e-4, overlap(c, fromX, fromZ)));
 }
 function canSteer(heading: number) {
   const dx = Math.sin(heading), dz = -Math.cos(heading);
