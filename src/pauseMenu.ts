@@ -179,7 +179,7 @@ export function installPauseMenu(opts: PauseMenuOptions): PauseMenuHandle {
           <span class="g6p-kicker">GAME PAUSED // ${CAMPUS_TITLE[opts.campus]}</span>
         </div>
         <h2 class="g6p-title">游戏已暂停</h2>
-        <div class="g6p-session${opts.online ? '' : ' is-solo'}"><i></i><span>${sessionText}</span></div>
+        <div class="g6p-session${opts.online ? '' : ' is-solo'}"><i></i><span id="g6p-session-text"></span></div>
         <div class="g6p-actions">
           ${actions.map((a, i) => `
             <button type="button" class="g6p-btn${a.exit ? ' g6p-btn-exit' : ''}${i === 0 ? ' is-focused' : ''}" data-action="${a.id}" data-idx="${i}">
@@ -215,6 +215,7 @@ export function installPauseMenu(opts: PauseMenuOptions): PauseMenuHandle {
       </div>
     </div>
   `
+  ;(overlay.querySelector('#g6p-session-text') as HTMLSpanElement).textContent = sessionText
   document.body.append(overlay)
 
   const feedbackEl = overlay.querySelector('#g6p-feedback') as HTMLDivElement

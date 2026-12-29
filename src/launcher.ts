@@ -241,6 +241,11 @@ function createUiAudio() {
   }
 }
 
+const stillMotion = () =>
+  typeof window !== 'undefined' &&
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 function randomNick() {
   const base = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)]
   const num = Math.floor(10 + Math.random() * 89)
@@ -532,13 +537,14 @@ export function showLauncher(): Promise<GameSession> {
       else if (focusIdx === 2) setScene(4, false)
     }
 
-    // Subtle mouse-driven GTA 6 3D depth parallax
+    // Subtle mouse-driven GTA 6 3D depth parallax (disabled when system prefers reduced motion)
     let rafId = 0
     let targetX = 0
     let targetY = 0
     let curX = 0
     let curY = 0
     const onPointerMove = (e: PointerEvent) => {
+      if (stillMotion()) return
       targetX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2
       targetY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2
       if (!rafId) {
@@ -556,7 +562,7 @@ export function showLauncher(): Promise<GameSession> {
         rafId = requestAnimationFrame(tick)
       }
     }
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    if (!stillMotion()) window.addEventListener('pointermove', onPointerMove, { passive: true })
 
     const refreshOnline = async () => {
       const status = await fetchOnlineCount()
@@ -567,11 +573,13 @@ export function showLauncher(): Promise<GameSession> {
     refreshOnline()
     const poll = window.setInterval(refreshOnline, 8000)
 
-    const slideTimer = window.setInterval(() => {
-      if (!modalWrap.classList.contains('is-open') && !drawerWrap.classList.contains('is-open')) {
-        setScene(sceneIdx + 1, false)
-      }
-    }, 6400)
+    const slideTimer = stillMotion()
+      ? 0
+      : window.setInterval(() => {
+          if (!modalWrap.classList.contains('is-open') && !drawerWrap.classList.contains('is-open')) {
+            setScene(sceneIdx + 1, false)
+          }
+        }, 6400)
 
     let checkSeq = 0
     const liveCheck = async () => {
@@ -741,7 +749,7 @@ export function showLoadingScreen(mode: 'solo' | 'online', nickname: string) {
     <div class="g6-load-top">
       <div class="g6-load-tag">
         <span class="g6-vi-chip">VI</span>
-        <span>${mode === 'online' ? `XMU ONLINE · ${nickname}` : 'STORY MODE · 鹭岛新生'}</span>
+        <span id="g6-load-mode"></span>
       </div>
       <div class="g6-load-counter" id="g6-load-counter">01 / 06</div>
     </div>
@@ -764,6 +772,9 @@ export function showLoadingScreen(mode: 'solo' | 'online', nickname: string) {
       </div>
     </div>
   `
+  // Keep nickname strictly plain text via textContent regardless of upstream validation.
+  ;(el.querySelector('#g6-load-mode') as HTMLSpanElement).textContent =
+    mode === 'online' ? `XMU ONLINE · ${nickname}` : 'STORY MODE · 鹭岛新生'
   document.body.append(el)
 
   const slideEls = [...el.querySelectorAll('.g6-load-slide')] as HTMLDivElement[]
@@ -776,14 +787,16 @@ export function showLoadingScreen(mode: 'solo' | 'online', nickname: string) {
   const fillEl = el.querySelector('#xload-fill') as HTMLDivElement
 
   let slideIdx = 0
-  const slideTimer = window.setInterval(() => {
-    slideIdx = (slideIdx + 1) % SCENES.length
-    slideEls.forEach((s, i) => s.classList.toggle('is-active', i === slideIdx))
-    counterEl.textContent = `${SCENES[slideIdx].num} / 0${SCENES.length}`
-    regionEl.textContent = SCENES[slideIdx].region
-    placeEl.textContent = SCENES[slideIdx].title
-    tipEl.textContent = SCENES[slideIdx].tip
-  }, 3800)
+  const slideTimer = stillMotion()
+    ? 0
+    : window.setInterval(() => {
+        slideIdx = (slideIdx + 1) % SCENES.length
+        slideEls.forEach((s, i) => s.classList.toggle('is-active', i === slideIdx))
+        counterEl.textContent = `${SCENES[slideIdx].num} / 0${SCENES.length}`
+        regionEl.textContent = SCENES[slideIdx].region
+        placeEl.textContent = SCENES[slideIdx].title
+        tipEl.textContent = SCENES[slideIdx].tip
+      }, 3800)
 
   let bestPct = 8
   return {
