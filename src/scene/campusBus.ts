@@ -520,7 +520,7 @@ export async function installCampusBuses(
 
   if (typeof self !== 'undefined') {
     const [asset, stAsset] = await Promise.all([
-      loader.loadAsync('/veh/CampusBus.glb'),
+      loader.loadAsync('/veh/CampusBus.glb?v=m8-1'),
       studentsTemplate ? Promise.resolve(null) : loader.loadAsync('/npc/Students.glb'),
       loadCast(),
     ])
