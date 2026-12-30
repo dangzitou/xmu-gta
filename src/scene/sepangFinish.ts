@@ -158,20 +158,9 @@ const finishes: Record<string, [string, number, number, number]> = {
   CampusPiers: ['masonry', 3.5, 3.5, 0.32],
 }
 
-// Different repeats need separate UV transforms, but can share the
-// same stone colour and normal images, samplers and mip chains.
 export function sepangSurface(m: T.MeshStandardMaterial, key: string, w: number, h: number, normal: number) {
-  const [stone, width, height] = finishes.CampusCut
-  if (key !== stone || (w === width && h === height)) {
-    surface(m, key, w, h, normal, true)
-    return
-  }
-  surface(m, key, width, height, normal, true)
-  for (const slot of ['map', 'normalMap'] as const) {
-    const texture = m[slot]!.clone()
-    texture.repeat.set(1 / w, 1 / h)
-    m[slot] = texture
-  }
+  // sheet now shares the colour and normal sources across repeats.
+  surface(m, key, w, h, normal, true)
 }
 
 export function dressBay(m: T.MeshStandardMaterial) {

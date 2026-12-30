@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import {sheet} from './sheet'
+export {sheet}
 export const world=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.042,3800)
 export const renderer=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance",alpha:false})
 export const V=T.Vector3,pi=Math.PI
@@ -31,17 +33,6 @@ export function rand(){seed=(16807*seed)%2147483647;return seed/2147483647}
 export function texture(w:number,h:number,paint:(c:CanvasRenderingContext2D)=>void){
  let a=document.createElement('canvas');a.width=w;a.height=h;paint(a.getContext('2d')!)
  const t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t
-}
-const texCache=new Map<string,T.Texture>(),images:T.Texture[]=[]
-const files=new T.TextureLoader()
-export function sheet(name:string,w=1,d=w,srgb=true,flip=true){
- const key=[name,w,d,flip].join('#')
- if(texCache.has(key))return texCache.get(key)!
- const t=files.load('/materials/'+name+'.webp')
- t.name=name;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/w,1/d);t.anisotropy=name.endsWith('-n')?4:8;t.flipY=flip
- if(srgb)t.colorSpace=T.SRGBColorSpace
- texCache.set(key,t);images.push(t)
- return t
 }
 // Maps use x,y for tangent-space normals; blue stores material roughness. One fetch supplies both.
 export function surface(m:T.MeshStandardMaterial,key:string,w:number,h:number,normal=.5,fromGlb=false){
