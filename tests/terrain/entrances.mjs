@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {createServer} from 'vite'
-import {Raycaster,Vector3} from 'three'
+import {MeshBasicMaterial,Raycaster,Vector3} from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import {checkWestSlope} from './informaticsWest.mjs'
 
 // Read the packed building instead of deriving expected tread heights from
 // the collision table. No canvas, network requests or rendering are needed.
@@ -22,26 +23,27 @@ const server=await createServer({
 try{
  const load=name=>server.ssrLoadModule('/src/scene/'+name+'.ts')
  const {world,loader}=await load('engine')
- const {level,obstacle,walls}=await load('site')
+ const site=await load('site')
+ const {level,obstacle,walls,setTerrainSampler,terrainFloor}=site
  const {streamCampus,campusParcels,eastSteps}=await load('campus')
  const parser=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
  const pending=[]
  loader.loadAsync=url=>{
-  assert.ok(['/Campus.glb','/SportsPhase1.glb','/EastOuter.glb'].includes(url))
-  const promise=readFile('public'+url).then(data=>
+  const [path]=url.split('?')
+  assert.ok(['/Campus.glb','/SportsPhase1.glb','/EastOuter.glb','/InformaticsWest.glb'].includes(path))
+  const promise=readFile('public'+path).then(data=>
    parser.parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),''))
   pending.push(promise)
   return promise
  }
  const update=streamCampus()
- // Campus and the stadium share this sight line. CampusWest remains out of range.
- const enter=async()=>{
-  update(70,-82)
+ const enter=async(x,z,name)=>{
+  update(x,z)
   await Promise.all(pending.splice(0))
   await new Promise(resolve=>setImmediate(resolve))
   world.updateMatrixWorld(true)
-  const plot=world.getObjectByName('Jingxian_E05')
-  assert.ok(plot,'missing E05')
+  const plot=world.getObjectByName(name)
+  assert.ok(plot,'missing '+name)
   return plot
  }
  const [back,front]=campusParcels.E05.bounds
@@ -57,7 +59,8 @@ try{
  assert.equal(points.length,216)
  let maxError=0
  for(let cycle=0;cycle<2;cycle++){
-  const plot=await enter()
+  // Campus and the stadium share this sight line. CampusWest remains out of range.
+  const plot=await enter(70,-82,'Jingxian_E05')
   for(const {x,z,ground} of points){
    assert.equal(obstacle(x,z,.43),'','blocked step '+x+','+z)
    ray.ray.origin.set(x,ground+.7,z)
@@ -79,6 +82,26 @@ try{
   for(const p of points)assert.equal(level(p.x,p.z),p.ground,'stale step')
  }
  console.log({treadSamples:points.length,maxError})
+
+ const west=await enter(-340,-1932,'informatics-west')
+ const {createTerrainMesh}=await load('terrainMesh')
+ const material=new MeshBasicMaterial()
+ const terrain=createTerrainMesh(terrainFloor,material)
+ setTerrainSampler(terrain.sample)
+ try{
+  const probes=checkWestSlope(west,terrain,site)
+  update(860,-82)
+  assert.equal(world.getObjectByName('informatics-west'),undefined)
+  assert.equal(walls.length,0)
+  for(const {x,z,id} of probes){
+   terrain.update(x,z)
+   assert.equal(level(x,z),terrain.sample(x,z),id+' stale paving')
+  }
+ }finally{
+  setTerrainSampler(terrainFloor)
+  terrain.dispose()
+  material.dispose()
+ }
 }finally{await server.close()}
 
 // Run the courtyard and Hemu checks with fresh scene state after E05 unload.

@@ -607,7 +607,7 @@ def block(root, x, y, w, d, levels, angle=0, entry=None, style='fins', tiled=Tru
     b.finish(SITE+'_Shell',group,.012,parent=root)
 
 
-def arcade(root, x, y, length, angle):
+def arcade(root, x, y, length, angle, *, embed=0):
     b = Batch()
     b.tr = local((x,y,0),angle)
     b.box(STONE,0,0,4.16,length,4.25,.38)
@@ -619,7 +619,7 @@ def arcade(root, x, y, length, angle):
         b.box(LIGHT,u,0,3.96,.62,.34,.04)
         for s in (-1,1):
             b.box(STONE,u,s*1.64,1.99,.43,.43,3.98)
-            b.box(MASON,u,s*1.64,.32,.58,.58,.64)
+            b.box(MASON,u,s*1.64,.32-embed/2,.58,.58,.64+embed)
             a,c,_ = b.tr @ Vector((u,s*1.64,0))
             wall(root,a,c,.58,.58,4,angle)
     b.finish(SITE+'_Arcade',root.users_collection[0].name,.012,parent=root)
@@ -671,12 +671,14 @@ def schools():
             b.tr = local(angle=turn) @ local((s*4.54,y,15.83),s*QUARTER)
             glazing(b,13,.59,9,[])
         b.finish(SITE+'_Rooflight',r.users_collection[0].name,parent=r)
-    arcade(r,-17,25,48,turn+QUARTER)
+    # Ruixin's three galleries cross the paving edge. The adjacent ground
+    # is 6 cm lower. Bury the plinths another 4 cm and keep their tops fixed.
+    arcade(r,-17,25,48,turn+QUARTER,embed=.1)
     for x,y,a in [(-36,-30,turn),(48,12,0)]:
         paving(r,x,y,22,42,a)
         block(r,x,y,36,16,2,a+QUARTER,0,'brick')
-    arcade(r,31,14,18,turn)
-    arcade(r,-24,-24,18,turn)
+    arcade(r,31,14,18,turn,embed=.1)
+    arcade(r,-24,-24,18,turn,embed=.1)
 
 
 def climb(r):

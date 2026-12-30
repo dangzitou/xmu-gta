@@ -523,7 +523,7 @@ export const districts:CampusDistrict[]=[
  medDistrict,
  northCoreDistrict,
  {
-  id:'informatics-west',url:'/InformaticsWest.glb',
+  id:'informatics-west',url:'/InformaticsWest.glb?v=iw06-piers',
   bounds:westPads.map(p=>p.bounds as [number,number,number,number]),
   loadRadius:195,unloadRadius:245,collisions:informaticsWestCollisions,
  },
