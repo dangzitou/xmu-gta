@@ -4,6 +4,7 @@ import { checkVisibility } from './sepangVisibility.mjs'
 import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { checkSepangHalls } from './sepangHalls.mjs'
+import { checkMemorial } from './sepangMemorial.mjs'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { createServer } from 'vite'
 import { checkGrandstand } from './sepangStand.mjs'
@@ -257,11 +258,16 @@ try {
     assert(y > 0 && y < 1.2, 'empty garden collision ' + [name, x, z, y])
     if (name === 'Bench_Stone') assert(Math.abs(y - 0.459) < 0.003)
   }
-  // The middle approach and both flush drains stay clear up to the stairs.
+  const site = JSON.parse(await readFile('src/scene/MY_KahKee.json', 'utf8'))
+  assert.equal(site.z, axisZ)
+  await checkMemorial(server, gltf, site, { floor, obstruction, stops, land, pathDistance })
+  // The axial path divides at the circular bed. The other four lines
+  // (including the two flush drains) remain clear up to the stairs.
   for (let x = 128; x < foot; x += 0.25)
     for (const offset of [-11, -5, 0, 5, 11]) {
       const z = axisZ + offset
-      assert(!obstruction(x, z, 0.86), 'plaza access ' + [x, z])
+      const inBed = offset === 0 && Math.abs(x - site.x) <= site.bed + .86
+      assert.equal(Boolean(obstruction(x, z, .86)), inBed, 'plaza access ' + [x, z])
       if (insidePlaza(x, z)) assert(pathDistance(x, z) <= 0 && floor(x, z) === land.height(x, z))
     }
   // Probe the final instances, including the relocated garden seats

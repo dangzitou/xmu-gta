@@ -5,6 +5,7 @@ import axis from './MY_CentralAxis.json'
 import halls from './MY_LifeDorms.json'
 import sport from './MY_AcademicSports.json'
 import { standBlocked, standFloor, standStop } from './sepangStand'
+import memorial from './MY_KahKee.json'
 
 export const plans = [axis, halls, sport]
 const walls = plans.flatMap((p) => p.walls)
@@ -65,6 +66,13 @@ for (const plan of plans) {
 export const palms: number[][] = []
 // Walking checks the footprint. Camera probes also pass height above the local floor.
 export function obstruction(x: number, z: number, r = 0.36, clearance = 0) {
+  const dx = Math.abs(x - memorial.x), dz = Math.abs(z - memorial.z)
+  if (dx <= memorial.bed + r && dz <= memorial.bed + r) {
+    // A camera can orbit above the flowers but must not clip the granite or bronze.
+    if (clearance <= .8 + r && dx * dx + dz * dz <= (memorial.bed + r) ** 2) return '花坛'
+    if (clearance <= memorial.height + 2.04 + r && dx < memorial.depth / 2 + r && dz < memorial.width / 2 + r)
+      return '嘉庚铜像'
+  }
   return gardenObstacle(x, z, r, clearance) ? '景观设施' : siteObstacle(x, z, r, clearance)
 }
 function siteObstacle(x: number, z: number, r: number, clearance = 0) {
@@ -142,4 +150,5 @@ export const stops: [string, number, number, number, number][] = [
   ['餐厅', 494, 265, 0, 0.09],
   ['LY 公寓', 464, 7, 0, 0.11],
   standStop,
+  ['嘉庚铜像', memorial.x - 3.7, memorial.z - 1.1, .018, .245],
 ]

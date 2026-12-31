@@ -1072,6 +1072,37 @@
       ]
     },
     {
+      "id": "my-kah-kee",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/MY_KahKee.blend",
+      "export": "art/exports/MY_KahKee.glb",
+      "output": "public/my/KahKee.glb",
+      "sources": [
+        "art/source/my_kah_kee.py",
+        "art/source/kah_kee_garden.py",
+        "art/source/kah_kee_lettering.py",
+        "art/source/kah_kee_suit.py",
+        "art/source/kah_kee_cast.py",
+        "art/source/kah_kee_portrait.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/MY_KahKee.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original model of the Tan Kah Kee monument in the XMUM forecourt. Pose and proportions estimated from XMUM publications. See refs/来源.md.",
+      "license": "Project-original models",
+      "usedBy": [
+        "src/scene/malaysia.ts"
+      ]
+    },
+    {
       "id": "my-central-axis",
       "visibility": "public",
       "kind": "runtime-glb",

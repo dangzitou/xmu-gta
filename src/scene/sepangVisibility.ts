@@ -3,8 +3,8 @@ import * as T from 'three'
 // Sepang owns one camera and one directional shadow map. Layer zero is still
 // shared by the terrain, player and unbatched props. Project the two instance
 // lists independently: an off-screen palm may still shade the walk.
-const viewLayer = 1
-const shadowLayer = 2
+export const viewLayer = 1
+export const shadowLayer = 2
 
 type Source = { mesh: T.InstancedMesh; boxes: T.Box3[]; offset: number }
 

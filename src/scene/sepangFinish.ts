@@ -2,6 +2,7 @@ import { medianFinish } from './sepangMedian'
 import * as T from 'three'
 import { sheet, surface, clockTime, wetness, darkness } from './engine'
 import { a3Plaza, lawnLamps } from './sepangGardens'
+import memorial from './MY_KahKee.json'
 
 export function promenade() {
   const m = new T.MeshStandardMaterial({ roughness: 0.94 })
@@ -14,6 +15,7 @@ export function promenade() {
     Object.assign(s.uniforms, {
       rain: wetness, turf: { value: grass }, stone: { value: paving }, tar: { value: road },
       court: { value: bounds }, lawnLamps: { value: lamps }, night: darkness,
+      bed: { value: new T.Vector3(memorial.x, memorial.z, memorial.bed) },
     })
     s.vertexShader =
       'attribute vec2 edges; attribute float bank; varying float shore; varying vec4 grounds;\n' +
@@ -29,6 +31,7 @@ export function promenade() {
       uniform float rain, night;
       uniform sampler2D turf, stone, tar;
       uniform vec4 court;
+      uniform vec3 bed;
       uniform vec2 lawnLamps[${lamps.length}];
 
       // Fraction of a pixel covered by a strip, including both edges when
@@ -115,6 +118,7 @@ export function promenade() {
         float runoff=1.-smoothstep(.12,1.05,gutter);
         float wet=smoothstep(.18,.4,grainBed+.14*runoff);
         granite*=1.-rain*(.19+.21*wet);
+        granite*=mix(.59,1.,smoothstep(-.01,.34,length(p-bed.xy)-bed.z));
         stoneRoughness=mix(.88-.08*grit,.49-.25*wet,rain);
         diffuseColor.rgb=mix(diffuseColor.rgb,granite,plaza);
       }
@@ -134,7 +138,8 @@ export function promenade() {
       #include <emissivemap_fragment>
       // Jingxian's ground-light treatment, scaled to the low garden lamps.
       if(night>0. && plaza>0.) {
-        float lightPool=0.;
+        float border=length(p-bed.xy)-bed.z;
+        float lightPool=.27*(1.-smoothstep(.04,2.36,border));
         for(int i=0;i<${lamps.length};++i) {
           vec2 delta=(p-lawnLamps[i])/3.1;
           float r2=dot(delta,delta);
