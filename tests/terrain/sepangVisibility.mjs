@@ -9,6 +9,13 @@ export function checkVisibility(batch, compact, stops, floor) {
   const original = batch.root.children.slice()
   compact(batch.root, camera, shadow)
   const packed = batch.root.children
+  // A shared grouped surface has a single-material depth copy. Check the
+  // real camera masks after compact() so reversing the two passes fails.
+  for (const view of packed.filter((m) => Array.isArray(m.material))) {
+    const caster = packed.find((m) => m !== view && m.geometry === view.geometry)
+    assert(camera.layers.test(view.layers) && !shadow.layers.test(view.layers))
+    assert(shadow.layers.test(caster.layers) && !camera.layers.test(caster.layers))
+  }
   const unchanged = new Set(packed)
   const wide = new T.OrthographicCamera(-2000, 2000, 2000, -2000, 0.1, 4000)
   wide.position.z = 2000
@@ -25,7 +32,9 @@ export function checkVisibility(batch, compact, stops, floor) {
     for (const mesh of meshes) {
       if (!mesh.visible || !pass.layers.test(mesh.layers) || !mesh.intersectsFrustum(volume)) continue
       assert(mesh.castShadow && mesh.receiveShadow)
-      calls++
+      const multi = Array.isArray(mesh.material)
+      calls += multi ? mesh.geometry.groups.length : 1
+      const finishes = multi ? mesh.material.map((m) => m.id).join('/') : mesh.material.id
       triangles += mesh.count * mesh.geometry.index.count / 3
       for (let i = 0; i < mesh.count; i++) {
         mesh.getMatrixAt(i, matrix)
@@ -33,7 +42,7 @@ export function checkVisibility(batch, compact, stops, floor) {
           const box = mesh.geometry.boundingBox.clone().applyMatrix4(matrix).expandByScalar(0.01)
           if (!volume.intersectsBox(box)) continue
         }
-        instances.push([mesh.geometry.id, mesh.material.id, ...matrix.elements].join(','))
+        instances.push([mesh.geometry.id, finishes, ...matrix.elements].join(','))
       }
     }
     return { calls, triangles, instances: instances.sort() }

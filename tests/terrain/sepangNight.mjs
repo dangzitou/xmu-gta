@@ -19,6 +19,9 @@ export async function checkSepangNight(server, models) {
   }
   assert(sample(178, -22) > 100, 'A3 stair landing')
   assert(sample(176, 12) > 90, 'covered walk')
+  assert(sample(521.85, -63.05) > 190, 'LY3 entrance lamp')
+  assert(sample(518.45, -62.58) > 190, 'LY3 front beam')
+  assert.equal(sample(548, -66), 0, 'no exterior pool inside LY3')
   assert(sample(135.42, -9.2) > 185, 'lawn lamp')
   assert.equal(sample(155, -22), 0, 'the centre of the forecourt has no lamp')
   assert.equal(sample(330, 0), 0, 'no direct light in the middle of the lake')

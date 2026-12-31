@@ -146,7 +146,7 @@ def arcade(name,x,z,h,bays,angle=SOUTH):
         for v in [-1.74,1.74]:
             blocks.append([x+(u-2)*cos(angle)-v*sin(angle),z-(u-2)*sin(angle)-v*cos(angle),.85,.85])
 
-def finish(asset):
+def finish(asset, *, prepare_export=None, **features):
     for screen in b.data.screens:
         for area in screen.areas:
             for sp in area.spaces:
@@ -158,9 +158,11 @@ def finish(asset):
         folder=f.ROOT/'.work'/'my-backups'
         folder.mkdir(exist_ok=True,parents=True)
         copy2(path,folder/(str(time_ns())+'.blend'))
-    data={'walls':blocks,'stairs':stairs,'labels':labels}
+    data={'walls':blocks,'stairs':stairs,'labels':labels,**features}
     (f.ROOT/'src/scene'/(asset+'.json')).write_text(json.dumps(data,separators=(',',':')).replace('],[','],\n[')+'\n')
     b.ops.wm.save_as_mainfile(filepath=str(path),compress=True)
     b.ops.wm.open_mainfile(filepath=str(path),load_ui=False,use_scripts=False)
     assert all(o.type=='MESH' and o.data.vertices for o in b.context.scene.objects)
+    if prepare_export:
+        prepare_export()
     f.export(asset)

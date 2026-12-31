@@ -13,6 +13,20 @@ viewsets={
  'AcademicSports':[(184,146,18,257,143,11,31),(278,162,3.7,278,149,4.1,25),(-205,-157,430,230,-104,0,0),(381,-309,12,328,-309,9,24)]}
 target=root/'.work'/asset
 target.mkdir(exist_ok=True,parents=True)
+ly3 = asset == 'LY3'
+if ly3:
+    from math import cos, sin
+    asset = 'LifeDorms'
+    hall = json.loads((root/'src/scene/MY_LifeDorms.json').read_text())['ly3']
+    c, s = cos(hall['yaw']), sin(hall['yaw'])
+    def point(u, v, h):
+        return (hall['x'] + c*v + s*u, -hall['z'] + s*v - c*u, hall['deck'] + h)
+    viewsets[asset] = [
+        (*point(0, -89, 10.6), *point(0, -4, 8.2), 31),
+        (*point(4.35, -41, 1.72), *point(0, -29, 2.65), 31),
+        (*point(72, -80, 46), *point(0, 0, 7.6), 38),
+        (*point(-22, 91, 24), *point(0, 3, 7.8), 32),
+    ]
 stand = asset == 'TrackStand'
 if stand:
     asset = 'AcademicSports'
@@ -45,6 +59,17 @@ if stand:
     mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.19,.31,.115,1)
     scene.render.dither_intensity = 0
 ground.data.materials.append(mat)
+if ly3:
+    assert scene.unit_settings.system == 'METRIC' and not scene.animation_data
+    for ob in b.data.collections['LY3'].objects:
+        assert ob.type == 'MESH' and ob.data.uv_layers and not ob.animation_data
+        assert all(abs(s - 1) < 1e-6 for s in ob.scale)
+        assert ob.material_slots and all(slot.material for slot in ob.material_slots)
+        assert all(p.area > 0 and p.material_index < len(ob.material_slots) for p in ob.data.polygons)
+        # An accidentally repeated beam shares coordinates, not vertex indices.
+        faces = {tuple(sorted(tuple(ob.data.vertices[i].co) for i in p.vertices)) for p in ob.data.polygons}
+        assert len(faces) == len(ob.data.polygons), ob.name
+        assert all(all(abs(x) < 1000 for x in ob.matrix_world @ v.co) for v in ob.data.vertices)
 if asset == 'Furong':
     mat.diffuse_color = (.055, .22, .21, 1)
     assert not scene.animation_data and scene.unit_settings.system == 'METRIC'
@@ -119,7 +144,7 @@ scene.render.use_stamp_filename=False
 scene.render.use_stamp_date=False
 scene.view_settings.look='AgX - Medium High Contrast'
 
-if asset == 'CentralAxis':
+if ly3 or asset == 'CentralAxis':
     # GLB uses the Tone vertex colours. Apply the same multiplier in this
     # inspection scene only, without changing the editable source material.
     scene.cycles.samples = 18
@@ -154,6 +179,11 @@ if asset == 'CentralAxis':
         ('school', (108, 99, 10), (175, 111, 13), 35),
         ('roofs', (140, 145, 88), (179, 111, 20), 35),
         ('group', (-200, 37, 211), (173, 25, 18), 0),
+    ])
+if ly3:
+    views.extend([
+        ('roof', point(2, -24, 101), point(0, 0, 7), 30),
+        ('arcade', point(-20, -26.2, 1.64), point(-6, -27.8, 1.96), 25),
     ])
 select=sys.argv[sys.argv.index('--')+2:]
 if asset == 'Furong':

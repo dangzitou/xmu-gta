@@ -1,13 +1,15 @@
 import * as T from 'three'
+import { ly3 } from './MY_LifeDorms.json'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const atlasWidth = 1024, plateHeight = 0.83
-const rowHeight = 80, swatchHeight = 64
+const swatchHeight = 64
 const airport = 'Airport Transfer'
 const labelsByCode = new Map([
   ['XMUM', 'XIAMEN UNIVERSITY MALAYSIA'],
   ['A3', 'A3   ·   LIBRARY'],
   ['D6', 'D6   ·   CAFÉ'],
+  ['LY3', 'LY3   ·   DINING HALL'],
 ])
 
 // Keep the packing tied to the physical aspect ratio. The main plaque is
@@ -19,20 +21,25 @@ export function signLayout(labels: (string | number)[][]) {
       const name = String(code)
       const text = labelsByCode.get(name) ?? name
       const width = code === 'XMUM' ? 15 : text === name ? 3.65 : 5.8
-      return { text, width, x: +x, y: +y, z: +z }
+      return { text, width, x: +x, y: +y, z: +z, yaw: code === 'LY3' ? ly3.yaw : 0 }
     })
   // The lateral bay of MainGate is between z=6 and 14. Keep the central
   // sight line and the whole opening below the fascia free of HUD sprites.
-  panels.push({ text: airport, width: 4.1, x: -0.48, y: 5.05, z: 10 })
-  let u = 8, v = 0
+  panels.push({ text: airport, width: 4.1, x: -0.48, y: 5.05, z: 10, yaw: 0 })
+  // Keep all 33 signs in the existing 1024-square atlas at full text
+  // resolution. The entrance plaque occupies its own shorter row.
+  let u = 8, v = 0, rowHeight = 0
   const slots = panels.sort((a, b) => b.width - a.width).map((panel) => {
     const h = panel.width === 15 ? 56 : 70
     const w = Math.min(atlasWidth - 16, Math.round(panel.width / plateHeight * h))
     if (u + w + 8 > atlasWidth) {
       u = 8
       v += rowHeight
+      rowHeight = 0
     }
-    const slot = { ...panel, u, v: v + (rowHeight - h) / 2, w, h }
+    const padding = panel.width === 15 ? 8 : 2
+    rowHeight = Math.max(rowHeight, h + 2 * padding)
+    const slot = { ...panel, u, v: v + padding, w, h }
     u += w + 16
     return slot
   })
@@ -81,7 +88,7 @@ export function paintSigns(c: CanvasRenderingContext2D, signs: Signs) {
 export function signGeometry(signs: Signs) {
   const parts: T.BufferGeometry[] = []
   const bronze = swatchHeight / (2 * signs.height)
-  for (const { text, x, y, z, width, u, v, w, h } of signs.slots) {
+  for (const { text, x, y, z, yaw, width, u, v, w, h } of signs.slots) {
     const transfer = text === airport
     const depth = transfer ? 0.14 : 0.065
     const plate = new T.BoxGeometry(width, plateHeight, depth)
@@ -92,7 +99,8 @@ export function signGeometry(signs: Signs) {
         uv.setXY(i, (u + w * uv.getX(i)) / signs.width, 1 - (v + h * (1 - uv.getY(i))) / signs.height)
       else uv.setXY(i, 0.5, bronze)
     }
-    parts.push(plate.rotateY(-Math.PI / 2).translate(x + depth / 2, y, z))
+    // Rotate around the centre of the enamel face, keeping the case embedded in the beam.
+    parts.push(plate.translate(0, 0, -depth / 2).rotateY(yaw - Math.PI / 2).translate(x, y, z))
     if (!transfer) continue
     // The underside of the gate slab is at y=5.93 m.
     for (const side of [-1, 1]) {

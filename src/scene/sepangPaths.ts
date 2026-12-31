@@ -1,4 +1,5 @@
 import { plans } from './sepangSite'
+import { diningPath } from './sepangDining'
 import { a3Plaza } from './sepangGardens'
 
 // Sample signed distances at terrain vertices instead of interpolating three
@@ -36,8 +37,11 @@ path(423, -152, 49, 2.1)
 path(348, 320.5, 2.5, 12)
 path(373.75, 330, 28.25, 2.6)
 
+// Meet the LY3 entrance walk at the existing LY4 gallery approach.
+path(477, -26.5, 2.2, 30.5)
+
 export function pathDistance(x: number, z: number) {
-  let d = 5
+  let d = Math.min(5, diningPath(x, z))
   const row = cells.get(Math.floor(x / 32) * 128 + Math.floor(z / 32))
   if (row)
     for (const [a, b, w, h] of row) d = Math.min(d, Math.max(Math.abs(x - a) - w, Math.abs(z - b) - h))

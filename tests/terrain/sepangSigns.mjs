@@ -9,6 +9,7 @@ export async function checkSigns(server, plans, models) {
   assert.equal(slots.length, labels.filter(([code]) => !code.includes('_')).length + 1)
   assert.equal(new Set(slots.map((s) => s.text)).size, slots.length)
   assert(width * height < labels.length * 768 * 96)
+  assert(width <= 1024 && height <= 1024, 'LY3 fits the existing sign atlas')
   const mesh = new T.Mesh(signGeometry(atlas))
   const ray = new T.Raycaster()
   for (const [i, { x, y, z, u, v, w, h, text }] of slots.entries()) {
@@ -25,6 +26,17 @@ export async function checkSigns(server, plans, models) {
     // The plate must reach the packed lintel, not float in front of it.
     const wall = ray.intersectObjects(models, true)[0]
     assert(wall && wall.point.x > x && wall.point.x < x + 0.065, text + ' mounting depth')
+    if (text.startsWith('LY3 ')) {
+      // Both ends of the rotated sign must meet the actual beam, too.
+      const { yaw } = plans[1].ly3
+      for (const t of [-2.78, 2.78]) {
+        const s = Math.sin(yaw), c = Math.cos(yaw)
+        ray.set(new T.Vector3(x + t*s - .2*c, y, z + t*c + .2*s), new T.Vector3(c, 0, -s))
+        const face = ray.intersectObject(mesh)[0]?.distance
+        const beam = ray.intersectObject(models[1], true)[0]?.distance
+        assert(Math.abs(face - .2) < .001 && beam > face && beam - face < .065)
+      }
+    }
   }
 
   const board = slots.find((s) => s.text === 'Airport Transfer')

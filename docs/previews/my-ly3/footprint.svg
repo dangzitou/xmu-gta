@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1128" height="524" viewBox="0 0 1128 524" font-family="system-ui, sans-serif" fill="#163336">
+<title>雪邦 LY3 食堂实机网格投影与归档地图对照</title>
+<desc>两米栅格上，归档地图内的八百六十八个格点，原模型覆盖二百五十六个，新模型覆盖八百六十六个。图中北朝上。</desc>
+<defs>
+  <pattern id="grid" x="25" y="102" width="40" height="40" patternUnits="userSpaceOnUse">
+    <path d="M40 0H0V40" fill="none" stroke="#cbd4cd" stroke-width="1"/>
+  </pattern>
+</defs>
+<rect width="1128" height="524" rx="16" fill="#fbfaf5"/>
+<text x="26" y="40" font-size="24" font-weight="700">雪邦 · LY3 食堂落位</text>
+<text x="1100" y="38" text-anchor="end" font-size="16">运行模型俯视投影　/　2 m 栅格　/　两图同一比例</text>
+<g transform="translate(24 0)">
+  <rect y="62" width="530" height="400" rx="9" fill="#f2f2eb" stroke="#cbd3cc"/>
+  <text x="19" y="95" font-size="19" font-weight="650">改动前 · 宿舍模板</text>
+  <text x="510" y="96" text-anchor="end" font-size="17">256 / 868 格　<tspan font-size="23" font-weight="700" fill="#10685e">29.5%</tspan></text>
+  <rect x="19" y="109" width="492" height="304" fill="url(#grid)"/>
+  <polygon points="135,154.4 356.2,124 390.2,370 168.6,400" fill="#f0cd96"/>
+  <path d="M193 310h144v8H193zM185 302h160v8H185zM185 294h160v8H185zM185 286h160v8H185zM185 278h160v8H185zM185 270h160v8H185zM185 262h160v8H185zM185 254h160v8H185zM185 246h160v8H185zM185 238h160v8H185zM185 230h160v8H185zM185 222h160v8H185zM193 214h144v8H193z" fill="#34877c"/>
+  <polygon points="135,154.4 356.2,124 390.2,370 168.6,400" stroke-width="1.8" stroke="#172f36" fill="none"/>
+  <path d="M475 169v-30m-6 10 6-10 6 10" fill="none" stroke="#274348" stroke-width="2"/>
+  <text x="475" y="132" text-anchor="middle" font-size="14" font-weight="700">N</text>
+  <path d="M29 392v6h80v-6m-40 1v5" stroke="#274348" stroke-width="2" fill="none"/>
+  <text x="69" y="387" text-anchor="middle" font-size="14">20 m</text>
+  <text x="20" y="444" font-size="16">距模型投影 6 m 以内</text>
+  <text x="509" y="444" font-size="16" text-anchor="end">462 / 868 格　<tspan font-weight="700">53.2%</tspan></text>
+</g>
+<g transform="translate(574 0)">
+  <rect y="62" width="530" height="400" rx="9" fill="#f2f2eb" stroke="#cbd3cc"/>
+  <text x="19" y="95" font-size="19" font-weight="650">改动后 · 凌云三食堂</text>
+  <text x="510" y="96" text-anchor="end" font-size="17">866 / 868 格　<tspan font-size="23" font-weight="700" fill="#10685e">99.8%</tspan></text>
+  <rect x="19" y="109" width="492" height="304" fill="url(#grid)"/>
+  <polygon points="135,154.4 356.2,124 390.2,370 168.6,400" fill="#f0cd96"/>
+  <path d="M169 390h48v8H169zM169 382h104v8H169zM169 374h160v8H169zM161 366h224v8H161zM161 358h224v8H161zM161 350h224v8H161zM161 342h224v8H161zM161 334h224v8H161zM161 326h224v8H161zM161 318h224v8H161zM153 310h232v8H153zM153 302h232v8H153zM153 294h224v8H153zM153 286h224v8H153zM153 278h224v8H153zM153 270h224v8H153zM153 262h224v8H153zM153 254h224v8H153zM145 246h232v8H145zM145 238h224v8H145zM145 230h224v8H145zM145 222h224v8H145zM145 214h224v8H145zM145 206h224v8H145zM145 198h224v8H145zM137 190h232v8H137zM137 182h224v8H137zM137 174h224v8H137zM137 166h224v8H137zM137 158h224v8H137zM137 150h224v8H137zM193 142h168v8H193zM257 134h104v8H257zM313 126h48v8H313z" fill="#34877c"/>
+  <polygon points="135,154.4 356.2,124 390.2,370 168.6,400" stroke-width="1.8" stroke="#172f36" fill="none"/>
+  <path d="M475 169v-30m-6 10 6-10 6 10" fill="none" stroke="#274348" stroke-width="2"/>
+  <text x="475" y="132" text-anchor="middle" font-size="14" font-weight="700">N</text>
+  <path d="M29 392v6h80v-6m-40 1v5" stroke="#274348" stroke-width="2" fill="none"/>
+  <text x="69" y="387" text-anchor="middle" font-size="14">20 m</text>
+  <text x="20" y="444" font-size="16">距模型投影 6 m 以内</text>
+  <text x="509" y="444" font-size="16" text-anchor="end">868 / 868 格　<tspan font-weight="700">100%</tspan></text>
+</g>
+<rect x="26" y="487" width="24" height="14" fill="#f0cd96" stroke="#172f36" stroke-width="1.5"/>
+<text x="59" y="500" font-size="15">归档轮廓</text>
+<rect x="154" y="487" width="24" height="14" fill="#34877c"/>
+<text x="188" y="500" font-size="15">GLB 命中格</text>
+<text x="1102" y="500" text-anchor="end" font-size="14">© OpenStreetMap contributors · ODbL 1.0 · way 1079496598</text>
+</svg>

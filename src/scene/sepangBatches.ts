@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { shadowLayer, viewLayer } from './sepangVisibility'
+import { ly3 } from './MY_LifeDorms.json'
 import { beds, forecourt, lakeside } from './sepangGardens'
 import { courtHalfDepth, courts, floor, gardenSeatShift, palms } from './sepangSite'
 import { malaysiaLand as land } from './malaysiaTerrain'
@@ -229,8 +231,40 @@ function boundHallBatch(mesh: T.InstancedMesh) {
   }
 }
 
+// All opaque parts of LY3 use one transform. Keep the material groups
+// for the camera but submit the same index buffer once to the shadow map.
+// Leave the original draws intact if a later asset needs separate casters.
+function diningShell(root: T.Group, parts: T.InstancedMesh[]) {
+  if (parts.length < 2) return
+  const materials: T.MeshStandardMaterial[] = []
+  const frame = new T.Matrix4(), current = new T.Matrix4()
+  parts[0].getMatrixAt(0, frame)
+  for (const part of parts) {
+    const m = part.material
+    part.getMatrixAt(0, current)
+    if (part.count !== 1 || !current.equals(frame) || part.instanceColor || !part.geometry.index ||
+        !(m instanceof T.MeshStandardMaterial) || !m.visible || m.transparent || m.alphaTest ||
+        m.alphaHash || m.displacementMap || m.clippingPlanes || m.side !== T.FrontSide || m.shadowSide !== null) return
+    materials.push(m)
+  }
+  const geometry = mergeGeometries(parts.map((part) => part.geometry), true)
+  if (!geometry) return
+  root.remove(...parts)
+  const view = new T.InstancedMesh(geometry, materials, 1)
+  const caster = new T.InstancedMesh(geometry, materials[0], 1)
+  view.layers.set(viewLayer)
+  caster.layers.set(shadowLayer)
+  for (const mesh of [view, caster]) {
+    mesh.setMatrixAt(0, frame)
+    mesh.receiveShadow = mesh.castShadow = true
+    mesh.computeBoundingSphere()
+    root.add(mesh)
+  }
+}
+
 export function sepangBatches(models: T.Object3D[], dress: (m: T.MeshStandardMaterial) => void) {
   const batches = new Map<string, Batch>()
+  let diningGlass: T.MeshStandardMaterial | undefined
   const identity = new T.Matrix4()
   let limbs: T.BufferGeometry | undefined
   let leaves: T.BufferGeometry | undefined
@@ -241,6 +275,15 @@ export function sepangBatches(models: T.Object3D[], dress: (m: T.MeshStandardMat
   const courtFrame = new T.Matrix4().makeTranslation(0, 0, courts[1].z - courts[1].source)
   function queue(o: T.Object3D, frame: T.Matrix4, key: string, tint?: [number, number, number]) {
     if (!(o instanceof T.Mesh)) return
+    // The eight shopfronts share one finish. Keep the skylights and all
+    // other blocks on the original glass, even when they share the GLB.
+    if (o.material.name === 'CampusGlass' && o.name.startsWith('LY3_DiningPanes')) {
+      if (!diningGlass) {
+        diningGlass = (o.material as T.MeshStandardMaterial).clone()
+        diningGlass.userData.diningBay = ly3.bay
+      }
+      o.material = diningGlass
+    }
     const m = o.material as T.MeshStandardMaterial
     const id = key + ':' + o.geometry.uuid + ':' + m.uuid
     const set: Batch = batches.get(id) ?? { mesh: o, matrices: [], bases: [], colors: [] }
@@ -302,6 +345,7 @@ export function sepangBatches(models: T.Object3D[], dress: (m: T.MeshStandardMat
   }
   const root = new T.Group()
   const stem = distantStem(), shrub = leafCards()
+  const dining: T.InstancedMesh[] = []
   const treated = new Set<T.MeshStandardMaterial>()
   const ranges: { close: T.InstancedMesh; far?: T.InstancedMesh; limit: number }[] = []
   function add(g: T.BufferGeometry, m: T.MeshStandardMaterial, frames: T.Matrix4[], colors: T.Color[]) {
@@ -354,8 +398,10 @@ export function sepangBatches(models: T.Object3D[], dress: (m: T.MeshStandardMat
       // gallery roofs, stair rails, island decking and structural metalwork.
       ranges.push({ close, limit: 210 })
     }
+    if (mesh.parent?.name === 'LY3_DiningHall') dining.push(close)
     if (/^A[1-5][EW]?_/.test(mesh.name)) boundHallBatch(close)
   }
+  diningShell(root, dining)
   // The low beds share the kit shrub's atlas, tint and folded leaves.
   // Keep the original UVs and the same world-space bases in the distance.
   const bush = models[models.length - 1].getObjectByName('Kit_Shrub_Crown') as T.Mesh

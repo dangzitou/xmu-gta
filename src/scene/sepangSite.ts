@@ -6,6 +6,7 @@ import halls from './MY_LifeDorms.json'
 import sport from './MY_AcademicSports.json'
 import { standBlocked, standFloor, standStop } from './sepangStand'
 import memorial from './MY_KahKee.json'
+import { diningBlocked, diningFloor, diningStop } from './sepangDining'
 
 export const plans = [axis, halls, sport]
 const walls = plans.flatMap((p) => p.walls)
@@ -81,6 +82,7 @@ function siteObstacle(x: number, z: number, r: number, clearance = 0) {
   if (waterfront !== undefined) return waterfront
   if (obstacle) return obstacle
   if (standBlocked(x, z, r, clearance)) return '看台'
+  if (diningBlocked(x, z, r, clearance)) return '建筑'
   // Keep the open side of the stage walkable, including the bevel.
   const dx = x - 417, dz = z + 99
   if (Math.abs(dx) <= 14 + r && Math.abs(dz) <= 14 + r) {
@@ -110,7 +112,7 @@ for (let x = 44; x < 590; x += 14)
 lineShore(land.waters[0].points, land.waters[0].distance, obstruction)
 
 export function floor(x: number, z: number) {
-  const terrace = standFloor(x, z)
+  const terrace = standFloor(x, z) ?? diningFloor(x, z)
   if (terrace !== undefined) return terrace
   // The stage has a 40-sided rim with a 6 cm bevel on its last 30 cm.
   const dx = x - 417, dz = z + 99
@@ -151,4 +153,5 @@ export const stops: [string, number, number, number, number][] = [
   ['LY 公寓', 464, 7, 0, 0.11],
   standStop,
   ['嘉庚铜像', memorial.x - 3.7, memorial.z - 1.1, .018, .245],
+  diningStop,
 ]

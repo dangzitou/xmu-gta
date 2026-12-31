@@ -175,24 +175,30 @@ export function dressBay(m: T.MeshStandardMaterial) {
     m.color.multiplyScalar(m.name === 'CampusRed' ? 1.72 : 1.92)
   }
   if (m.name !== 'CampusGlass') return
-  // The glass panels in sepang.py are boxes with metre UVs. Compute
-  // blind height from the actual bay, floor and orientation. The view
-  // vector shifts the interior independently of the fixed aluminium bars.
+  // Keep the instance's height bin flat. Interpolating half-metre
+  // heights across a pane can toggle adjacent pixels between rooms.
+  // The view vector still shifts the blinds behind the fixed mullions.
+  const glassVaryings = 'uniform float diningBay; varying vec3 sepangEye; varying vec2 room; flat varying float bay;\n'
   m.onBeforeCompile = (s) => {
+    s.uniforms.diningBay = { value: m.userData.diningBay ?? 0 }
+    // Each pair bounds a run of glazed doors, in the model's own bay indices.
+    s.uniforms.diningDoors = { value: m.userData.diningDoors ?? new T.Vector4(-1, 1, -1, 1) }
     s.vertexShader =
-      'varying vec3 sepangEye; varying vec2 room; varying float bay;\n' +
+      glassVaryings +
       s.vertexShader.replace(
         '#include <begin_vertex>',
         `
       #include <begin_vertex>
       vec4 wp=modelMatrix*instanceMatrix*vec4(transformed,1.);
       sepangEye=wp.xyz-cameraPosition;
-      room=vec2(wp.z,1.-uv.y);
-      bay=instanceMatrix[3].y;
+      // The hall turns away from the world axes. Use its local metre UVs
+      // so that a change of lighting always meets a mullion.
+      room=vec2(diningBay>0.?uv.x/diningBay+.5:wp.z*.5,1.-uv.y);
+      bay=floor(instanceMatrix[3].y*2.);
       `,
       )
     s.fragmentShader =
-      'varying vec3 sepangEye; varying vec2 room; varying float bay;\n' +
+      glassVaryings + 'uniform vec4 diningDoors;\n' +
       s.fragmentShader
         .replace(
           '#include <color_fragment>',
@@ -200,10 +206,17 @@ export function dressBay(m: T.MeshStandardMaterial) {
       #include <color_fragment>
       vec3 ray=normalize(sepangEye);
       float blindY=room.y-ray.y*.38;
-      float id=floor(room.x/2.0);
-      float seed=fract(sin(dot(vec2(id,floor(bay*2.)),vec2(14.37,3.1)))*153.04);
+      float id=floor(room.x);
+      float seed=fract(sin(dot(vec2(id,bay),vec2(14.37,3.1)))*153.04);
       float openness=smoothstep(1.3,1.38,blindY+1.34*seed-.75);
       float shade=smoothstep(1.55,1.63,blindY+seed*.79);
+      float lit=mix(.035,1.1,smoothstep(.41,.46,seed));
+      if (diningBay>0.) {
+        float doors=(id>=diningDoors.x && id<=diningDoors.y || id>=diningDoors.z && id<=diningDoors.w) ? 1. : 0.;
+        shade*=1.-.65*doors;
+        lit=.5+.54*seed+.23*doors;
+        seed*=.84;
+      }
       float slat=1.-smoothstep(.02,.14,fwidth(blindY));
       float tint=.48+.55*seed+.17*openness;
       diffuseColor.rgb=mix(diffuseColor.rgb*tint,vec3(.24,.29,.31)*
@@ -214,7 +227,7 @@ export function dressBay(m: T.MeshStandardMaterial) {
           '#include <emissivemap_fragment>',
           `
         #include <emissivemap_fragment>
-        totalEmissiveRadiance*=mix(.035,1.1,smoothstep(.41,.46,seed))*(1.-.54*shade);
+        totalEmissiveRadiance*=lit*(1.-.54*shade);
       `,
         )
   }

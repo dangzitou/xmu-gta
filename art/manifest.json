@@ -1168,12 +1168,14 @@
       "output": "public/my/LifeDorms.glb",
       "sources": [
         "art/source/my_life_dorms.py",
+        "art/source/sepang_ly3.py",
         "art/source/sepang.py",
         "art/source/campus.py",
         "art/source/fabricate.py"
       ],
       "inputs": [
-        "src/scene/MY_LifeDorms.json"
+        "src/scene/MY_LifeDorms.json",
+        "tools/terrain/sites.json"
       ],
       "packOptions": [
         "--quantize-position",
