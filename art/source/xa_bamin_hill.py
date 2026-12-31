@@ -57,6 +57,7 @@ def place(group,name,make,x,w,y,angle=south):
         f.coll(group).objects.link(o)
     o.location = (x,w,y)
     o.rotation_euler.z = angle
+    return o
 
 
 def wall(x,w,dx,dw,h):
@@ -229,23 +230,24 @@ def lab_section():
     return b
 
 
-def roof(width,depth,rise):
+def roof(width,depth,rise,eave=.91):
     b=f.Batch()
-    reach=depth/2+.91
+    reach=depth/2+eave
+    endwall=width/2+eave
     angle=atan2(rise,reach)
-    b.box(PLASTER,0,0,.07,width+1.9,depth+1.92,.42)
+    b.box(PLASTER,0,0,.07,2*endwall+.08,2*reach+.10,.42)
     for side in (-1,1):
-        b.box(ROOF,0,side*reach/2,.32+rise*.5,width+1.75,hypot(reach,rise),.18,
+        b.box(ROOF,0,side*reach/2,.32+rise*.5,2*endwall-.07,hypot(reach,rise),.18,
               (-side*angle,0,0))
         for end in (-1,1):
-            x=end*(width/2+.82)
+            x=end*(endwall-.09)
             b.box(CUT,x,side*reach/2,.37+rise*.5,.23,hypot(reach,rise)+.14,.33,
                   (-side*angle,0,0))
-        b.tr=f.local((side*(width/2+.52),0,.31),side*pi/2)
+        b.tr=f.local((side*(endwall-.39),0,.31),side*pi/2)
         b.prism(PLASTER,[(-reach,0),(reach,0),(0,rise)],0,.45)
         b.prism(VENT,[(-reach*.61,.11),(reach*.61,.11),(0,rise*.8)],-.24,.12)
         b.tr=None
-    b.tube(ROOF,(-width/2-1.04,0,rise+.39),(width/2+1.04,0,rise+.39),.17,n=10)
+    b.tube(ROOF,(-endwall-.13,0,rise+.39),(endwall+.13,0,rise+.39),.17,n=10)
     return b
 
 
@@ -333,18 +335,87 @@ def pavilion():
     return b
 
 
+# OSM way 1466972422, metres north/west from the Xiang'an gate.
+# Walk the real returns instead of filling the two outside corners.
+court_plan = [
+    (1057.4,685.8), (1051.8,686.9), (1050.6,680), (1055.6,679),
+    (1052.6,662.9), (1058.1,661.9), (1061.1,678.3), (1062.6,684.5),
+    (1064.2,684.1), (1065.5,689.6), (1060.6,690.8), (1059.1,684.9)
+]
+
+
 def court():
     b=f.Batch()
-    b.box(PLASTER,0,0,1.58,21.4,5.45,3.83)
-    for side in (-1,1):
-        b.tr=f.local((0,side*2.725,0),0 if side<0 else pi)
-        for i in range(7):
-            x=(i-3)*3
-            window(b,x,0,.13 if i==3 else .76,2,2.92 if i==3 else 2.12)
-            b.box(BRICK,x-1.39,-.15,1.57,.29,.41,3.93)
-        b.tr=f.local((side*10.7,0,0),side*pi/2)
-        window(b,0,0,.88,2.7,1.92,2)
+    ox,ow=court_plan[3]
+    n=len(court_plan)
+    b.add(PLASTER,[(x-ox,w-ow,z) for z in (-.32,3.51) for x,w in court_plan],
+          [tuple(reversed(range(n))),tuple(range(n,2*n))]+f.shell(n))
+    # Reuse the sixteen lit bays from the old hall. The doors and the
+    # short returns do not advance the seed for the rest of the garden.
+    for i,count in enumerate([1,2,1,4,1,4,1,0,1,0,1,0]):
+        x,w=court_plan[i]
+        u,v=court_plan[(i+1)%n]
+        length=hypot(u-x,v-w)
+        b.tr=f.local(((x+u)/2-ox,(w+v)/2-ow,0),atan2(v-w,u-x))
+        door=i in (1,3,5)
+        bays=count+int(door)
+        divisions=max(1,bays)
+        pitch=length/divisions
+        if not door:
+            b.box(CUT,0,-.038,.112,length-.04,.155,.412)
+        else:
+            for s in (-1,1):
+                b.box(CUT,s*(length/4+.46),-.038,.112,length/2-.96,.155,.412)
+        for j in range(divisions+1):
+            p=-length/2+pitch*j
+            if j==0:p+=.17
+            if j==divisions:p-=.17
+            b.box(BRICK,p,-.059,1.67,.276,.287,3.68)
+            b.box(CUT,p,-.086,.19,.309,.324,.45)
+        for j in range(bays):
+            p=(j-(bays-1)/2)*pitch
+            if door and j==bays//2:
+                room(b,0,-.054,.077,1.71,2.78,.57)
+                for a in (-.86,0,.86):
+                    b.box(METAL,a,-.088,1.44,.066,.131,2.86)
+                for z in (.16,2.37,2.84):
+                    b.box(METAL,0,-.092,z,1.75,.126,.094)
+                for s in (-1,1):
+                    b.box(WOOD,s*.107,-.17,1.22,.054,.078,.626)
+                b.box(CUT,0,-.286,2.99,2.16,.65,.134)
+                b.box(LIGHT,0,-.351,2.914,.81,.143,.047)
+            else:
+                width=min(2.62,pitch-.83)
+                window(b,p,0,.82,width,1.94,2 if width<2 else 3)
+                b.box(BRICK,p,-.046,2.87,width+.22,.192,.177)
     return b
+
+
+def courtyard(y):
+    group='BaminYuan'
+    place(group,'Courtyard',court,*court_plan[3],y,0)
+
+    # Face the main gable towards the south approach. The long eastern
+    # ridge runs under it. The shorter rear wing follows its own axis.
+    def mid(i,j):
+        return tuple((a+b)*.5 for a,b in zip(court_plan[i],court_plan[j]))
+
+    roofs=[]
+    def wing(name,a,b,depth,rise,base,overlap=0):
+        dx,dw=b[0]-a[0],b[1]-a[1]
+        angle=atan2(dw,dx)
+        length=hypot(dx,dw)+overlap
+        obj=place(group,name,lambda:roof(length,depth,rise,.53),
+                  a[0]+cos(angle)*length/2,a[1]+sin(angle)*length/2,y+base,angle)
+        roofs.append(obj)
+
+    wing('CourtyardRoof',mid(1,2),mid(6,7),7.09,1.58,3.57)
+    wing('CourtyardEastRoof',mid(4,5),mid(3,6),5.59,1.04,3.46,2.35)
+    wing('CourtyardWestRoof',mid(10,11),mid(8,9),5.94,1.09,3.37)
+    # Join after projecting each wing's metric UVs along its own ridge.
+    # The three roofs then share four material draws, including the vents.
+    with B.context.temp_override(active_object=roofs[0],selected_editable_objects=roofs):
+        B.ops.object.join()
 
 
 def swan():
@@ -404,10 +475,7 @@ def garden():
     y=pads['Lakeside']
     place('Lakeside','Pavilion',pavilion,911.5,786,y,pi/2)
     place('Lakeside','PavilionRoof',lambda:roof(14.71,4.75,1.14),911.5,786,y+4.1,pi/2)
-    y=pads['BaminYuan']
-    place('BaminYuan','Courtyard',court,1057,676,y)
-    place('BaminYuan','CourtyardRoof',lambda:roof(21.4,5.45,1.3),1057,676,y+3.49)
-    wall(1057,676,6,21.4,5)
+    courtyard(pads['BaminYuan'])
     for x,w,a in [(935.4,786.8,.28),(937.5,788.9,-.6),(934.8,790.4,1.1),(939,787.2,2.4)]:
         place('Pond','Swan',swan,x,w,terrain['level'],a)
     shore=terrain['shore']
@@ -495,7 +563,8 @@ def build():
         backup.mkdir(parents=True,exist_ok=True)
         copy2(path,backup/f'{time_ns()}.blend')
     (root/'src/scene/bamin.json').write_text(
-        json.dumps(dict(towerFaces=[front,tower_back],walls=walls,bays=bays),
+        json.dumps(dict(towerFaces=[front,tower_back],walls=walls,bays=bays,
+                        court=[[x,-w] for x,w in court_plan]),
                    separators=(',',':')).replace('],[','],\n[')+'\n',
         encoding='utf-8')
     B.context.scene.render.filepath='//'

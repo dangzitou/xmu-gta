@@ -1,8 +1,8 @@
 import {facadeTrim} from './facadeTrim'
 import * as T from 'three'
-import {addWalkSurface,obstacle,restoreBikeHeading} from './site'
+import {addWalkSurface} from './site'
 import {buildingPads} from './xiangan'
-import {zone,intersects,inSiyuanAnnex,northCoreBlocked,reserveNorthCore} from './northCoreSite'
+import {zone,intersects,northCoreBlocked,reserveNorthCore} from './northCoreSite'
 import type {District} from './stream'
 import plan from './northCore.json'
 
@@ -27,38 +27,6 @@ export const northCoreDistrict:District={
    return top
   })
   return ()=>{release();detach()}
- }
-}
-
-// The two old pavilions left a walkable lawn where the new service wing
-// stands. Test the static plan even before the district finishes loading.
-export function restoreSiyuan(p:{
- x:number,z:number,bx:number,bz:number,ba:number,ride:boolean,lx:number,lz:number,
- helper:number,people:number[][],path:number[][]
-}){
- function nearby(x:number,z:number,r:number,clearance=r+.18){
-  if(!inSiyuanAnnex(x,z,r))return
-  for(let d=.5;d<=24;d+=.5)for(let i=0;i<16;i++){
-   const u=x+d*Math.cos(i*Math.PI/8),v=z+d*Math.sin(i*Math.PI/8)
-   if(!obstacle(u,v,clearance,0,'restore'))return {x:u,z:v}
-  }
- }
- // Try rotating in place first. A wheel can still clip a curved wall
- // even when the centre is clear, so allow for the full wheelbase.
- const reach=.55+.39
- const bike=inSiyuanAnnex(p.bx,p.bz,reach)&&restoreBikeHeading(p.bx,p.bz,p.ba)===undefined
-  ?nearby(p.bx,p.bz,reach,reach):undefined
- if(bike){p.bx=bike.x;p.bz=bike.z}
- const person=p.ride?bike:nearby(p.x,p.z,.43)
- if(person){p.x=person.x;p.z=person.z}
- const luggage=nearby(p.lx,p.lz,.245)
- if(luggage){p.lx=luggage.x;p.lz=luggage.z}
- if(p.helper>=0){
-  const [x,z]=p.people[p.helper]
-  if(person||inSiyuanAnnex(x,z,.25)||p.path.some(([u,v])=>inSiyuanAnnex(u,v,.25))){
-   p.people[p.helper]=[p.x,p.z]
-   p.path=[]
-  }
  }
 }
 

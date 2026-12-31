@@ -52,7 +52,7 @@ for water in survey['waters']:
     studio('Water',pts,[tuple(range(len(pts)))],'Water')
 batches=f.Batch()
 for name,x,w,l,d in [('Engineering',755,951,85,120),('CompositeLab',839,975,61,77),
-                     ('BaminYuan',1057,676,20,34),('Lakeside',911.5,786,9,18)]:
+                     ('BaminYuan',1057.5,676,23,36),('Lakeside',911.5,786,9,18)]:
     batches.box('Paving',x,w,survey['pads'][name]-.036,l,d,.09)
 batches.finish('Paving','Survey')
 world = scene.world = b.data.worlds.new('Soft coastal daylight')
@@ -98,7 +98,11 @@ scene.render.use_stamp_filename=False
 scene.render.use_stamp_date=False
 scene.view_settings.look='AgX - Medium High Contrast'
 g=survey['pads']['Golf']
+c=survey['pads']['BaminYuan']
 views = [
+    ('court-front',(1040,675.6,c+4.4),(1056,675.3,c+2.25),14.5),
+    ('court-oblique',(1038,650,c+19.8),(1057,676,c+2.1),29),
+    ('court-rear',(1077.5,678,c+6.8),(1059,678,c+2.1),16),
     ('engineering-front',(601,951,39),(743,951,36),37),
     ('engineering-detail',(794,873,15.1),(777,896,16.2),31),
     ('engineering-oblique',(863,847,100),(754,945,27),28),
@@ -119,6 +123,8 @@ for name,eye,at,lens in views:
     direction=(-.54,-.36,-1) if name=='rear' else (.58,-.49,-1)
     if name in ('range','range-front','range-oblique'):
         direction=(-.82,.34,-1)
+    elif name=='court-rear':
+        direction=(-.63,.36,-1)
     elif name in ('engineering-detail','engineering-oblique','engineering-rear'):
         direction=(-.54,.61,-1)
     sun.rotation_euler=Vector(direction).to_track_quat('-Z','Y').to_euler()
@@ -129,7 +135,7 @@ for name,eye,at,lens in views:
         cam.data.lens=lens
     else:
         cam.data.ortho_scale=681
-    ext='jpg' if name.startswith(('range-','engineering-')) else 'png'
+    ext='jpg' if name.startswith(('range-','engineering-','court-')) else 'png'
     scene.render.image_settings.file_format='JPEG' if ext=='jpg' else 'PNG'
     scene.render.image_settings.quality=93
     scene.render.filepath=str(target / f'blender-{name}.{ext}')

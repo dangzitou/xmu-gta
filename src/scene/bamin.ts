@@ -5,15 +5,16 @@ import { bounds, addWalkSurface } from './site'
 import type { District } from './stream'
 import { buildingPads } from './xiangan'
 import { bays, towerFaces } from './bamin.json'
-import { baminWalls, inBaminWall, rangeSurface } from './baminSite'
+import { baminWalls, inBaminWall, rangeSurface, reserveCourt } from './baminSite'
 
 const pads=Object.fromEntries(buildingPads.map(p=>[p.id,p.height]))
 function reserve(){
  const release=baminWalls.map(([l,r,a,b,h])=>bounds(l,r,a,b,h,'八闽园'))
- return ()=>release.forEach(detach=>detach())
+ const court=reserveCourt()
+ return ()=>{court();release.forEach(detach=>detach())}
 }
 export const baminDistrict:District={
- id:'xa-bamin-hill',url:'/XA_BaminHill.glb',
+ id:'xa-bamin-hill',url:'/XA_BaminHill.glb?v=bamin-court',
  bounds:[[711,872,-1013,-890],[820,1100,-937,-646],[570,865,-1204,-1045]],
  loadRadius:158,unloadRadius:205,reserve,
  canRetry:(x,z)=>!inBaminWall(x,z,.94),

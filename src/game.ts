@@ -3,11 +3,10 @@ import { createFallRecovery } from "./character/fallRecovery";
 import { sportsFloor, sportsMounted } from "./scene/sportsSite";
 import { restoreSouthLab } from "./scene/southLab";
 import { restoreAxis } from "./scene/axis";
-import { restoreSiyuan } from "./scene/northCore";
 import { installSorting } from "./scene/sorting";
 import { installTransit } from "./scene/transit";
 import { hintNodes } from "./hud";
-import { bounds, cameraFloor, restoreBikeHeading } from "./scene/site";
+import { bounds, cameraFloor, restoreBikeHeading, restoreExpandedBuildings } from "./scene/site";
 import { clearSouthOverlap, southRevision } from "./scene/campus";
 import { ViewBudget, detectViewHints } from "./scene/viewBudget";
 import { updateTerrain } from "./scene/landscape";
@@ -475,7 +474,7 @@ function load() {
       (a.ride && (a.x !== a.bx || a.z !== a.bz))
     )
       throw Error();
-    restoreSiyuan(a);
+    restoreExpandedBuildings(a);
     if (obstacle(a.x, a.z, a.ride ? 0.39 : 0.43, 0, "restore")) throw Error();
     const angle = restoreBikeHeading(a.bx, a.bz, a.ba);
     if (angle === undefined) throw Error();

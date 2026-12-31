@@ -1,10 +1,35 @@
 import plan from './bamin.json'
 import { rangePlan as range } from './baminPads'
+import { polygonDistance } from './landform'
+
+// The angled wings leave two walkable recesses. Include the brick piers
+// and plinth, but keep the clear ground beneath the eaves accessible.
+function inCourt(x:number,z:number,r:number){
+ return x>1046-r&&x<1069+r&&z> -694-r&&z< -658+r&&
+  polygonDistance(x,z,plan.court as [number,number][])<r+.25
+}
+
+// Only relocate positions outside the old rectangular hall. A save
+// inside the original walls still fails the usual validity checks.
+export function inCourtExtension(x:number,z:number,r:number){
+ return (x<1054||x>1060||z< -686.7||z> -665.3)&&inCourt(x,z,r)
+}
+
+let active=0
+export function reserveCourt(){
+ active++
+ return ()=>{active--}
+}
+
+export function baminBlocked(x:number,z:number,r:number,y:number,restore:boolean){
+ if(restore)return inBaminWall(x,z,r)
+ return active>0&&y<=5.7&&inCourt(x,z,r)
+}
 
 export const baminWalls=plan.walls as [number,number,number,number,number][]
 export function inBaminWall(x:number,z:number,r:number){
  if(x<570-r||x>1100+r||z> -645+r||z< -1206-r)return false
- return baminWalls.some(([l,h,a,b])=>{
+ return inCourt(x,z,r)||baminWalls.some(([l,h,a,b])=>{
   const dx=Math.max(l-x,0,x-h),dz=Math.max(a-z,0,z-b)
   return dx*dx+dz*dz<r*r
  })

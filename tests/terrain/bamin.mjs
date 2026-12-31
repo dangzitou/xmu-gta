@@ -6,6 +6,68 @@ import { checkEngineeringFootprint, checkPodium } from './engineering.mjs'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 
+// Fixed probes in the southern and western wings, the east hall and
+// the recesses beside them. Include a spot in the former rectangular wall.
+const insideCourt=[[1053,-683],[1062.5,-687.5],[1056,-666],[1057,-676]]
+const aroundCourt=[[1053,-676],[1056,-689],[1063,-681],[1059.5,-665],[1048,-680]]
+const {court}=JSON.parse(await readFile('src/scene/bamin.json','utf8'))
+function checkCourtSaves({obstacle,restoreBikeHeading,restoreExpandedBuildings}){
+ // The south entrance and rear wing used to be open ground. Saved
+ // pedestrians, parked bicycles, riders and luggage can be there.
+ const foot={x:1053,z:-683,bx:1062.5,bz:-687.5,ba:0,ride:false,
+  lx:1052,lz:-684,people:[[1052.5,-684]],helper:0,path:[[1053,-683]]}
+ const rider={...structuredClone(foot),ride:true,x:foot.bx,z:foot.bz,helper:-1}
+ const clear={...foot,x:1053,z:-676,bx:1048,bz:-683,lx:1056,lz:-689,
+  people:[[1048,-683]],path:[[1048,-682]]}
+ const trail={...structuredClone(clear),path:[[1053,-683]]}
+ for(const p of [foot,rider,trail]){
+  restoreExpandedBuildings(p)
+  assert.equal(obstacle(p.x,p.z,.43,0,'restore'),'')
+  assert.equal(obstacle(p.lx,p.lz,.245,0,'restore'),'')
+  assert.equal(restoreBikeHeading(p.bx,p.bz,p.ba),p.ba)
+  if(p.ride)assert.deepEqual([p.x,p.z],[p.bx,p.bz])
+  else{
+   assert.deepEqual(p.people[0],[p.x,p.z])
+   assert.deepEqual(p.path,[])
+  }
+ }
+ for(const p of [clear,{...clear,x:1057,z:-676}]){
+  // Keep both walkable recesses and the already invalid old hall unchanged.
+  const original=structuredClone(p)
+  restoreExpandedBuildings(p)
+  assert.deepEqual(p,original)
+ }
+}
+
+function checkCourt(plot,base,obstacle,level){
+ const hall=plot.getObjectByName('Courtyard')
+ const roof=plot.getObjectByName('CourtyardRoof')
+ const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,9)
+ // Probe both sides of every wall, including the short concave returns.
+ // The collision margin is 25 cm beyond the plaster plus the player radius.
+ for(const [i,[x,z]] of court.entries()){
+  const [u,v]=court[(i+1)%court.length],length=Math.hypot(u-x,v-z)
+  const point=d=>[(x+u)/2+(z-v)*d/length,(z+v)/2+(u-x)*d/length]
+  for(const d of [-.05,.05]){
+   const [a,b]=point(d)
+   ray.ray.origin.set(a,base+8,b)
+   const wall=ray.intersectObject(hall,true).find(hit=>hit.object.material.name==='CampusPale')
+   assert.equal(!!wall,d<0,'plaster edge '+i)
+  }
+  assert.ok(obstacle(...point(.61),.43),'court plinth '+i)
+  assert.equal(obstacle(...point(.92),.43),'','walkable return '+i)
+ }
+ for(const [solid,points] of [[true,insideCourt],[false,aroundCourt]]){
+  for(const [x,z] of points){
+   ray.ray.origin.set(x,base+8,z)
+   assert.equal(!!ray.intersectObject(hall,true).length,solid,'court shell '+[x,z])
+   assert.equal(!!ray.intersectObject(roof,true).length,solid,'court roof '+[x,z])
+   assert.equal(!!obstacle(x,z,.43),solid,'court wall '+[x,z])
+   assert.ok(Math.abs(level(x,z)-base)<.001,'court grade '+[x,z])
+  }
+ }
+}
+
 function checkRange(plot,base,plan,land,obstacle,walk){
  // Independent cross-sections of way 1472969115 (© OpenStreetMap
  // contributors, ODbL). Probe both eaves, including the deeper east end.
@@ -97,7 +159,9 @@ const server=await createServer({
 try{
  const load=name=>server.ssrLoadModule('/src/scene/'+name+'.ts')
  const {world,loader,clockTime}=await load('engine')
- const {level,obstacle,walls}=await load('site')
+ const site=await load('site')
+ const {level,obstacle,walls}=site
+ checkCourtSaves(site)
  const {streamCampus,districts}=await load('campus')
  const {baminDistrict}=await load('bamin')
  const {rangePlan}=await load('baminPads')
@@ -143,7 +207,7 @@ try{
  const parser=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
  let promise,unbatched=0
  loader.loadAsync=url=>{
-  assert.equal(url,'/XA_BaminHill.glb')
+  assert.equal(url,'/XA_BaminHill.glb?v=bamin-court')
   const data=source.buffer.slice(source.byteOffset,source.byteOffset+source.byteLength)
   promise=parser.parseAsync(data,'').then(asset=>{
    const {scene}=asset
@@ -156,6 +220,12 @@ try{
  }
  const update=streamCampus()
  for(let cycle=0;cycle<2;cycle++){
+  for(const [x,z] of insideCourt){
+   assert.equal(obstacle(x,z,.43),'')
+   assert.ok(obstacle(x,z,.43,0,'restore'),'court restore')
+   assert.equal(baminDistrict.canRetry(x,z),false)
+  }
+  for(const [x,z] of aroundCourt)assert.equal(obstacle(x,z,.43,0,'restore'),'')
   assert.equal(obstacle(788,-906,.43),'')
   assert.ok(obstacle(788,-906,.43,0,'restore'))
   assert.equal(obstacle(754,-951,.43),'')
@@ -164,6 +234,7 @@ try{
   assert.ok(obstacle(579.2,-1088.94,.43,0,'restore'))
   if(cycle===0)update(703,-951)
   else update(430,-1090) // Approach the new east end from the south.
+  for(const [x,z] of insideCourt)assert.ok(obstacle(x,z,.43),'court reservation')
   assert.ok(obstacle(754,-951,.43))
   assert.ok(obstacle(579.2,-1088.94,.43))
   await promise
@@ -243,9 +314,11 @@ try{
   checkRange(plot,pads.Golf,rangePlan,land,obstacle,walk)
   assert.ok(obstacle(913.64,-792.5,.43))
   assert.ok(obstacle(840,-953,.43))
-  assert.ok(obstacle(1057,-676,.43))
+  checkCourt(plot,pads.BaminYuan,obstacle,level)
+  checkCourtSaves(site)
   for(let x=710;x<723;x+=.5)assert.equal(obstacle(x,-951,.43),'')
   update(90,-1710)
+  for(const [x,z] of insideCourt)assert.equal(obstacle(x,z,.43),'','unloaded court')
   assert.equal(walls.length,0)
   assert.equal(disposals,instances)
   assert.equal(world.children.length,0)

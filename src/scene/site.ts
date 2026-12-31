@@ -5,9 +5,9 @@ import {shuttleBlocked} from './shuttle'
 import {furongBlocked} from './furongSite'
 import {oceanBlocked} from './oceanSite'
 import {inNortheastWall} from './northeastSite'
-import {inBaminWall} from './baminSite'
+import {baminBlocked,inCourtExtension} from './baminSite'
 import {medBlocked} from './medSite'
-import {northCoreBlocked} from './northCoreSite'
+import {inSiyuanAnnex,northCoreBlocked} from './northCoreSite'
 import {stageBlocked,stageGround} from './lakeStageSite'
 // Metropolitan survey. Origin projects to the middle arch. One world unit = one metre.
 import {gradeAt} from './terrain'
@@ -59,7 +59,8 @@ export function obstacle(x:number,z:number,r:number,y=0,checkLimit:boolean|'rest
  if(oceanBlocked(x,z,r,y,checkLimit==='restore'))return '东园溪学院区'
  if(medBlocked(x,z,r,y,checkLimit==='restore'))return '医药学部'
  if(northCoreBlocked(x,z,r,y,checkLimit==='restore'))return '北区场馆'
- if(checkLimit==='restore'&&(sportsBlockedOnLoad(x,z,r)||inResidenceWall(x,z,r)||inNortheastWall(x,z,r)||inBaminWall(x,z,r)))return sportsBlockedOnLoad(x,z,r)?'一期运动场':inResidenceWall(x,z,r)?'南光生活区':inNortheastWall(x,z,r)?'东北宿舍区':'八闽园'
+ if(checkLimit==='restore'&&(sportsBlockedOnLoad(x,z,r)||inResidenceWall(x,z,r)||inNortheastWall(x,z,r)))return sportsBlockedOnLoad(x,z,r)?'一期运动场':inResidenceWall(x,z,r)?'南光生活区':'东北宿舍区'
+ if(baminBlocked(x,z,r,y,checkLimit==='restore'))return '八闽园'
  const ring=plan.ring
  if(ringBuilt&&y<=.28&&(x-ring.x)**2+(z-ring.z)**2<(ring.radius+r)**2)return '环岛'
  if(checkLimit){
@@ -205,6 +206,42 @@ export function restoreBikeHeading(x:number,z:number,heading:number){
   if(Number.isFinite(parallel)&&clear(parallel))return parallel
  }
 }
+// The new Siyuan annex and Bamin wings cover previously walkable ground.
+// Consult the static footprints before rejecting old saves, even when
+// neither district has streamed in yet.
+function inExtension(x:number,z:number,r:number){
+ return inSiyuanAnnex(x,z,r)||inCourtExtension(x,z,r)
+}
+export function restoreExpandedBuildings(p:{
+ x:number,z:number,bx:number,bz:number,ba:number,ride:boolean,lx:number,lz:number,
+ helper:number,people:number[][],path:number[][]
+}){
+ function nearby(x:number,z:number,r:number,clearance=r+.18){
+  if(!inExtension(x,z,r))return
+  for(let d=.5;d<=24;d+=.5)for(let i=0;i<16;i++){
+   const u=x+d*Math.cos(i*Math.PI/8),v=z+d*Math.sin(i*Math.PI/8)
+   if(!obstacle(u,v,clearance,0,'restore'))return {x:u,z:v}
+  }
+ }
+ // Try rotating in place first. A wheel can still clip a curved wall
+ // even when the centre is clear, so allow for the full wheelbase.
+ const reach=.55+.39
+ const bike=inExtension(p.bx,p.bz,reach)&&restoreBikeHeading(p.bx,p.bz,p.ba)===undefined
+  ?nearby(p.bx,p.bz,reach,reach):undefined
+ if(bike){p.bx=bike.x;p.bz=bike.z}
+ const person=p.ride?bike:nearby(p.x,p.z,.43)
+ if(person){p.x=person.x;p.z=person.z}
+ const luggage=nearby(p.lx,p.lz,.245)
+ if(luggage){p.lx=luggage.x;p.lz=luggage.z}
+ if(p.helper>=0){
+  const [x,z]=p.people[p.helper]
+  if(person||inExtension(x,z,.25)||p.path.some(([u,v])=>inExtension(u,v,.25))){
+   p.people[p.helper]=[p.x,p.z]
+   p.path=[]
+  }
+ }
+}
+
 // A boom looking down from the bridge can cross open water outside its rail.
 export function cameraFloor(x:number,z:number){
  let floor=level(x,z)

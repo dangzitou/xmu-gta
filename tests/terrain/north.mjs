@@ -22,10 +22,9 @@ const server=await createServer({
 try{
  const load=name=>server.ssrLoadModule('/src/scene/'+name+'.ts')
  const {world,loader}=await load('engine')
- const {level,obstacle,restoreBikeHeading}=await load('site')
+ const {level,obstacle,restoreBikeHeading,restoreExpandedBuildings}=await load('site')
  const {land,xiangan,roadGrade}=await load('xiangan')
  const {default:plan}=await server.ssrLoadModule('/src/scene/northCore.json')
- const {restoreSiyuan}=await load('northCore')
  const {streamCampus,districts}=await load('campus')
  const grade=id=>xiangan.pads.find(p=>p.id===id).height
  const local=(x,y,a,u,v)=>[x+Math.cos(a)*u-Math.sin(a)*v,-y-Math.sin(a)*u-Math.cos(a)*v]
@@ -107,7 +106,7 @@ try{
   assert.equal(obstacle(wall.x,wall.z,.39,0,'restore'),'')
   assert.equal(restoreBikeHeading(wall.bx,wall.bz,wall.ba),undefined)
   for(const p of [save,rider,wall]){
-   restoreSiyuan(p)
+   restoreExpandedBuildings(p)
    assert.equal(obstacle(p.x,p.z,.43,0,'restore'),'')
    assert.equal(obstacle(p.lx,p.lz,.245,0,'restore'),'')
    assert.equal(restoreBikeHeading(p.bx,p.bz,p.ba),p.ba)
@@ -117,7 +116,7 @@ try{
   assert.deepEqual(save.path,[])
   const clear={...save,x:418,z:-1115,bx:434,bz:-1116}
   const unchanged=structuredClone(clear)
-  restoreSiyuan(clear)
+  restoreExpandedBuildings(clear)
   assert.deepEqual(clear,unchanged)
   assert.equal(obstacle(...centre,.43),'')
   assert.equal(obstacle(...centre,.43,0,'restore'),'北区场馆')
