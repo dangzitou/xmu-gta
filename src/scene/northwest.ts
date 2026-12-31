@@ -2,6 +2,7 @@ import * as T from 'three'
 import { texture, glow, darkness, wetness } from './engine'
 import { fieldFinish, fieldNoise } from './fieldFinish'
 import { FacadeDetails } from './facadeDetails'
+import { dormMatrices } from './linkedDorms'
 import { furnishBoxue, plantBoxue } from './boxue'
 import { addWalkSurface } from './site'
 import { buildingPads } from './xiangan'
@@ -258,14 +259,17 @@ export function prepareNorthwest(scene:T.Group,glazing:(m:T.MeshStandardMaterial
  // The free-standing courtyard planting casts onto the paths. Share
  // meshes with the terrace plants, but keep their caster budgets separate.
  const gardenGroups:typeof groups=new Map()
+ const linked=new Map<T.Mesh,T.Matrix4[]>()
  const seen=new Set<T.Material>()
  for(const root of scene.children){
   const [key,part]=root.name.split('_')
   const garden=key==='B1'&&(part==='FanPalm'||part==='Flowerbed')
   const batches=garden?gardenGroups:groups
+  const matrices=dormMatrices(root,floor)
   root.position.y+=floor(key)
   root.traverse(o=>{
    if(!(o instanceof T.Mesh)||Array.isArray(o.material))return
+   if(matrices)linked.set(o,matrices)
    const m=o.material as T.MeshStandardMaterial
    if(!seen.has(m)){
     if(m.name==='CampusGlass')glazing(m)
@@ -290,19 +294,17 @@ export function prepareNorthwest(scene:T.Group,glazing:(m:T.MeshStandardMaterial
  const trim=new HillsideTrim()
  trim.name='Northwest facade trim'
  for(const [geometry,{nodes,radius}] of [...groups,...gardenGroups]){
-  if(nodes.length<2)continue
+  const matrices=nodes.flatMap(node=>linked.get(node)??node.matrixWorld)
+  if(matrices.length<2)continue
   const head=nodes[0]
-  const batch=new T.InstancedMesh(geometry,head.material,nodes.length)
+  const batch=new T.InstancedMesh(geometry,head.material,matrices.length)
   batch.name='NW_'+head.name
   batch.castShadow=head.castShadow
   batch.receiveShadow=head.receiveShadow
-  const matrices=nodes.map(o=>o.matrixWorld)
-  nodes.forEach((node,i)=>{
-   batch.setMatrixAt(i,matrices[i])
-   node.removeFromParent()
-  })
+  matrices.forEach((matrix,i)=>batch.setMatrixAt(i,matrix))
+  nodes.forEach(node=>node.removeFromParent())
   batch.computeBoundingSphere()
-  trim.groups.push({batch,matrices,visible:nodes.map(()=>true),radius})
+  trim.groups.push({batch,matrices,visible:matrices.map(()=>true),radius})
   trim.add(batch)
  }
  scene.add(trim)

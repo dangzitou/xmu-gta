@@ -1,4 +1,5 @@
 import {northwestDistrict,prepareNorthwest} from './northwest'
+import {dormLoader} from './linkedDorms'
 import {prepareSports,sportsDistrict} from './sports'
 import {nanguangDistrict,prepareNanguang} from './nanguang'
 import {shuttleDistrict,prepareShuttle} from './shuttle'
@@ -562,9 +563,13 @@ function release(scene:T.Group){
  materials.forEach(m=>m.dispose())
 }
 
+function loadDistrict(d:CampusDistrict){
+ return (d===northwestDistrict?dormLoader:loader).loadAsync(d.url)
+}
+
 // Game and architecture viewer use the same surveyed pads.
 export function streamCampus(){
- return streamDistricts(districts,async d=>(await loader.loadAsync(d.url)).scene,
+ return streamDistricts(districts,async d=>(await loadDistrict(d)).scene,
   (_,scene)=>world.add(scene),release,
   async (d,scene)=>{
    prepareDistrict(d,scene,elevation)
@@ -575,7 +580,7 @@ export function streamCampus(){
 
 export async function campus(){
  await Promise.all(districts.map(async d=>{
-  const {scene}=await loader.loadAsync(d.url)
+  const {scene}=await loadDistrict(d)
   prepareDistrict(d,scene,elevation)
   world.add(scene)
   if(d.id===sportsDistrict.id)d.collisions?.()

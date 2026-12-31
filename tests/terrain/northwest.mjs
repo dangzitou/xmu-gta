@@ -19,7 +19,16 @@ const server=await createServer({
 })
 try{
  const load=name=>server.ssrLoadModule('/src/scene/'+name+'.ts')
- const {world,loader}=await load('engine')
+ const {world}=await load('engine')
+ const {dormLoader,linkedDorms}=await load('linkedDorms')
+ // A future export may need ordinary per-node handling. Never condense
+ // part of a scene if a later root has its own hierarchy or metadata.
+ for(const extra of [{children:[3]}, {extras:{label:'room'}}]){
+  const nodes=[{mesh:0,name:'A_Trim'}, {mesh:0,name:'B_Trim'}, {mesh:1,name:'C_Trim',...extra}, {}]
+  const scene={nodes:[0,1,2]}
+  linkedDorms({json:{nodes,scenes:[scene]}}).beforeRoot()
+  assert.deepEqual(scene.nodes,[0,1,2])
+ }
  const {level,obstacle,walls}=await load('site')
  const {streamCampus,districts}=await load('campus')
  const {northwestDistrict}=await load('northwest')
@@ -101,13 +110,16 @@ try{
  districts.splice(0,districts.length,northwestDistrict)
  const source=await readFile('public/XA_DormsNW.glb')
  const parser=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
- let pending,before
- loader.loadAsync=url=>{
+ let pending,before,decoded,reference
+ dormLoader.loadAsync=url=>{
   assert.equal(url,'/XA_DormsNW.glb')
-  pending=parser.parseAsync(source.buffer.slice(source.byteOffset,source.byteOffset+source.byteLength),'')
+  // Same packed file, first with the standard loader and then with linked placements.
+  const decoder=reference?dormLoader:parser
+  pending=decoder.parseAsync(source.buffer.slice(source.byteOffset,source.byteOffset+source.byteLength),'')
   pending.then(({scene})=>{
-   before=0
-   scene.traverse(node=>{if(node.isMesh)before++})
+   decoded=0
+   scene.traverse(node=>{if(node.isMesh)decoded++})
+   before??=decoded
   })
   return pending
  }
@@ -145,6 +157,24 @@ try{
    }
   })
   assert.ok(calls<before*.08&&batches>50)
+  const layout=trim.groups.map(({batch,radius})=>({
+   material:batch.material.name,indices:batch.geometry.index.count,radius,
+   cast:batch.castShadow,receive:batch.receiveShadow,
+   matrices:batch.instanceMatrix.array.slice()
+  }))
+  if(!reference)reference=layout
+  else{
+   assert.ok(decoded<before*.03,'duplicate meshes were expanded during parse')
+   assert.equal(layout.length,reference.length)
+   for(const [i,{matrices,...info}] of layout.entries()){
+    const {matrices:expected,...original}=reference[i]
+    assert.deepEqual(info,original,'batch '+i)
+    assert.equal(matrices.length,expected.length,'batch '+i)
+    // Treat signed zero as the same placement. Report just the first mismatch.
+    const j=matrices.findIndex((value,index)=>value!==expected[index])
+    assert.equal(j,-1,'batch '+i+' matrix element '+j)
+   }
+  }
   const faces=()=>trim.children.reduce((n,m)=>n+m.count*m.geometry.index.count/3,0)
   const total=faces()
   // A ray entering each open ground floor should pass between the
@@ -275,6 +305,6 @@ try{
   for(const [x,z] of boxueWalls)assert.equal(obstacle(x,z,.1),'','release B1 reservation')
   assert.equal(obstacle(...guard,.43),'')
   near(level(185,-1736),datum,.001,'unloaded track')
-  console.log({before,calls,batches,total,nearFaces,tested,worst,open})
+  console.log({before,decoded,calls,batches,total,nearFaces,tested,worst,open})
  }
 }finally{await server.close()}
