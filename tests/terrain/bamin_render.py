@@ -28,6 +28,9 @@ assert len(windows)==14 and all(ob.data==windows[0].data for ob in windows)
 ridge=max((scene.objects['SupplyRoof'].matrix_world @ Vector(corner)).z
           for corner in scene.objects['SupplyRoof'].bound_box)
 assert abs(ridge-station_frame.translation.z-6.7)<.001
+for prefix,count in [('ClimatePod',11),('GlassRangeBay',5)]:
+    items=[ob for ob in scene.objects if ob.name.startswith(prefix)]
+    assert len(items)==count and all(ob.data==items[0].data for ob in items)
 for ob in scene.objects:
     assert ob.type == 'MESH'
     assert len(ob.data.vertices) and all(slot.material for slot in ob.material_slots)
@@ -60,6 +63,28 @@ batches=f.Batch()
 for name,x,w,l,d in [('Engineering',755,951,85,120),('CompositeLab',839,975,61,77),
                      ('BaminYuan',1057.5,676,23,36),('Lakeside',911.5,786,9,18)]:
     batches.box('Paving',x,w,survey['pads'][name]-.036,l,d,.09)
+# Fit both edges of the studio paving to the sampled hillside.
+def paving(x,w):
+    i,j=(x-x0)/2,(w-w0)/2
+    def height(row):
+        return row[int(j)]+(j%1)*(row[int(j)+1]-row[int(j)])
+    z=(1-i%1)*height(grid[int(i)])+(i%1)*height(grid[int(i)+1])
+    return x,w,z+.035
+
+
+for i,path in enumerate(survey['paths']):
+    for (x,w),(u,v) in zip(path,path[1:]):
+        delta=Vector((u-x,v-w))
+        n=max(1,round(delta.length))
+        # Square ends, like the strokes in drawBaminPaths.
+        cap=delta.normalized()*(1.12 if i==1 else .54)
+        strip=[]
+        for k in range(n+1):
+            dx,dw=(delta+2*cap)*(k/n)-cap
+            strip.extend([paving(x+dx-s*cap.y,w+dw+s*cap.x) for s in (-1,1)])
+        for k in range(0,2*n,2):
+            top=[strip[j] for j in (k,k+2,k+3,k+1)]
+            batches.add('Paving',[(u,v,h-.14) for u,v,h in top]+top,f.face6)
 batches.finish('Paving','Survey')
 world = scene.world = b.data.worlds.new('Soft coastal daylight')
 world.use_nodes = True
@@ -109,6 +134,10 @@ def station(u,v,h):
     return station_frame @ Vector((u,v,h))
 
 views = [
+    ('glass-front',(882.9,875.4,17.45),(911,873.5,18.33),21),
+    ('glass-detail',(877.7,875.38,16.55),(881.4,871.4,16.42),26),
+    ('glass-oblique',(846,829,52),(884,873,16.3),34),
+    ('glass-rear',(926,865.5,25.5),(912,870,18.8),19),
     ('station-front',station(0,-36,12.4),station(0,0,2.55),28),
     ('station-detail',station(-10.8,-8.63,1.61),station(-13.58,-3.16,2.13),24),
     ('station-oblique',station(-31,-20,14.4),station(-6,0,2.2),38),
@@ -134,7 +163,9 @@ for name,eye,at,lens in views:
     if select and name not in select:
         continue
     direction=(-.54,-.36,-1) if name=='rear' else (.58,-.49,-1)
-    if name in ('range','range-front','range-oblique'):
+    if name.startswith('glass-'):
+        direction=(-.71,.46,-1) if name=='glass-rear' else (.42,.52,-1)
+    elif name in ('range','range-front','range-oblique'):
         direction=(-.82,.34,-1)
     elif name in ('station-front','station-detail','station-oblique'):
         direction=(-.14,.99,-1)
@@ -152,7 +183,7 @@ for name,eye,at,lens in views:
         cam.data.lens=lens
     else:
         cam.data.ortho_scale=681
-    scene.render.dither_intensity=0 if name.startswith('station-') else 1
+    scene.render.dither_intensity=0 if name.startswith(('station-','glass-')) else 1
     ext='jpg' if name.startswith(('range-','engineering-','court-')) else 'png'
     scene.render.image_settings.file_format='JPEG' if ext=='jpg' else 'PNG'
     scene.render.image_settings.quality=93

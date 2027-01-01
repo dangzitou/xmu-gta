@@ -474,7 +474,8 @@ function load() {
       (a.ride && (a.x !== a.bx || a.z !== a.bz))
     )
       throw Error();
-    restoreExpandedBuildings(a);
+    const arrival = readArrival(a.arrival);
+    restoreExpandedBuildings(a, !arrival.grounded && !separated(a));
     if (obstacle(a.x, a.z, a.ride ? 0.39 : 0.43, 0, "restore")) throw Error();
     const angle = restoreBikeHeading(a.bx, a.bz, a.ba);
     if (angle === undefined) throw Error();
@@ -486,7 +487,6 @@ function load() {
     restoreSouthLab(a);
     restoreAxis(a);
     updateTerrain(a.x, a.z);
-    const arrival = readArrival(a.arrival);
     delete a.arrival;
     cancelExchange();
     transferId = arrival.transferId;

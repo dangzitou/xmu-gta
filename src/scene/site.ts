@@ -215,7 +215,7 @@ function inExtension(x:number,z:number,r:number){
 export function restoreExpandedBuildings(p:{
  x:number,z:number,bx:number,bz:number,ba:number,ride:boolean,lx:number,lz:number,
  helper:number,people:number[][],path:number[][]
-}){
+},carrying=false){
  function nearby(x:number,z:number,r:number,clearance=r+.18){
   if(!inExtension(x,z,r))return
   for(let d=.5;d<=24;d+=.5)for(let i=0;i<16;i++){
@@ -231,14 +231,24 @@ export function restoreExpandedBuildings(p:{
  if(bike){p.bx=bike.x;p.bz=bike.z}
  const person=p.ride?bike:nearby(p.x,p.z,.43)
  if(person){p.x=person.x;p.z=person.z}
- const luggage=nearby(p.lx,p.lz,.245)
- if(luggage){p.lx=luggage.x;p.lz=luggage.z}
+ let moved=!!person
  if(p.helper>=0){
   const [x,z]=p.people[p.helper]
   if(person||inExtension(x,z,.25)||p.path.some(([u,v])=>inExtension(u,v,.25))){
    p.people[p.helper]=[p.x,p.z]
    p.path=[]
+   moved=true
   }
+ }
+ // Keep an attached case with its carrier. The nearest free point
+ // for a dropped case may be on the other side of the same wall.
+ if(carrying&&(moved||inExtension(p.lx,p.lz,.245))){
+  const [x,z]=p.helper<0?[p.x,p.z]:p.people[p.helper]
+  p.lx=x
+  p.lz=z
+ }else{
+  const luggage=nearby(p.lx,p.lz,.245)
+  if(luggage){p.lx=luggage.x;p.lz=luggage.z}
  }
 }
 

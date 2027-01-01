@@ -1,5 +1,5 @@
 import plan from './bamin.json'
-import { rangePlan as range, stationApron } from './baminPads'
+import { rangePlan as range, stationApron, greenhousePaths } from './baminPads'
 import { polygonDistance } from './landform'
 
 // The angled wings leave two walkable recesses. Include the brick piers
@@ -14,10 +14,16 @@ function inStation(x:number,z:number,r:number){
   polygonDistance(x,z,plan.station as [number,number][])<r+.25
 }
 
+const greenhouses=plan.greenhouses as [number,number][][]
+function inGreenhouse(x:number,z:number,r:number,y=0){
+ if(x<862-r||x>916+r||z< -883-r||z> -859+r)return false
+ return greenhouses.some((points,i)=>y<=(i===0?6.5:3.65)&&polygonDistance(x,z,points)<r+.05)
+}
+
 // Old saves can stand on the former lawn or in a new wing, but not
 // inside the original rectangular hall.
 export function inBaminExtension(x:number,z:number,r:number){
- return inStation(x,z,r)||((x<1054||x>1060||z< -686.7||z> -665.3)&&inCourt(x,z,r))
+ return inGreenhouse(x,z,r)||inStation(x,z,r)||((x<1054||x>1060||z< -686.7||z> -665.3)&&inCourt(x,z,r))
 }
 
 let active=0
@@ -28,13 +34,13 @@ export function reserveBaminOutlines(){
 
 export function baminBlocked(x:number,z:number,r:number,y:number,restore:boolean){
  if(restore)return inBaminWall(x,z,r)
- return active>0&&((y<=5.7&&inCourt(x,z,r))||(y<=6.7&&inStation(x,z,r)))
+ return active>0&&(inGreenhouse(x,z,r,y)||(y<=5.7&&inCourt(x,z,r))||(y<=6.7&&inStation(x,z,r)))
 }
 
 export const baminWalls=plan.walls as [number,number,number,number,number][]
 export function inBaminWall(x:number,z:number,r:number){
  if(x<570-r||x>1100+r||z> -645+r||z< -1206-r)return false
- return inCourt(x,z,r)||inStation(x,z,r)||baminWalls.some(([l,h,a,b])=>{
+ return inCourt(x,z,r)||inStation(x,z,r)||inGreenhouse(x,z,r)||baminWalls.some(([l,h,a,b])=>{
   const dx=Math.max(l-x,0,x-h),dz=Math.max(a-z,0,z-b)
   return dx*dx+dz*dz<r*r
  })
@@ -56,6 +62,7 @@ export function rangeSurface(x:number,z:number,base:number){
 }
 
 export const baminPaths=[
+  ...greenhousePaths,
   [[915.5,786],[916,780],[922,779],[938,775],[945,774],[935,767],[923,758],[917,757]],
   [[1048,680],[1029,675],[1021,675],[1010,680],[983,681],[964,693],[952,695],[941,697]],
   [[714,936],[695,905],[647,897],[603,932],[548,940]]
@@ -81,9 +88,10 @@ export function drawBaminPaths(c:CanvasRenderingContext2D){
  for(let i=range.count;i>=range.deepCount;i--)edge(i,range.radius+range.back+1)
  for(let i=range.deepCount;i>=0;i--)edge(i,range.radius+range.deepBack+1)
  c.fill()
- c.lineWidth=3.1
  c.strokeStyle=c.fillStyle
  for(const path of baminPaths){
+  c.lineWidth=path===greenhousePaths[1]?2.24:greenhousePaths.includes(path)?1.08:3.1
+  c.lineCap=greenhousePaths.includes(path)?'square':'butt'
   c.beginPath()
   for(const [x,w] of path)c.lineTo(x,-w)
   c.stroke()
