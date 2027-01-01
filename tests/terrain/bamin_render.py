@@ -22,6 +22,12 @@ assert scene.unit_settings.scale_length == 1
 assert sum(ob.name.startswith('Swan') for ob in scene.objects)==4
 assert sum(ob.name.startswith('Tee') for ob in scene.objects)==30
 assert sum(ob.name.startswith('Research') for ob in scene.objects)==8
+station_frame=scene.objects['SupplyHall'].matrix_world.copy()
+windows=[ob for ob in scene.objects if ob.name.startswith('SupplyWindow')]
+assert len(windows)==14 and all(ob.data==windows[0].data for ob in windows)
+ridge=max((scene.objects['SupplyRoof'].matrix_world @ Vector(corner)).z
+          for corner in scene.objects['SupplyRoof'].bound_box)
+assert abs(ridge-station_frame.translation.z-6.7)<.001
 for ob in scene.objects:
     assert ob.type == 'MESH'
     assert len(ob.data.vertices) and all(slot.material for slot in ob.material_slots)
@@ -99,7 +105,14 @@ scene.render.use_stamp_date=False
 scene.view_settings.look='AgX - Medium High Contrast'
 g=survey['pads']['Golf']
 c=survey['pads']['BaminYuan']
+def station(u,v,h):
+    return station_frame @ Vector((u,v,h))
+
 views = [
+    ('station-front',station(0,-36,12.4),station(0,0,2.55),28),
+    ('station-detail',station(-10.8,-8.63,1.61),station(-13.58,-3.16,2.13),24),
+    ('station-oblique',station(-31,-20,14.4),station(-6,0,2.2),38),
+    ('station-rear',station(6,35,8.7),station(1,1,2.8),28),
     ('court-front',(1040,675.6,c+4.4),(1056,675.3,c+2.25),14.5),
     ('court-oblique',(1038,650,c+19.8),(1057,676,c+2.1),29),
     ('court-rear',(1077.5,678,c+6.8),(1059,678,c+2.1),16),
@@ -123,6 +136,10 @@ for name,eye,at,lens in views:
     direction=(-.54,-.36,-1) if name=='rear' else (.58,-.49,-1)
     if name in ('range','range-front','range-oblique'):
         direction=(-.82,.34,-1)
+    elif name in ('station-front','station-detail','station-oblique'):
+        direction=(-.14,.99,-1)
+    elif name=='station-rear':
+        direction=(.12,-.92,-1)
     elif name=='court-rear':
         direction=(-.63,.36,-1)
     elif name in ('engineering-detail','engineering-oblique','engineering-rear'):
@@ -135,6 +152,7 @@ for name,eye,at,lens in views:
         cam.data.lens=lens
     else:
         cam.data.ortho_scale=681
+    scene.render.dither_intensity=0 if name.startswith('station-') else 1
     ext='jpg' if name.startswith(('range-','engineering-','court-')) else 'png'
     scene.render.image_settings.file_format='JPEG' if ext=='jpg' else 'PNG'
     scene.render.image_settings.quality=93

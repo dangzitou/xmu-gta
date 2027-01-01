@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'vite'
-import { Matrix4, Raycaster, Vector3 } from 'three'
+import { Box3, Matrix4, MeshBasicMaterial, Raycaster, Vector3 } from 'three'
 import { checkEngineeringFootprint, checkPodium } from './engineering.mjs'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
@@ -10,16 +10,24 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 // the recesses beside them. Include a spot in the former rectangular wall.
 const insideCourt=[[1053,-683],[1062.5,-687.5],[1056,-666],[1057,-676]]
 const aroundCourt=[[1053,-676],[1056,-689],[1063,-681],[1059.5,-665],[1048,-680]]
+const insideHalls=[...insideCourt,[812,-867],[825,-876],[839,-885]]
+const aroundHalls=[...aroundCourt,[825,-868],[822,-880]]
 const {court}=JSON.parse(await readFile('src/scene/bamin.json','utf8'))
-function checkCourtSaves({obstacle,restoreBikeHeading,restoreExpandedBuildings}){
- // The south entrance and rear wing used to be open ground. Saved
- // pedestrians, parked bicycles, riders and luggage can be there.
- const foot={x:1053,z:-683,bx:1062.5,bz:-687.5,ba:0,ride:false,
-  lx:1052,lz:-684,people:[[1052.5,-684]],helper:0,path:[[1053,-683]]}
+function checkBaminSaves(site){
+ // Both the courtyard wings and the supply station cover former open ground.
+ checkRecovery(site,
+  {x:1053,z:-683,bx:1062.5,bz:-687.5,lx:1052,lz:-684,people:[[1052.5,-684]],path:[[1053,-683]]},
+  {x:1053,z:-676,bx:1048,bz:-683,lx:1056,lz:-689,people:[[1048,-683]],path:[[1048,-682]]})
+ checkRecovery(site,
+  {x:820,z:-872,bx:832,bz:-880,lx:825,lz:-876,people:[[818,-871]],path:[[820,-872]]},
+  {x:825,z:-868,bx:822,bz:-880,lx:820,lz:-878,people:[[831,-872]],path:[[825,-868]]})
+}
+
+function checkRecovery({obstacle,restoreBikeHeading,restoreExpandedBuildings},inside,outside){
+ const foot={...inside,ba:0,ride:false,helper:0}
  const rider={...structuredClone(foot),ride:true,x:foot.bx,z:foot.bz,helper:-1}
- const clear={...foot,x:1053,z:-676,bx:1048,bz:-683,lx:1056,lz:-689,
-  people:[[1048,-683]],path:[[1048,-682]]}
- const trail={...structuredClone(clear),path:[[1053,-683]]}
+ const clear={...foot,...outside}
+ const trail={...structuredClone(clear),path:[[foot.x,foot.z]]}
  for(const p of [foot,rider,trail]){
   restoreExpandedBuildings(p)
   assert.equal(obstacle(p.x,p.z,.43,0,'restore'),'')
@@ -32,7 +40,7 @@ function checkCourtSaves({obstacle,restoreBikeHeading,restoreExpandedBuildings})
   }
  }
  for(const p of [clear,{...clear,x:1057,z:-676}]){
-  // Keep both walkable recesses and the already invalid old hall unchanged.
+  // Keep clear ground and the already invalid old hall unchanged.
   const original=structuredClone(p)
   restoreExpandedBuildings(p)
   assert.deepEqual(p,original)
@@ -65,6 +73,56 @@ function checkCourt(plot,base,obstacle,level){
    assert.equal(!!obstacle(x,z,.43),solid,'court wall '+[x,z])
    assert.ok(Math.abs(level(x,z)-base)<.001,'court grade '+[x,z])
   }
+ }
+}
+
+// A flat survey at the wall does not guarantee contact with distant
+// terrain. Coarse cells span the lower hillside beyond the apron.
+async function checkStationGround(plot,load,height){
+ const {createTerrainMesh}=await load('terrainMesh')
+ const {station}=JSON.parse(await readFile('src/scene/bamin.json','utf8'))
+ const mat=new MeshBasicMaterial(),terrain=createTerrainMesh(height,mat)
+ const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
+ const bottom=new Box3().setFromObject(plot.getObjectByName('SupplyHall'),true).min.y
+ try{
+  for(const eye of [825,638,495,245]){
+   terrain.update(eye,-876)
+   for(const [x,z] of station){
+    ray.ray.origin.set(x,30,z)
+    const hit=ray.intersectObject(terrain.root,true)[0]
+    assert.ok(hit&&bottom<=hit.point.y,'floating station at '+[x,z]+' from '+eye)
+   }
+  }
+ }finally{terrain.dispose();mat.dispose()}
+}
+
+function checkStation(plot,base,obstacle,level){
+ const hall=plot.getObjectByName('SupplyHall'),roof=plot.getObjectByName('SupplyRoof')
+ assert.ok(hall&&roof,'missing supply station')
+ const bounds=new Box3()
+ assert.ok(bounds.setFromObject(hall,true).min.y<=base,'floating station')
+ assert.ok(Math.abs(bounds.setFromObject(roof,true).max.y-base-6.7)<.02,'station ridge')
+ // OSM way 1503330499 (© OpenStreetMap contributors, ODbL). The long
+ // edge runs 29.55 m north and 19.9 m west. Test the eaves independently
+ // of the smaller 34 × 6.35 m wall footprint.
+ const a=Math.atan2(19.9,29.55),c=Math.cos(a),s=Math.sin(a)
+ const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,9)
+ for(const end of [false,true])for(const side of [-1,1])for(const t of [-.9,0,.9]){
+  const eave=end?.82:.875
+  function point(d){
+   const u=end?side*(17+d):17*t,v=end?3.175*t:side*(3.175+d)
+   return [825.475+c*u-s*v,-875.9-s*u-c*v]
+  }
+  for(const d of [-.08,.08,eave-.08,eave+.08]){
+   const [x,z]=point(d)
+   ray.ray.origin.set(x,base+8,z)
+   const shell=ray.intersectObject(hall,true).some(hit=>hit.object.material.name==='CampusPale')
+   assert.equal(shell,d<0,'station wall '+[x,z])
+   assert.equal(!!ray.intersectObject(roof,true).length,d<eave,'station roof '+[x,z])
+   if(d<eave)assert.ok(Math.abs(level(x,z)-base)<.001,'station grade '+[x,z])
+  }
+  assert.ok(obstacle(...point(.61),.43),'station plinth')
+  assert.equal(obstacle(...point(.74),.43),'','walk beneath station eaves')
  }
 }
 
@@ -161,7 +219,7 @@ try{
  const {world,loader,clockTime}=await load('engine')
  const site=await load('site')
  const {level,obstacle,walls}=site
- checkCourtSaves(site)
+ checkBaminSaves(site)
  const {streamCampus,districts}=await load('campus')
  const {baminDistrict}=await load('bamin')
  const {rangePlan}=await load('baminPads')
@@ -207,7 +265,7 @@ try{
  const parser=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
  let promise,unbatched=0
  loader.loadAsync=url=>{
-  assert.equal(url,'/XA_BaminHill.glb?v=bamin-court')
+  assert.equal(url,'/XA_BaminHill.glb?v=bamin-station')
   const data=source.buffer.slice(source.byteOffset,source.byteOffset+source.byteLength)
   promise=parser.parseAsync(data,'').then(asset=>{
    const {scene}=asset
@@ -220,12 +278,12 @@ try{
  }
  const update=streamCampus()
  for(let cycle=0;cycle<2;cycle++){
-  for(const [x,z] of insideCourt){
+  for(const [x,z] of insideHalls){
    assert.equal(obstacle(x,z,.43),'')
-   assert.ok(obstacle(x,z,.43,0,'restore'),'court restore')
+   assert.ok(obstacle(x,z,.43,0,'restore'),'hall restore '+[x,z])
    assert.equal(baminDistrict.canRetry(x,z),false)
   }
-  for(const [x,z] of aroundCourt)assert.equal(obstacle(x,z,.43,0,'restore'),'')
+  for(const [x,z] of aroundHalls)assert.equal(obstacle(x,z,.43,0,'restore'),'')
   assert.equal(obstacle(788,-906,.43),'')
   assert.ok(obstacle(788,-906,.43,0,'restore'))
   assert.equal(obstacle(754,-951,.43),'')
@@ -234,7 +292,7 @@ try{
   assert.ok(obstacle(579.2,-1088.94,.43,0,'restore'))
   if(cycle===0)update(703,-951)
   else update(430,-1090) // Approach the new east end from the south.
-  for(const [x,z] of insideCourt)assert.ok(obstacle(x,z,.43),'court reservation')
+  for(const [x,z] of insideHalls)assert.ok(obstacle(x,z,.43),'hall reservation '+[x,z])
   assert.ok(obstacle(754,-951,.43))
   assert.ok(obstacle(579.2,-1088.94,.43))
   await promise
@@ -242,6 +300,7 @@ try{
   world.updateMatrixWorld(true)
   const plot=world.getObjectByName('xa-bamin-hill')
   assert.ok(plot)
+  for(const [x,z] of insideHalls)assert.ok(obstacle(x,z,.43),'loaded hall '+[x,z])
   const details=plot.getObjectByName('Engineering solar shades and portico')
   const close={position:new Vector3(653,25,-920)}
   details.update(close)
@@ -315,10 +374,12 @@ try{
   assert.ok(obstacle(913.64,-792.5,.43))
   assert.ok(obstacle(840,-953,.43))
   checkCourt(plot,pads.BaminYuan,obstacle,level)
-  checkCourtSaves(site)
+  checkStation(plot,pads.SupplyStation,obstacle,level)
+  if(!cycle)await checkStationGround(plot,load,site.terrainFloor)
+  checkBaminSaves(site)
   for(let x=710;x<723;x+=.5)assert.equal(obstacle(x,-951,.43),'')
   update(90,-1710)
-  for(const [x,z] of insideCourt)assert.equal(obstacle(x,z,.43),'','unloaded court')
+  for(const [x,z] of insideHalls)assert.equal(obstacle(x,z,.43),'','unloaded hall '+[x,z])
   assert.equal(walls.length,0)
   assert.equal(disposals,instances)
   assert.equal(world.children.length,0)

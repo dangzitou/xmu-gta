@@ -5,7 +5,7 @@ import {shuttleBlocked} from './shuttle'
 import {furongBlocked} from './furongSite'
 import {oceanBlocked} from './oceanSite'
 import {inNortheastWall} from './northeastSite'
-import {baminBlocked,inCourtExtension} from './baminSite'
+import {baminBlocked,inBaminExtension} from './baminSite'
 import {medBlocked} from './medSite'
 import {inSiyuanAnnex,northCoreBlocked} from './northCoreSite'
 import {stageBlocked,stageGround} from './lakeStageSite'
@@ -210,7 +210,7 @@ export function restoreBikeHeading(x:number,z:number,heading:number){
 // Consult the static footprints before rejecting old saves, even when
 // neither district has streamed in yet.
 function inExtension(x:number,z:number,r:number){
- return inSiyuanAnnex(x,z,r)||inCourtExtension(x,z,r)
+ return inSiyuanAnnex(x,z,r)||inBaminExtension(x,z,r)
 }
 export function restoreExpandedBuildings(p:{
  x:number,z:number,bx:number,bz:number,ba:number,ride:boolean,lx:number,lz:number,

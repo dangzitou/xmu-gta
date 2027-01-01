@@ -51,17 +51,27 @@ try{
  }
  for(const p of xiangan.pads){
   const [l,r,a,b]=p.bounds
-  for(const x of [l,(l+r)/2,r])for(const z of [a,(a+b)/2,b])
-   assert.ok(Math.abs(land.height(x,z)-p.height)<1e-6,p.id+' '+x+','+z)
+  // A rotated pad leaves the corners of its bounding box on the slope.
+  const corners=p.outline??[[l,a],[r,a],[r,b],[l,b]]
+  const points=corners.flatMap(([x,z],i)=>{
+   const [u,v]=corners[(i+1)%corners.length]
+   return [[x,z],[(x+u)/2,(z+v)/2]]
+  })
+  const centre=[(l+r)/2,(a+b)/2]
+  if(polygonDistance(...centre,corners)<=0)points.push(centre)
+  for(const [x,z] of points)assert.ok(Math.abs(land.height(x,z)-p.height)<1e-6,p.id+' '+x+','+z)
+  for(const [x,z] of corners)assert.ok(Math.abs(level(x,z)-p.height)<.001,p.id)
+  if(p.outline){
+   const original=createLandform({...xiangan,pads:xiangan.pads.filter(q=>q!==p)})
+   for(const x of [l,r])for(const z of [a,b]){
+    if(polygonDistance(x,z,corners)>p.transition)assert.equal(land.height(x,z),original.height(x,z),p.id)
+   }
+  }
  }
  for(let z=-320;z<=25;z++)for(let x=-31;x<=31;x++)
   assert.ok(terrainFloor(x,z)<=level(x,z))
  for(const z of [-81,-152,-235])
   assert.ok(Math.abs(level(-.001,z)-level(.001,z))<.0001,'junction centre')
- for(const p of xiangan.pads){
-  const [l,r,a,b]=p.bounds
-  for(const x of [l,r])for(const z of [a,b])assert.ok(Math.abs(level(x,z)-p.height)<.001,p.id)
- }
  let length=0,maxSlope=0,bridges=0
  for(const {points,name,bridge} of xiangan.roads){
   let crosses=false

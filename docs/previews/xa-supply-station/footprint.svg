@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 528" width="1000" height="528" role="img" aria-labelledby="title desc">
+<title id="title">翔安气体供应站平面对照</title>
+<desc id="desc">北向上，虚线地图轮廓和实际游戏屋面基本重合。建筑外墙向内退约八十厘米。旧版此处没有建筑。</desc>
+<defs><pattern id="grid" width="50" height="50" x="23" y="8" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#ccd6cf" stroke-width="1"/></pattern></defs>
+<rect width="1000" height="528" fill="#f6f6ef" rx="15"/>
+<rect x="20" y="20" width="490" height="445" rx="12" fill="url(#grid)"/>
+<path d="M207.05 87.57L139.87 132.81L338.95 428.43L406.13 383.19L207.05 87.57Z" fill="#ffc694" stroke="#bc5515" stroke-width="5"/>
+<path d="M394.29 381.27L204.38 99.26L151.71 134.73L341.62 416.74L394.29 381.27Z" fill="#207768" stroke="#085046" stroke-width="2.4"/>
+<path d="M207.00 87.75L140.00 132.75L339.00 428.75L406.00 382.75L207.00 87.75Z" stroke="#283331" stroke-dasharray="6 5" stroke-width="2.5" fill="none"/>
+<g font-family="system-ui, sans-serif" fill="#152e2f" font-size="19">
+<path d="M64 52L54 87L64 81L74 87Z" fill="#173936"/>
+<text x="64" y="45" text-anchor="middle" font-size="16">北</text>
+<path d="M48 432v9h100v-9M98 441v-7" stroke="#192e2b" stroke-width="2.5" fill="none"/>
+<text x="98" y="421" text-anchor="middle" font-size="16">10 m</text>
+<text x="553" y="77" font-weight="700" font-size="32">翔安 · 气体供应站</text>
+<text x="553" y="114" fill="#4f635f">竣工资料记载楼高 6.7 米，单层</text>
+<path d="M553 145H958M553 313H958" stroke="#c4cfc7"/>
+<path d="M554 189h36" stroke="#283331" stroke-width="3" stroke-dasharray="6 4"/>
+<path d="M554 232h36" stroke="#cc6624" stroke-width="9"/>
+<path d="M554 275h36" stroke="#207768" stroke-width="12"/>
+<text x="608" y="196">地图建筑轮廓</text><text x="608" y="239">游戏屋面投影</text><text x="608" y="282">墙体围合</text>
+<g text-anchor="end" font-weight="600"><text x="954" y="196">288.53 m²</text><text x="954" y="239">288.68 m²</text><text x="954" y="282">215.90 m²</text></g>
+<text x="553" y="356" font-size="18" fill="#4f635f">地图轮廓中有屋顶覆盖的比例</text>
+<text x="553" y="411" font-size="39" font-weight="700" fill="#09594f">0% → 99.9%</text>
+<text x="553" y="450" font-size="16">屋顶与墙身的分界按建筑面积推定。</text>
+<text x="38" y="501" font-size="16" fill="#455d58">© OpenStreetMap contributors · ODbL 1.0 · way 1503330499　 /　 XA_BaminHill.glb</text>
+</g></svg>

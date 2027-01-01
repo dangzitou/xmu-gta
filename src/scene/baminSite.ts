@@ -1,5 +1,5 @@
 import plan from './bamin.json'
-import { rangePlan as range } from './baminPads'
+import { rangePlan as range, stationApron } from './baminPads'
 import { polygonDistance } from './landform'
 
 // The angled wings leave two walkable recesses. Include the brick piers
@@ -9,27 +9,32 @@ function inCourt(x:number,z:number,r:number){
   polygonDistance(x,z,plan.court as [number,number][])<r+.25
 }
 
-// Only relocate positions outside the old rectangular hall. A save
-// inside the original walls still fails the usual validity checks.
-export function inCourtExtension(x:number,z:number,r:number){
- return (x<1054||x>1060||z< -686.7||z> -665.3)&&inCourt(x,z,r)
+function inStation(x:number,z:number,r:number){
+ return x>808-r&&x<843+r&&z> -890-r&&z< -862+r&&
+  polygonDistance(x,z,plan.station as [number,number][])<r+.25
+}
+
+// Old saves can stand on the former lawn or in a new wing, but not
+// inside the original rectangular hall.
+export function inBaminExtension(x:number,z:number,r:number){
+ return inStation(x,z,r)||((x<1054||x>1060||z< -686.7||z> -665.3)&&inCourt(x,z,r))
 }
 
 let active=0
-export function reserveCourt(){
+export function reserveBaminOutlines(){
  active++
  return ()=>{active--}
 }
 
 export function baminBlocked(x:number,z:number,r:number,y:number,restore:boolean){
  if(restore)return inBaminWall(x,z,r)
- return active>0&&y<=5.7&&inCourt(x,z,r)
+ return active>0&&((y<=5.7&&inCourt(x,z,r))||(y<=6.7&&inStation(x,z,r)))
 }
 
 export const baminWalls=plan.walls as [number,number,number,number,number][]
 export function inBaminWall(x:number,z:number,r:number){
  if(x<570-r||x>1100+r||z> -645+r||z< -1206-r)return false
- return inCourt(x,z,r)||baminWalls.some(([l,h,a,b])=>{
+ return inCourt(x,z,r)||inStation(x,z,r)||baminWalls.some(([l,h,a,b])=>{
   const dx=Math.max(l-x,0,x-h),dz=Math.max(a-z,0,z-b)
   return dx*dx+dz*dz<r*r
  })
@@ -63,6 +68,9 @@ export function drawBaminPaths(c:CanvasRenderingContext2D){
     [690,905,26,9],[712,1012,127,22],[793,944,17,36]]){
   c.fillRect(x,-w-d,l,d)
  }
+ c.beginPath()
+ for(const [x,z] of stationApron)c.lineTo(x,z)
+ c.fill()
  // Narrow apron around the deck, including the deeper east end.
  c.beginPath()
  const edge=(i:number,r:number)=>{
