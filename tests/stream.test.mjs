@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {Group,Mesh,MeshStandardMaterial,Texture} from 'three'
+import {finishDistrictWarmup} from '../src/scene/districtWarmup.ts'
 import {streamDistricts} from '../src/scene/stream.ts'
 import {westWindow} from './stream-bench-window.mjs'
 
@@ -18,6 +20,49 @@ test('west benchmark includes straddling frames but not neighbours outside the w
  for(const start of [undefined,null,NaN,Infinity,-Infinity])
   assert.throws(()=>westWindow(frames,start),/Missing CampusWest/)
  assert.throws(()=>westWindow(frames,2601),/Walk ended/)
+})
+
+test('district warmup reflects ready variants without waiting for other districts',()=>{
+ const calls=[]
+ const renderer={
+  extensions:{has:name=>name==='KHR_parallel_shader_compile'},
+  info:{programs:[
+   {isReady:()=>true,getUniforms(){calls.push('ordinary')}},
+   {isReady:()=>false,getUniforms(){assert.fail('still linking')}},
+   {getUniforms(){assert.fail('unknown readiness')}},
+   {isReady:()=>true,getUniforms(){calls.push('instanced')}}
+  ]}
+ }
+ finishDistrictWarmup(renderer,new Group())
+ assert.deepEqual(calls,['ordinary','instanced'])
+ renderer.extensions.has=()=>false
+ finishDistrictWarmup(renderer,new Group())
+ assert.equal(calls.length,2)
+})
+
+test('district warmup shares decoded maps and leaves pending images for later',()=>{
+ const loaded=image=>{
+  const t=new Texture(image)
+  t.needsUpdate=true
+  return t
+ }
+ const color=loaded({width:4,height:4,complete:true}),normal=loaded({width:2,height:2})
+ const lamp=loaded({width:1,height:1}),pending=loaded({width:4,height:4,complete:false})
+ const day=new MeshStandardMaterial({map:color,normalMap:normal})
+ const night=new MeshStandardMaterial({map:color,emissiveMap:lamp})
+ const wait=new MeshStandardMaterial({map:pending,normalMap:loaded(null),emissiveMap:loaded({width:0,height:0})})
+ const scene=new Group()
+ scene.add(new Mesh(undefined,day),new Mesh(undefined,[night,wait]))
+ const uploads=[]
+ const renderer={info:{programs:[]},extensions:{has:()=>false},initTexture:t=>uploads.push(t)}
+ finishDistrictWarmup(renderer,scene)
+ assert.deepEqual(uploads,[color,normal,lamp])
+ assert.equal(color.version,1)
+ assert.equal(day.map,night.map)
+ pending.image.complete=true
+ uploads.length=0
+ finishDistrictWarmup(renderer,scene)
+ assert.deepEqual(uploads,[color,normal,lamp,pending])
 })
 
 const district={

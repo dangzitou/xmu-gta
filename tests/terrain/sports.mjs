@@ -29,7 +29,7 @@ try{
  const plan=JSON.parse(await readFile('src/scene/sports.json','utf8'))
  const parser=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
  const bytes=await readFile('public/SportsPhase1.glb')
- let pending,loads=0,warmups=0,sourceMeshes=0,batches=0
+ let pending,loads=0,warmups=0,reflections=0,sourceMeshes=0,batches=0
  loader.loadAsync=url=>{
   assert.equal(url,'/SportsPhase1.glb')
   loads++
@@ -41,10 +41,16 @@ try{
    })
   return pending
  }
+ renderer.extensions={has:name=>name==='KHR_parallel_shader_compile'}
  renderer.compileAsync=async scene=>{
   assert.equal(scene.name,'sports-phase1')
   assert.equal(sportsMounted.value,0)
   warmups++
+  renderer.info={programs:[{isReady:()=>true,getUniforms(){
+   assert.equal(sportsMounted.value,0)
+   assert.equal(world.getObjectByName('sports-phase1'),undefined)
+   reflections++
+  }}]}
  }
  const update=streamCampus()
  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.8)
@@ -82,6 +88,7 @@ try{
   const scene=world.getObjectByName('sports-phase1')
   assert.ok(scene,'missing stadium')
   assert.equal(warmups,cycle+1)
+  assert.equal(reflections,cycle+1)
   assert.equal(sportsMounted.value,1)
   assert.equal(walls.length,sportsWalls.length)
   const meshes=[],resources=new Set()

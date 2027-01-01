@@ -1,5 +1,6 @@
 import {northwestDistrict,prepareNorthwest} from './northwest'
 import {dormLoader} from './linkedDorms'
+import {finishDistrictWarmup} from './districtWarmup'
 import {prepareSports,sportsDistrict} from './sports'
 import {nanguangDistrict,prepareNanguang} from './nanguang'
 import {shuttleDistrict,prepareShuttle} from './shuttle'
@@ -575,6 +576,7 @@ export function streamCampus(){
    prepareDistrict(d,scene,elevation)
    // Compile with the world's lights and fog before the first visible draw.
    await renderer.compileAsync(scene,cam,world)
+   finishDistrictWarmup(renderer,scene)
   })
 }
 
