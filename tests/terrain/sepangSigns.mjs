@@ -27,6 +27,25 @@ export async function checkSigns(server, plans, models) {
     assert(wall && wall.point.x > x && wall.point.x < x + 0.065, text + ' mounting depth')
   }
 
+  // Order by northing so a swap of the south and north labels fails.
+  const west = slots.filter((s) => s.text.startsWith('西区示意')).sort((a, b) => a.x - b.x)
+  assert.deepEqual(west.map((s) => s.text), ['西区示意 · 南', '西区示意 · 中', '西区示意 · 北'])
+  assert(west.every((s) => s.width === 3.65 && s.z < 0))
+  assert(slots.some((s) => s.text === 'B1' && s.z > 0))
+
+  // Follow camera with the player at (333, -156). Check three rows
+  // across the north plaque and confirm the top edge meets the beam.
+  const north = west[2]
+  const eye = new T.Vector3(328.26, 3.74, -156)
+  for (const dy of [-0.33, 0, 0.33])
+    for (const dz of [-1.8, -0.9, 0, 0.9, 1.8]) {
+      const target = new T.Vector3(north.x, north.y + dy, north.z + dz)
+      ray.set(eye, target.sub(eye).normalize())
+      const hit = ray.intersectObject(models[2], true)[0]
+      assert(!hit || hit.point.x > north.x, 'north plaque sight line')
+      if (dy > 0) assert(hit && hit.point.x < north.x + 0.065, 'north plaque mounting')
+    }
+
   const board = slots.find((s) => s.text === 'Airport Transfer')
   assert(board.z - board.width / 2 > 6.5 && board.z + board.width / 2 < 13.5)
   assert(board.y - 0.415 > 4.6)

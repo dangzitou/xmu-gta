@@ -10,13 +10,24 @@ const labelsByCode = new Map([
   ['D6', 'D6   ·   CAFÉ'],
 ])
 
+// B2–B4 are model IDs for an unverified layout west of the lake.
+// Use the single-bay slots without presenting these as building numbers.
+const westStudies = new Map([
+  ['B2', '西区示意 · 南'],
+  ['B3', '西区示意 · 中'],
+  ['B4', '西区示意 · 北'],
+])
+
 // Keep the packing tied to the physical aspect ratio. The main plaque is
 // 15 m wide, while a short building code fits in a single 4 m arcade bay.
 export function signLayout(labels: (string | number)[][]) {
   const panels = labels
     .filter(([code]) => !String(code).includes('_'))
     .map(([code, x, z, y]) => {
-      const name = String(code)
+      // The covered walk ends in front of the north plaque. Use the next
+      // lintel 4 m west, leaving the exported door and stairs in place.
+      if (code === 'B4') z = +z - 4
+      const name = westStudies.get(String(code)) ?? String(code)
       const text = labelsByCode.get(name) ?? name
       const width = code === 'XMUM' ? 15 : text === name ? 3.65 : 5.8
       return { text, width, x: +x, y: +y, z: +z }

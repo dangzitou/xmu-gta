@@ -97,6 +97,10 @@ try {
       }
       bays++
     }
+    if (file === 'AcademicSports') {
+      const { checkStairRails } = await import('./sepangStairRails.mjs')
+      checkStairRails(scene, plans[index].stairs, floor, obstruction)
+    }
     for (const [a, b, sign, n] of plans[index].stairs) {
       for (let j = 0; j < n; j++)
         for (const offset of [-8, -5, -2, 2, 5, 8]) {

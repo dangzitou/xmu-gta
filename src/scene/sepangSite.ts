@@ -93,6 +93,16 @@ function siteObstacle(x: number, z: number, r: number, clearance = 0) {
       return '看台'
   }
   if (walls.some(([a, b, w, d]) => Math.abs(x - a) < w / 2 + r && Math.abs(z - b) < d / 2 + r)) return '建筑'
+  // The 8 cm bars in sepang.py wing() reach 95.3 cm above the slope.
+  // Compare world heights since the B3 gallery covers the lower treads.
+  for (const [a, b, sign, count, base] of sport.stairs) {
+    const run = (x - a) * sign
+    if (run < -.04 - r || run > .4 * count + .04 + r) continue
+    const across = Math.abs(z - b)
+    if (Math.min(across, Math.abs(across - 9.8)) >= .04 + r) continue
+    const top = base + count * .15 + .953 - Math.max(0, run - r) * (.15 / .4)
+    if (!clearance || floor(x, z) + clearance <= top + r) return '扶手'
+  }
   if (shoreObstacle(x, z, r)) return '湖岸设施'
   if (palms.some(([a, b]) => Math.hypot(x - a, z - b) < r + 0.29)) return '树池'
   return ''
