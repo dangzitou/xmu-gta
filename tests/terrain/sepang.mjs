@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { checkGuide } from './sepangGuide.mjs'
 import { checkVisibility } from './sepangVisibility.mjs'
 import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -459,6 +460,7 @@ try {
     assert.equal(seen.size, palms.length)
     if (label === stops[0][0]) assert(near > 0 && near < palms.length)
   }
+  await checkGuide(server, stops)
   const { compactSepang } = await server.ssrLoadModule('/src/scene/sepangVisibility.ts')
   checkVisibility(sepangBatches([...models, scene], () => {}), compactSepang, stops, floor)
   // Exercise both sides of the hysteresis bands. Use the nearest point on

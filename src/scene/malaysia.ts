@@ -27,6 +27,7 @@ import { malaysiaLand as land } from './malaysiaTerrain'
 import { plans, obstruction, floor, stops } from './sepangSite'
 import { standSurfaces, lightStand } from './sepangStandLight'
 import { installTransit } from './transit'
+import { installSepangGuide } from './sepangGuide'
 import { paintSigns, signGeometry, signLayout } from './sepangSigns'
 import { installPauseMenu } from '../pauseMenu'
 import { createMobileControls } from '../mobileControls'
@@ -151,13 +152,26 @@ buttons[0].click()
 const keys = new Set<string>()
 const canvas = renderer.domElement
 const MY_WEATHER = ['晴天', '阵雨', '夜晚']
+let mouseDrag: { id: number; x: number; y: number } | null = null
+function resetInput() {
+  keys.clear()
+  mobile.reset()
+  mouseDrag = null
+}
+const guide = installSepangGuide({
+  hud,
+  position: () => ({ x, z, angle }),
+  paused: () => pauseMenu.isOpen(),
+  resetInput,
+  visit(index) {
+    buttons[index].click()
+    buttons[index].scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  },
+})
 const pauseMenu = installPauseMenu({
   campus: 'malaysia',
   getWeatherLabel: () => MY_WEATHER[mode % 3] ?? '晴天',
-  onOpen: () => {
-    keys.clear()
-    mobile.reset()
-  },
+  onOpen: resetInput,
   onCycleWeather: () => {
     conditions((mode + 1) % 3)
     return MY_WEATHER[mode]
@@ -172,7 +186,7 @@ const pauseMenu = installPauseMenu({
 const mobile = createMobileControls({
   campus: 'malaysia',
   lookCanvas: canvas,
-  enableLook: () => !pauseMenu.isOpen(),
+  enableLook: () => !pauseMenu.isOpen() && !guide.open,
   onLookDelta: (dx, dy) => {
     angle += dx * 0.0056
     pitch = T.MathUtils.clamp(pitch - dy * 0.0048, -0.75, 0.94)
@@ -192,12 +206,8 @@ window.addEventListener('keydown', (e) => {
   if (/^Digit[1-9]$/.test(e.code)) buttons[+e.key - 1]?.click()
 })
 window.addEventListener('keyup', (e) => keys.delete(e.code))
-window.addEventListener('blur', () => {
-  keys.clear()
-  mobile.reset()
-})
+window.addEventListener('blur', resetInput)
 canvas.style.touchAction = 'none'
-let mouseDrag: { id: number; x: number; y: number } | null = null
 canvas.onpointerdown = (e) => {
   if (e.pointerType !== 'mouse' || pauseMenu.isOpen()) return
   mouseDrag = { id: e.pointerId, x: e.clientX, y: e.clientY }
@@ -228,8 +238,9 @@ sunshine.set(-0.65, 1.35, 0.54).normalize()
 let last = 0
 renderer.setAnimationLoop((ms) => {
   pauseMenu.syncHudHidden(Boolean(hud.hidden))
-  mobile.setHidden(Boolean(hud.hidden) || pauseMenu.isOpen())
-  if (pauseMenu.isOpen()) {
+  const paused = pauseMenu.isOpen() || guide.open
+  mobile.setHidden(Boolean(hud.hidden) || paused)
+  if (paused) {
     last = ms
     return
   }

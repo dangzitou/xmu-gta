@@ -63,6 +63,9 @@ for (const plan of plans) {
   }
 }
 
+// The track and infield precede the pool slab and outdoor courts.
+export const sportsFootprints = { pool: playingSurfaces[2], courts: playingSurfaces.slice(3) }
+
 export const palms: number[][] = []
 // Walking checks the footprint. Camera probes also pass height above the local floor.
 export function obstruction(x: number, z: number, r = 0.36, clearance = 0) {

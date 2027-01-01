@@ -14,6 +14,8 @@ try {
   await page.goto(server.resolvedUrls.local[0] + '?campus=malaysia')
   const menu = page.locator('main details.transit')
   const title = menu.locator('summary')
+  const guide = page.getByRole('dialog', { name: '雪邦 · 校园地图' })
+  const map = page.locator('.my-map-button')
   await menu.getByText('雪邦机场接驳', { exact: true }).waitFor()
   for (const [width, height] of [[390, 844], [844, 390], [320, 568], [480, 320], [568, 320]]) {
     await page.setViewportSize({ width, height })
@@ -25,9 +27,9 @@ try {
       await title.tap()
       assert.equal(await menu.evaluate((d) => d.open), open)
       const areas = await page
-        .locator('main header, #weather, main details.transit, main nav, .g6-pause-trigger')
+        .locator('main header, #weather, .my-map-button, main details.transit, main nav, .g6-pause-trigger')
         .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))
-      assert.equal(areas.length, 5)
+      assert.equal(areas.length, 6)
       for (const [i, a] of areas.entries()) {
         assert(a.left >= 0 && a.right <= width && a.width > 0 && a.top >= 0 && a.bottom <= height && a.height > 0,
           'control outside ' + width + ' × ' + height + ' ' + JSON.stringify(a))
@@ -40,7 +42,40 @@ try {
       assert.deepEqual(await links.evaluateAll((els) => els.map((a) => a.getAttribute('href'))), ['?', '?campus=siming'])
       for (const link of await links.all()) await link.tap({ trial: true })
     }
+    await map.tap()
+    await guide.waitFor()
+    const rows = guide.locator('.my-places button')
+    assert.equal(await rows.count(), await page.locator('main nav button').count())
+    await rows.last().tap()
+    if (width === 390) {
+      await page.setViewportSize({ width: 844, height: 390 })
+      await page.waitForFunction(() => {
+        const row = document.querySelector('.my-places [aria-pressed=true]').getBoundingClientRect()
+        const list = document.querySelector('.my-places').getBoundingClientRect()
+        return innerWidth === 844 && row.top >= list.top - 1 && row.bottom <= list.bottom + 1
+      })
+    }
+    await guide.locator('.my-visit').tap({ trial: true })
+    await guide.getByRole('button', { name: '关闭地图' }).tap()
+    assert.equal(await page.locator('nav [aria-pressed=true]').textContent(), '正门')
   }
+  // Selecting a map label previews it. Only the explicit action should move
+  // the player, and regular gameplay keys must not leak through the dialog.
+  await page.keyboard.press('g')
+  await page.keyboard.press('ArrowDown')
+  assert.equal(await guide.locator('.my-places [aria-pressed=true]').count(), 1)
+  await page.keyboard.press('2')
+  await page.keyboard.press('m')
+  await page.keyboard.press('Escape')
+  assert.equal(await guide.isVisible(), false)
+  assert.equal(await page.locator('#xmu-pause-overlay').getAttribute('aria-hidden'), 'true')
+  assert.equal(await menu.evaluate((d) => d.open), false)
+  assert.equal(await page.locator('nav [aria-pressed=true]').textContent(), '正门')
+
+  await map.tap()
+  await guide.locator('.my-places button').filter({ hasText: '芙蓉桥' }).tap()
+  await guide.getByRole('button', { name: '前往芙蓉桥' }).tap()
+  assert.equal(await page.locator('nav [aria-pressed=true]').textContent(), '芙蓉桥')
   await page.getByRole('button', { name: /^(德旺主楼|百姓大楼)$/ }).tap()
   await menu.getByText('跨校区', { exact: true }).waitFor()
   await page.getByRole('button', { name: '正门', exact: true }).tap()

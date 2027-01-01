@@ -529,8 +529,9 @@ body.xmu-touch-active .siming.malaysia aside:has(.transit[open]) + nav {
   right: calc(max(12px, env(safe-area-inset-right)) + var(--transfer-width) + 8px);
 }
 
-/* Allow for the centered pause control on small landscape screens, too. */
-@media (max-width: 560px) {
+/* At this width the map, weather and 148px transfer menu together
+   reach the centred pause button. Move both rows down as a unit. */
+@media (max-width: 760px) {
   body.xmu-touch-active .siming.malaysia aside {
     top: calc(max(10px, env(safe-area-inset-top)) + 42px);
   }

@@ -1,0 +1,249 @@
+.malaysia .my-map-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.my-map-button svg { color: #ffce67; }
+.my-map-button kbd {
+  background: #ffffff20;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font: 750 11px system-ui;
+}
+.xmu-touch-active .my-map-button kbd { display: none; }
+
+/* Compact desktop windows keep the original wrapping stop list. */
+@media (max-width: 960px) {
+  body:not(.xmu-touch-active) .siming.malaysia aside {
+    top: max(52px, 5%);
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 560px) {
+  body:not(.xmu-touch-active) .siming.malaysia header { top: 10px; left: 12px; }
+  body:not(.xmu-touch-active):has(.malaysia) .g6-pause-trigger {
+    left: auto;
+    right: 12px;
+    transform: none;
+  }
+  .my-map-button kbd { display: none; }
+}
+@media (max-width: 760px), (max-height: 580px) {
+  body:not(.xmu-touch-active) .malaysia aside:has(.transit[open]) + nav {
+    max-height: min(60%, 100dvh - 195px);
+  }
+}
+
+.my-guide {
+  --gold: #ffce67;
+  --aqua: #79f3e6;
+  --rule: 1px solid #c4d9e125;
+  width: min(1140px, 94vw);
+  height: min(872px, 92dvh);
+  max-width: calc(100vw - 2 * max(10px, env(safe-area-inset-left), env(safe-area-inset-right)));
+  max-height: calc(100dvh - 2 * max(10px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
+  margin: auto;
+  padding: 0;
+  border: 1px solid #d1e7eb45;
+  border-radius: 12px;
+  box-shadow: 0 18px 90px #030d1f87;
+  color: #f8f6ed;
+  background: #10232f;
+  font: 14px/1.4 system-ui, sans-serif;
+  overflow: hidden;
+  grid-template:
+    'title title' auto
+    'map   places' minmax(0, 1fr)
+    'info  info' auto / minmax(0, 1fr) clamp(255px, 26%, 305px);
+}
+.my-guide[open] { display: grid; }
+.my-guide::backdrop { background: #071523b5; }
+.my-guide button {
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  touch-action: manipulation;
+}
+.my-guide button:focus-visible, .my-guide a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+}
+.my-guide-top, .my-guide-bottom, .my-guide-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 20px;
+}
+.my-guide-top {
+  grid-area: title;
+  border-bottom: var(--rule);
+  background: #152c3a;
+}
+.my-guide h2 {
+  margin: 0;
+  border-left: 3px solid var(--gold);
+  padding-left: 12px;
+  font-size: 20px;
+  line-height: 1.15;
+  letter-spacing: 1px;
+}
+.my-guide-keys { color: #becfd7; font-size: 12px; margin-left: auto; }
+.xmu-touch-active .my-guide-keys { display: none; }
+.my-guide .my-close {
+  font: 300 28px/1 system-ui;
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+}
+.my-close:hover, .my-places button:hover { background: #faffff12; }
+
+.my-chart {
+  grid-area: map;
+  position: relative;
+  min-height: 0;
+  background: #1a363c;
+  container-type: size;
+}
+/* Keep the player's arrow clear of the attribution at the south fence. */
+.my-chart svg { width: 100%; height: calc(100% - 20px); display: block; }
+.my-chart a {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 3px 7px;
+  background: #0b1c28ab;
+  color: #deebeb;
+  font-size: 10px;
+  line-height: 14px;
+}
+.my-pin { color: #fff6df; cursor: pointer; }
+.my-pin:hover, .my-pin.is-target { color: var(--gold); }
+.my-pin.is-target > g circle:nth-child(2) { stroke: #ffce674a; stroke-width: 9px; paint-order: stroke; }
+.my-pin.is-target > circle { r: 8px; }
+.my-pin.is-target > path { stroke-width: 3px; }
+.my-map-name { font-size: 17px; font-weight: 680; }
+@container (width < 630px) or (height < 565px) {
+  .my-map-name { display: none; }
+  .my-pin > g circle:nth-child(2) { r: 21px; }
+  .my-pin text { font-size: 22px; }
+}
+@container (width < 450px) or (height < 405px) {
+  .my-pin > g circle:nth-child(2) { r: 27px; }
+  .my-pin text { font-size: 27px; transform: translateY(3px); }
+}
+
+/* In short windows the credit would sit on the gate and pitch pins. */
+@container (height < 300px) or (width < 350px) {
+  .my-chart svg { height: calc(100% - 17px); }
+  .my-chart a { font-size: 9px; line-height: 13px; padding: 2px 6px; }
+}
+@container (height < 265px) or (width < 332px) {
+  .my-pin > g circle:nth-child(2) { r: 34px; }
+  .my-pin text { font-size: 32px; transform: translateY(5px); }
+}
+
+.my-guide-index {
+  grid-area: places;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: var(--rule);
+}
+.my-guide-label {
+  color: #abbdc5;
+  font-size: 12px;
+  padding: 12px 16px;
+  border-bottom: var(--rule);
+}
+.my-guide-label span { color: var(--aqua); }
+.my-guide-label span::before { content: '▲'; display: inline-block; transform: rotate(var(--facing)); margin-right: 6px; }
+.my-places {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #48616e transparent;
+  scrollbar-width: thin;
+  padding: 5px;
+}
+.my-places button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.my-places b {
+  width: 23px;
+  line-height: 23px;
+  border-radius: 50%;
+  color: #10232f;
+  font-size: 12px;
+  background: #c3d3d3;
+}
+.my-places span {
+  margin-left: auto;
+  font-size: 12px;
+  color: #bed0d7;
+  font-variant-numeric: tabular-nums;
+}
+.my-places button[aria-pressed=true] { background: #ffce671c; color: var(--gold); }
+.my-places button[aria-pressed=true] b { background: var(--gold); }
+.my-places button[aria-pressed=true] span { color: inherit; }
+.my-guide-bottom { grid-area: info; border-top: var(--rule); }
+.my-guide-bottom strong { font-size: 18px; }
+.my-guide-bottom div span { margin-left: 14px; color: #c2d6d9; }
+.my-guide .my-visit {
+  min-width: 136px;
+  padding: 12px 20px;
+  border-radius: 5px;
+  font-weight: 750;
+  background: var(--gold);
+  color: #162c37;
+}
+.my-guide .my-visit:hover { background: #ffe3a3; }
+.my-guide .my-visit:focus-visible { outline-color: #172932; }
+.my-visit span { margin-left: 12px; }
+
+@media (max-width: 720px), (max-height: 585px) {
+  .my-guide { width: 100vw; height: 100dvh; font-size: 13px; }
+  .my-guide-top, .my-guide-bottom, .my-guide-label { padding: 6px 12px; }
+  .my-guide h2 { font-size: 16px; }
+  .my-guide-keys { display: none; }
+  .my-guide-bottom div span { display: block; margin: 2px 0 0; font-size: 12px; }
+  .my-guide-bottom strong { font-size: 15px; }
+  .my-guide .my-visit { min-width: 88px; padding: 12px 14px; }
+}
+@media (max-width: 880px) and (orientation: portrait) {
+  .my-guide {
+    grid-template:
+      'title' auto
+      'map' min(83vw, 46dvh, 100dvh - 215px)
+      'places' minmax(0, 1fr)
+      'info' auto / 1fr;
+  }
+  .my-guide-index { border: 0; }
+  .my-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+}
+@media (max-height: 450px) and (orientation: portrait) {
+  .my-guide { grid-template-rows: auto min(80vw, 100dvh - 184px) minmax(0, 1fr) auto; }
+  .my-guide-top, .my-guide-bottom { padding-block: 2px; }
+  .my-guide-label { padding-block: 4px; }
+  .my-guide .my-close { height: 34px; }
+}
+@media (orientation: landscape) and (max-height: 585px) {
+  .my-guide {
+    grid-template:
+      'map title' auto
+      'map places' minmax(0, 1fr)
+      'map info' auto / minmax(0, 1fr) clamp(218px, 40vw, 320px);
+  }
+}
+@media (max-width: 700px) and (orientation: landscape), (max-width: 359px) {
+  .my-places button { padding-inline: 7px; gap: 7px; }
+}
