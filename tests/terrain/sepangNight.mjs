@@ -24,6 +24,11 @@ export async function checkSepangNight(server, models) {
   assert.equal(sample(330, 0), 0, 'no direct light in the middle of the lake')
   assert(sample(185, -22, 1) > 145, 'roof height in world metres')
   assert.equal(sample(0, 0, 1), 0)
+  for (const [x, zs] of [
+    [267, [270.3, 289.7, 309.1]], [267.7, [338.6, 356.8, 375]],
+    [228.55, [267.7, 287.5, 308.45]], [228.65, [337.7, 355.85, 374]],
+  ]) for (const z of zs) assert(sample(x, z) > 155, 'court light ' + [x, z])
+  assert.equal(sample(200, 324), 0, 'no floodlight spill on the track apron')
   assert(points.every(Number.isFinite))
   assert(points.length >= 18 * 3)
   map.dispose()

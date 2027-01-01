@@ -2,6 +2,7 @@ import { medianFinish } from './sepangMedian'
 import * as T from 'three'
 import { sheet, surface, clockTime, wetness, darkness } from './engine'
 import { a3Plaza, lawnLamps } from './sepangGardens'
+import centre from './MY_SportsCentre.json'
 import memorial from './MY_KahKee.json'
 
 export function promenade() {
@@ -168,7 +169,94 @@ export function sepangSurface(m: T.MeshStandardMaterial, key: string, w: number,
   surface(m, key, w, h, normal, true)
 }
 
+// The changing rooms and pool share the same warm timber surround.
+// Keep the staggered seams and light pools on the original deck mesh.
+function deckFinish(m: T.MeshStandardMaterial) {
+  m.onBeforeCompile = (s) => {
+    const [x, z] = centre.pool
+    const vary = 'varying vec2 deck;\n'
+    s.uniforms.poolCentre = { value: new T.Vector2(x, z) }
+    s.uniforms.night = darkness
+    s.vertexShader = vary + s.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      deck=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xz;
+    `)
+    s.fragmentShader = vary + 'uniform vec2 poolCentre; uniform float night;\n' +
+      s.fragmentShader.replace('#include <color_fragment>', `
+        #include <color_fragment>
+        vec2 p=deck-poolCentre;
+        vec2 plank=p*vec2(4.,.41);
+        vec2 aa=clamp(fwidth(plank),vec2(.002),vec2(.5));
+        float detail=1.-smoothstep(.08,.48,max(aa.x,aa.y));
+        plank.y+=floor(plank.x)*.382;
+        vec2 d=abs(fract(plank+.5)-.5);
+        vec2 groove=1.-smoothstep(vec2(0.),aa+vec2(.019,.003),d);
+        float tone=fract(52.982*fract(dot(floor(plank),vec2(.06711,.00584))));
+        diffuseColor.rgb*=1.+detail*(.17*(tone-.5)-.32*max(groove.x,groove.y));
+      `).replace('#include <emissivemap_fragment>', `
+        #include <emissivemap_fragment>
+        vec2 lamp=mod(p+vec2(6.,4.),8.)-4.;
+        float pool=exp(-.109*dot(lamp,lamp));
+        float edge=length(max(abs(p)-vec2(12.5,25.),0.));
+        totalEmissiveRadiance+=night*(diffuseColor.rgb*vec3(.82,.68,.51)*pool
+                                   +vec3(.008,.073,.092)*exp(-.91*edge));
+      `)
+  }
+}
+
+// The covered pool cannot see the lake's reflected sky. Project the roof
+// lights onto small surface waves and shade the ten submerged lane guides
+// in pool coordinates. No second camera, extra texture or per-lamp draws.
+function poolFinish(m: T.MeshStandardMaterial) {
+  m.roughness = .24
+  m.envMapIntensity = .16
+  m.onBeforeCompile = (s) => {
+    const [x, z] = centre.pool
+    s.uniforms.poolCentre = { value: new T.Vector2(x, z) }
+    s.uniforms.night = darkness
+    s.uniforms.time = clockTime
+    const vary = 'varying vec3 waterPoint;\n'
+    s.vertexShader = vary + s.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      waterPoint=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+    `)
+    s.fragmentShader = vary + 'uniform vec2 poolCentre; uniform float night,time;\n' +
+      s.fragmentShader.replace('#include <opaque_fragment>', `
+        vec2 p=waterPoint.xz-poolCentre;
+        vec2 dx=fwidth(p);
+        float farFade=1.-smoothstep(.1,.65,length(dx));
+        vec2 waves=sin(p*vec2(5.1,4.3)+p.yx*vec2(3.,-2.2)+vec2(2.1,-1.4)*time)
+                  +.5*sin(p.yx*vec2(9.,11.)+time*1.6);
+        vec2 q=p+waves*farFade*.048;
+        float lane=abs(mod(q.x,2.5)-1.25);
+        float guide=max(lane-.115,abs(q.y)-23.);
+        float endMark=max(lane-.49,abs(abs(q.y)-23.)-.11);
+        float aa=clamp(dx.x+.08*dx.y,.012,.38);
+        float stripe=1.-smoothstep(-aa,aa,min(guide,endMark));
+        vec3 base=mix(vec3(.014,.47,.63),vec3(.003,.048,.14),stripe*.88);
+        float caustic=pow(max(0.,.5+.25*(waves.x+waves.y)),4.);
+        base*=.81+.2*farFade*caustic+.12*cos(p.y*.7854);
+        vec3 eye=normalize(cameraPosition-waterPoint);
+        vec3 reflected=reflect(-eye,normalize(vec3(.012*waves.x,1.,.009*waves.y)));
+        vec2 hit=p+reflected.xz*(8./max(.035,reflected.y));
+        // Smooth the projected lamps before they are smaller than a pixel.
+        vec2 lamps=abs(mod(hit+vec2(6.,4.),8.)-4.);
+        vec2 spread=vec2(1.07,.52)+min(vec2(3.),.42*fwidth(hit));
+        vec2 spot=lamps/spread;
+        float glow=exp(-dot(spot,spot))*.56/(spread.x*spread.y);
+        glow*=1.-smoothstep(29.,35.,max(abs(hit.x)*2.,abs(hit.y)));
+        float fresnel=pow(1.-clamp(eye.y,0.,1.),4.);
+        vec3 ceiling=mix(vec3(.72,.82,.89),vec3(.036,.078,.116),night);
+        vec3 surface=mix(base*mix(1.,.43,night),ceiling,.28*fresnel);
+        outgoingLight=.09*outgoingLight+surface+vec3(1.,.84,.59)*glow*(.26+.46*night);
+        #include <opaque_fragment>
+      `)
+  }
+}
+
 export function dressBay(m: T.MeshStandardMaterial) {
+  if (m.name === 'SepangPool') return poolFinish(m)
+  if (m.name === 'B1PoolDeck') return deckFinish(m)
   const spec = finishes[m.name]
   if (spec) {
     sepangSurface(m, ...spec)

@@ -5,6 +5,8 @@ import { checkVisibility } from './sepangVisibility.mjs'
 import { checkGround } from './sepangGround.mjs'
 import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { checkCentre } from './sepangCentre.mjs'
+import { checkCourts } from './sepangCourts.mjs'
 import { checkSepangHalls } from './sepangHalls.mjs'
 import { checkMemorial } from './sepangMemorial.mjs'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
@@ -34,8 +36,8 @@ try {
     const gateX = stops[0][1] * (1 - i / 100)
     assert(pathDistance(gateX, 0) < -0.5 && !obstruction(gateX, 0))
     assert(pathDistance(22.8 + 1.6 * i / 100, -9.6 + 13.9 * i / 100) < -1.5)
-    assert(pathDistance(348, 311 + i * 0.19) < -1.5)
-    assert(pathDistance(348 + i * 0.49, 330) < -1.5)
+    assert(pathDistance(362.5, 250 + i * 0.8) < -1.5)
+    assert(pathDistance(362.5 + i * 0.345, 330) < -1.5)
   }
   assert(pathDistance(375, 320) > 0)
   // Both paved approaches to the B3 gallery must stay below the 35 cm
@@ -289,49 +291,21 @@ try {
   checkSepangHalls(models[0], plans[0], floor, obstruction, batch.root)
   for (const [x, z] of [[44, 307], [85, 314], [225, 300], [217, 358], [230, 328], [230, 382]]) {
     assert(!obstruction(x, z))
-    assert(Math.abs(contact(x, z)) < 0.002, 'sports floor ' + [x, z])
+    // The west end of the former pool apron is now outside the courts.
+    if (x === 230 && z === 328) {
+      assert.equal(floor(x, z), land.height(x, z))
+      assert(Number.isNaN(contact(x, z)))
+    } else assert(Math.abs(contact(x, z)) < 0.002, 'sports floor ' + [x, z])
   }
-  const courtCentres = [268, 290.5, 315.5]
-  for (const [x, z] of [[103, 305], [103, 337], ...courtCentres.map(z => [229, z])]) {
+  for (const [x, z] of [[103, 305], [103, 337]]) {
     const h = contact(x, z)
     assert(h > 0.001 && h < 0.007, 'grounded line ' + [x, z, h])
   }
-  for (const z of courtCentres) {
-    for (let x = 213.5; x <= 244.5; x += 0.5)
-      for (let dz = -10; dz <= 10; dz += 0.5) {
-        assert(land.roadDistance(x, z + dz) > 0 && pathDistance(x, z + dz) > 0)
-        assert(Math.abs(land.height(x, z + dz) + 0.9) < 0.001)
-      }
-    for (const edge of [-1, 1]) {
-      assert(Math.abs(contact(229, z + edge * 9.99)) < 0.002)
-      assert(Math.abs(contact(229, z + edge * 8) - 0.004) < 0.002)
-      assert(Math.abs(contact(229 + edge * 14, z + 3) - 0.004) < 0.002)
-    }
-  }
-  // No slab in the full width of the hall path or the pool access gap.
-  for (let x = 214; x <= 245; x += 1)
-    for (const z of [279.25, 300.6, 303, 305.4, 325.6, 326.25, 326.9]) {
-      assert(!obstruction(x, z) && Number.isNaN(contact(x, z)), 'clear approach ' + [x, z])
-      assert.equal(floor(x, z), land.height(x, z))
-    }
-  // The old court covered the pool deck and extended under the water.
-  assert.equal(floor(229, 328), -0.83)
-  ray.ray.origin.set(229, 0, 331)
-  const underWater = ray.intersectObject(batch.root, true)
-  assert(underWater.length && !underWater.some(hit => hit.object.material.name === 'CampusTiles'))
-  for (const s of [-1, 1]) {
-    for (let lane = -4; lane <= 4; lane++) {
-      const x = 230 + 2.5 * lane, z = 355 + s * 25.65
-      assert(obstruction(x, z) && contact(x, z) > 0.68, 'pool starting block')
-    }
-    for (const z of courtCentres) {
-      const x = 229 + 13 * s
-      ray.ray.origin.set(x, 3, z)
-      assert(obstruction(x, z) && ray.intersectObject(batch.root, true).length, 'basketball hoop')
-    }
-    for (const z of [270, 296, 322]) assert(!obstruction(229 + 13 * s, z), 'old hoop position')
+  for (const s of [-1, 1])
     for (const z of [301.34, 308.66]) assert(obstruction(103 + 48 * s, z), 'goal post')
-  }
+  const { default: centre } = await server.ssrLoadModule('/src/scene/MY_SportsCentre.json')
+  checkCourts(batch, centre.courts, land, floor, obstruction, pathDistance)
+  checkCentre(stops, floor, obstruction, contact, pathDistance)
   for (let x = 315; x <= 333; x += 0.25) assert(!obstruction(x, -151), 'open B3 gallery')
   for (const z of [-150, -151, -152]) assert(Math.abs(contact(320, z)) < 0.002, 'no bench through B3')
   for (const z of [-145, -139, -133, -127, -121]) {

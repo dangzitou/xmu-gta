@@ -50,8 +50,10 @@ export const malaysia: CampusSurvey = {
     // Level the paved approach across B3, then taper before the B4 treads.
     { id: 'B3-walk', bounds: [314, 332, -156, -146], height: 2.1, transition: 4 },
     { id: 'pitch', bounds: [43, 163, 261, 382], height: -1.15, transition: 35 },
-    { id: 'courts', bounds: [211, 287, 256, 386], height: -0.9, transition: 28 },
+    { id: 'courts', bounds: [211, 288, 256, 386], height: -0.9, transition: 28 },
     { id: 'B1', bounds: [303, 362, 253, 376], height: -0.45, transition: 15 },
+    // Taper south from the 4.22 m entrance walk, keeping the D1 grade intact.
+    { id: 'B1-walk', bounds: [297, 303, 253, 376], height: -0.45, transition: 9 },
     { id: 'east-halls', bounds: [389, 586, 126, 370], height: 1.25, transition: 24 },
     { id: 'west-halls', bounds: [445, 591, -244, 118], height: 1.25, transition: 25 },
     // The lawn rises behind the auditorium, then levels out at the

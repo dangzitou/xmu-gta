@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { beds, forecourt, lakeside } from './sepangGardens'
-import { courtHalfDepth, courts, floor, gardenSeatShift, palms } from './sepangSite'
+import { floor, gardenSeatShift, palms } from './sepangSite'
 import { malaysiaLand as land } from './malaysiaTerrain'
 import { pathDistance } from './sepangPaths'
 import { shoreGarden, lowBeds } from './sepangWaterfront'
@@ -229,22 +229,17 @@ function leafCards(groundcover = false) {
 
 type Batch = { mesh: T.Mesh; matrices: T.Matrix4[]; bases: T.Matrix4[]; colors: T.Color[] }
 
-// Each court keeps its slab, lines, backboards and posts together. Only
-// the paint (originally 4–11 cm above the ground) changes elevation.
-function sportsGeometry(mesh: T.Mesh, frame: T.Matrix4, court: boolean, paint: boolean) {
+// Keep the paint on the running track and the football pitch just
+// above their respective surfaces after decoding the packed geometry.
+function trackPaint(mesh: T.Mesh, frame: T.Matrix4) {
   const geometry = mesh.geometry.clone()
   const positions = geometry.getAttribute('position')
   const inverse = frame.clone().invert()
   const point = new T.Vector3()
   for (let i = 0; i < positions.count; i++) {
     point.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld)
-    if (court) {
-      const placement = courts.find(({ source }) => Math.abs(point.z - source) < 12)!
-      // The only vertices beyond the white lines are the slab corners.
-      point.z = placement.z + T.MathUtils.clamp(point.z - placement.source, -courtHalfDepth, courtHalfDepth)
-    }
-    if (paint && Math.abs(point.y - (court ? -0.79 : -0.99)) < (court ? 0.02 : 0.03)) {
-      const top = point.y > (court ? -0.79 : -0.99)
+    if (Math.abs(point.y + 0.99) < 0.03) {
+      const top = point.y > -0.99
       point.y = floor(point.x, point.z) + (top ? 0.004 : -0.004)
     }
     point.applyMatrix4(inverse)
@@ -282,9 +277,6 @@ export function sepangBatches(models: T.Object3D[], dress: (m: T.MeshStandardMat
   let leaves: T.BufferGeometry | undefined
   let lantern: T.BufferGeometry | undefined
   const seat = new T.Matrix4().makeTranslation(gardenSeatShift.x, gardenSeatShift.y, gardenSeatShift.z)
-  // Recenter the packed court node to keep the revised positions inside
-  // the normalized 16-bit range of the original Meshopt attributes.
-  const courtFrame = new T.Matrix4().makeTranslation(0, 0, courts[1].z - courts[1].source)
   function queue(o: T.Object3D, frame: T.Matrix4, key: string, tint?: [number, number, number]) {
     if (!(o instanceof T.Mesh)) return
     const m = o.material as T.MeshStandardMaterial
@@ -307,8 +299,7 @@ export function sepangBatches(models: T.Object3D[], dress: (m: T.MeshStandardMat
       // The A-wing and LY prototype instances straddle both shores. Batching
       // across the water used to pull the entire row into the shadow pass.
       scene.traverse((o) => {
-        const frame = o.parent?.name === 'LakeGardens_Benches' ? seat
-          : o.parent?.name === 'Courts_Courts' ? courtFrame : identity
+        const frame = o.parent?.name === 'LakeGardens_Benches' ? seat : identity
         // Keep the dense louvres and curved tiles together per building.
         // The primitive name can refer to A1 even on A5, so use the GLB node.
         const block = i === 0 && o.parent?.name.match(/^(A[1245])_(?:[EW]_)?(Pale|Petals)/)
@@ -365,9 +356,8 @@ export function sepangBatches(models: T.Object3D[], dress: (m: T.MeshStandardMat
       dress(m)
       treated.add(m)
     }
-    const court = mesh.parent?.name === 'Courts_Courts'
-    const paint = m.name === 'CampusPale' && (court || mesh.name.startsWith('Athletics_Track_'))
-    const geometry = court || paint ? sportsGeometry(mesh, matrices[0], court, paint) : mesh.geometry
+    const paint = m.name === 'CampusPale' && mesh.name.startsWith('Athletics_Track_')
+    const geometry = paint ? trackPaint(mesh, matrices[0]) : mesh.geometry
     const close = add(geometry, m, matrices, colors)
     if (bases.length) {
       const palm = m.name === 'KitPalm'

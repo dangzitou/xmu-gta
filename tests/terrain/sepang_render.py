@@ -27,6 +27,15 @@ if stand:
         (*point(-59,-54,24), *point(-6,0,3.6), 28),
         (*point(11,70,8), *point(2,0,4.7), 26),
     ]
+centre = asset == 'SportsCentre'
+if centre:
+    asset = 'AcademicSports'
+    viewsets[asset] = [
+        (128, -314, 117, 265, -320, 3, 28),
+        (332, -262, 10.44, 332, -301, 11.11, 22),
+        (249, -207, 29, 323, -292, 5.5, 30),
+        (395, -416, 38, 324, -315, 7.5, 30),
+    ]
 b.ops.wm.open_mainfile(filepath=str(root/'art'/('MY_'+asset+'.blend')),load_ui=False,use_scripts=False)
 scene=b.context.scene
 viewsets['Furong'] = [
@@ -76,6 +85,42 @@ if asset=='AcademicSports':
         terrace=b.context.object
         terrace.dimensions=(w,d,4)
         terrace.data.materials.append(mat)
+def tone_materials():
+    coated = set()
+    paints = {}
+    for ob in scene.objects:
+        if ob.type != 'MESH' or ob.data in coated or 'Tone' not in ob.data.color_attributes:
+            continue
+        coated.add(ob.data)
+        for i, original in enumerate(ob.data.materials):
+            if original not in paints:
+                shade = paints[original] = original.copy()
+                nt = shade.node_tree
+                base = nt.nodes['Principled BSDF'].inputs['Base Color']
+                attr = nt.nodes.new('ShaderNodeVertexColor')
+                attr.layer_name = 'Tone'
+                mix = nt.nodes.new('ShaderNodeMixRGB')
+                mix.blend_type = 'MULTIPLY'
+                mix.inputs[0].default_value = 1
+                mix.inputs[1].default_value = base.default_value
+                nt.links.new(attr.outputs[0], mix.inputs[2])
+                nt.links.new(mix.outputs[0], base)
+            ob.data.materials[i] = paints[original]
+
+if centre:
+    tone_materials()
+    # Illuminate the covered deck with the four banks of existing ceiling
+    # strips. This affects the Cycles review scene only.
+    for x in (318, 326, 334, 342):
+        b.ops.object.light_add(type='AREA', location=(x,-294,15.7))
+        light = b.context.object.data
+        light.shape = 'RECTANGLE'
+        light.size, light.size_y = 1.8, 58
+        light.energy = 3200
+        light.color = (1, .938, .846)
+    mat.use_nodes = True
+    mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.26,.37,.16,1)
+    scene.render.dither_intensity = 0
 world = scene.world = b.data.worlds.new('Soft coastal daylight')
 world.use_nodes = True
 nodes, links = world.node_tree.nodes, world.node_tree.links
@@ -103,7 +148,7 @@ cam.data.clip_end=2200
 cam.data.sensor_width=36
 scene.render.engine='CYCLES'
 scene.cycles.device='CPU'
-scene.cycles.samples=8 if stand else 2
+scene.cycles.samples=8 if stand or centre else 2
 scene.cycles.max_bounces=2
 scene.cycles.use_denoising=True
 scene.render.threads_mode='FIXED'
@@ -127,26 +172,7 @@ if asset == 'CentralAxis':
     scene.render.dither_intensity = 0
     mat.use_nodes = True
     mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.26,.37,.16,1)
-    coated = set()
-    paints = {}
-    for ob in scene.objects:
-        if ob.type != 'MESH' or ob.data in coated or 'Tone' not in ob.data.color_attributes:
-            continue
-        coated.add(ob.data)
-        for i, original in enumerate(ob.data.materials):
-            if original not in paints:
-                shade = paints[original] = original.copy()
-                nt = shade.node_tree
-                base = nt.nodes['Principled BSDF'].inputs['Base Color']
-                attr = nt.nodes.new('ShaderNodeVertexColor')
-                attr.layer_name = 'Tone'
-                mix = nt.nodes.new('ShaderNodeMixRGB')
-                mix.blend_type = 'MULTIPLY'
-                mix.inputs[0].default_value = 1
-                mix.inputs[1].default_value = base.default_value
-                nt.links.new(attr.outputs[0], mix.inputs[2])
-                nt.links.new(mix.outputs[0], base)
-            ob.data.materials[i] = paints[original]
+    tone_materials()
 
 views=[(key,row[:3],row[3:6],row[6]) for key,row in zip(['front','detail','oblique','rear'],viewsets[asset])]
 if asset == 'CentralAxis':
@@ -160,6 +186,15 @@ if asset == 'Furong':
     views += [('crossing', (423, 28, 9.3), (423, -28, 2.2), 28),
               ('landing', (389, -22, 3.9), (406, -28, 2.2), 27),
               ('aisle', (426, 119, 7.5), (417, 109, 1.65), 31)]
+if centre:
+    scene.render.resolution_x, scene.render.resolution_y = 1280, 800
+    views += [
+        ('rotunda', (364, -207, 13.5), (332, -262, 7.4), 33),
+        ('courts', (199, -239, 31), (244, -307, 1.6), 28),
+        ('stair', (294, -247, 4.4), (324, -264, 6), 30),
+        ('basket', (222, -347, 1.36), (242, -337, 1.1), 27),
+        ('tennis', (254, -280, 2.54), (282, -292, 1.6), 30),
+    ]
 for name,eye,at,lens in views:
     if select and name not in select:
         continue

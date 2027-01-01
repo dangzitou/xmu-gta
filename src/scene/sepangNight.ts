@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { plans, floor, palms } from './sepangSite'
 import { forecourt } from './sepangGardens'
+import centre from './MY_SportsCentre.json'
 
 // One texel spans 0.69 m. Red is the projected spill at grade, green is
 // the height of the nearest roof edge. Both use the local survey frame.
@@ -70,6 +71,18 @@ export function nightMap(models: T.Object3D[]) {
   }
   for (const [x, z] of palms)
     if (x <= 150 && Math.abs(Math.abs(z + .137 * x) - 17) < .01) pool(x, z, 5.7, .62)
+  // Bake the two-headed sideline lights once. A row between basketball
+  // and futsal illuminates both pitches. Reuse the existing halo batch.
+  for (const [x, z, inward, half, other] of centre.lights) {
+    const light = (sign: number, width: number) =>
+      pool(x, z + sign * Math.min(15.8, width * .56), Math.min(27, width + 7), width < 15 ? .54 : .69)
+    light(inward, half)
+    if (other) light(-inward, other)
+    for (const side of [-1, 1]) {
+      const aim = other && side < 0 ? -inward : inward
+      points.push(x + side * .37, 6.74, z + aim * .24)
+    }
+  }
   for (const { name, x, z } of forecourt) {
     if (name !== 'Lamp_Lawn') continue
     pool(x, z, 4.7, 1.05)
@@ -146,7 +159,12 @@ const stone = `
   totalEmissiveRadiance+=lightColour*diffuseColor.rgb*key;
 `
 
-const washes = { paving: ground, stone, trunk, person: figure }
+const court = `
+  float pool=texture2D(spill,lightUV).r;
+  totalEmissiveRadiance+=diffuseColor.rgb*vec3(.93,.93,.87)*(.13+.89*pool);
+`
+
+const washes = { paving: ground, stone, trunk, court, person: figure }
 
 function illuminate(
   material: T.MeshStandardMaterial, map: T.Texture, night: { value: number },
@@ -250,6 +268,7 @@ export function illuminateSepang(
       seen.add(m)
       if (m.name === 'CampusGlass') illuminate(m, map, darkness, 'glass')
       if (m.name === 'CampusLamp' || m.name === 'CampusInsignia') illuminate(m, map, darkness, 'lamp')
+      if (/^Court(Acrylic|Steel|Cord)$/.test(m.name)) illuminate(m, map, darkness, 'court')
       if (m.name === 'KitPalm') illuminate(m, map, darkness, 'trunk')
       if (/^Campus(Pale|Red|Pearl|Cut|Piers|Tiles)$/.test(m.name)) illuminate(m, map, darkness, 'stone')
     })

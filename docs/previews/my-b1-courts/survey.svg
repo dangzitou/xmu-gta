@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1028" viewBox="0 0 1160 1028" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">雪邦 B1 南侧球场与原版体育区对照</title>
+  <desc id="desc">北向上，两图同尺度。左图为 OpenStreetMap 轮廓，右图为 52808b0 的游戏地块。体育馆主体有 85.5% 落在网球和排球用地，泳池水面全部落在东南篮球用地。南边的田径场用于定位。</desc>
+  <!-- Coordinates inside each projected group are east Z, north X, in metres.
+       Both panels span Z 170..406 and X 10..370, 2.2 viewBox units per metre.
+       Map data © OpenStreetMap contributors, ODbL 1.0. Retrieved 2026-12-31. -->
+  <defs>
+    <style>
+      text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #153e43; font-size: 19px }
+      .heading { font-size: 34px; font-weight: 700 }
+      .sub { font-size: 21px; font-weight: 700 }
+      .small { font-size: 16px; fill: #476368 }
+      .readout { font-size: 28px; font-weight: 700; fill: #924127 }
+      .center { text-anchor: middle }
+      .tag { font-weight: 700; text-anchor: middle }
+      .light { fill: #fff }
+      .lead { fill: none; stroke: #526e72; stroke-width: 1.35 }
+      .edge { stroke-linejoin: round; stroke-width: .78 }
+    </style>
+    <pattern id="grid" width="110" height="110" patternUnits="userSpaceOnUse" x="66" y="44">
+      <path d="M110 0H0V110" stroke="#d5dfdb" fill="none" stroke-width="1.4"/>
+    </pattern>
+    <g id="paper">
+      <rect width="519.2" height="792" fill="#f7f8f3" stroke="#c9d6d1"/>
+      <rect width="519.2" height="792" fill="url(#grid)"/>
+    </g>
+    <g id="pitches" class="edge">
+      <polygon points="260.4,285.4 260.5,248.4 318.9,248.6 318.8,285.6"/>
+      <polygon points="329.3,286.2 329.3,249.2 384.3,249.2 384.3,286.2 338.8,286.2"/>
+      <polygon points="257.7,244.3 257.6,213.1 297.2,212.9 297.4,244.1"/>
+      <polygon points="328.5,244.5 383.2,244.4 383.2,212.8 328.4,212.9"/>
+      <polygon points="297.4,244.1 297.2,212.9 319.6,212.9 319.7,244"/>
+    </g>
+    <polygon id="b1" points="254.9,360.1 374.9,359.2 374.4,304.2 326.6,304.6 320.6,304.6 267.5,305.1 254.4,305.2"/>
+    <polygon id="turf" points="281.7,161.2 347,149.2 327.5,44.6 262.2,56.6"/>
+    <polygon id="grass" points="203.7,204.6 208.3,209.1 216.8,207 223.2,205.3 233.2,205 232.9,197.4 232.2,187.1 230.7,175.1 225.7,141.7 219.7,108.5 212,101.7 195.7,105.9 175.2,112.2"/>
+    <path id="track" fill-rule="evenodd" d="M356.9,157.4 361.7,156.4 335.5,24.7 326,26.5 323.4,24.3 319.5,21.6 315.3,19.4 310.9,17.5 306.3,16.2 301.6,15.4 296.9,15 292.2,15.1 287.5,15.8 282.8,16.9 278.3,18.5 274,20.5 270,23 266.2,25.9 262.8,29.1 259.7,32.7 257,36.7 254.8,40.8 253,45.2 251.6,49.7 250.7,54.3 250.4,59 250.5,63.7 251.1,68.5 268.3,154.3 269.4,158.9 271,163.3 273.1,167.6 275.6,171.6 278.4,175.4 281.7,178.8 285.4,181.8 289.3,184.5 293.4,186.8 297.9,188.5 302.4,189.9 307.1,190.7 311.8,191.1 316.6,191 321.3,190.3 325.9,189.2 330.4,187.6 334.7,185.6 338.8,183.1 342.5,180.2 346,177 349,173.4 351.7,169.5 354,165.3 355.8,161 Z M348.3,139 331.8,54.1 330.9,50.5 329.6,47 328,43.6 326,40.4 323.7,37.4 321,34.7 318.2,32.3 315,30.2 311.7,28.5 308.2,27.1 304.5,26.1 300.8,25.4 297.1,25.2 293.3,25.3 289.5,25.9 286,26.8 282.5,28.1 279.2,29.7 276,31.7 273.1,34 270.5,36.5 268.1,39.4 266,42.4 264.3,45.6 262.9,49.1 261.9,52.6 261.2,56.2 260.9,59.9 261,63.6 261.5,67.2 278,152 278.9,155.6 280.1,159.1 281.7,162.4 283.7,165.5 285.9,168.5 288.4,171.2 291.2,173.6 294.3,175.7 297.5,177.4 300.9,178.9 304.5,179.9 308.1,180.6 311.8,181 315.5,180.9 319.2,180.5 322.9,179.7 326.4,178.5 329.9,176.9 333.1,175 336.1,172.7 338.9,170.1 341.3,167.3 343.5,164.2 345.3,160.9 346.8,157.5 347.9,153.9 348.6,150.2 348.9,146.4 348.8,142.7 Z"/>
+    <polygon id="stand" points="373,73.6 378.4,100.5 380.9,125 379.9,136.8 375.5,137.8 370.4,129.1 365,108.4 360.2,85.7 357.3,65.5 358,53.7 363.5,53"/>
+    <g id="reference" fill="none" stroke="#336961" stroke-width=".78" stroke-dasharray="2 1.5">
+      <use href="#pitches"/>
+      <use href="#b1"/>
+      <use href="#turf"/>
+      <use href="#grass" opacity=".6"/>
+      <use href="#track" opacity=".65"/>
+      <use href="#stand" opacity=".8"/>
+    </g>
+  </defs>
+  <rect width="1160" height="1028" fill="#fffefb"/>
+  <text class="heading" x="38" y="50">雪邦 · B1 南侧的露天球场</text>
+  <text class="small" x="38" y="80">厦门大学马来西亚分校　/　学生活动中心至田径场</text>
+  <g transform="translate(870 37)">
+    <path d="M0 16h110v8H0z M55 16v8" fill="none" stroke="#153e43" stroke-width="1.6"/>
+    <path d="M0 16h55v8H0z" fill="#153e43"/>
+    <text class="small center" y="9">0</text>
+    <text class="small center" x="55" y="9">25</text>
+    <text class="small center" x="110" y="9">50 m</text>
+    <path d="M182 -13l-10 37 10-7 10 7z" fill="#153e43"/>
+    <text class="sub" x="203" y="11">北</text>
+  </g>
+  <text class="sub" x="38" y="122">公开地图</text>
+  <text class="small" x="151" y="122">OpenStreetMap　2026-12-31</text>
+  <text class="sub" x="602" y="122">原版游戏</text>
+  <text class="small" x="715" y="122">52808b0　虚线为左图轮廓</text>
+  <g transform="translate(38 140)">
+    <use href="#paper"/>
+    <g transform="translate(-374 814) scale(2.2 -2.2)" class="edge">
+      <use href="#grass" fill="#d4e7c3" stroke="#8dae73"/>
+      <use href="#track" fill="#eac6ae" stroke="#b77756"/>
+      <use href="#turf" fill="#b0d5a4" stroke="#52814a"/>
+      <use href="#stand" fill="#738b90" stroke="#415d63"/>
+      <use href="#b1" fill="#c8dce1" stroke="#547e89"/>
+      <g fill="#d7dcdf" stroke="#87989f" stroke-width=".44">
+        <polygon points="252.2,303.8 252.1,298.9 261.4,298.9 261.4,303.8"/>
+        <polygon points="267.5,305.1 267.5,298.9 320.6,298.5 320.6,304.6"/>
+        <polygon points="247.7,291.1 247.6,286.1 318.8,285.6 318.9,290.8"/>
+        <polygon points="374.4,304.2 326.6,304.6 326.6,299.6 374.4,299.3"/>
+        <polygon points="338.7,291.6 338.8,286.2 384.3,286.2 384.8,292"/>
+      </g>
+      <polyline fill="none" stroke="#a5b4b8" stroke-width="1.25" points="393.8,296.3 252.5,294.8 246.6,295.9 244.1,299.8 241.9,304.7"/>
+      <use href="#pitches" fill="#c3e3d6" stroke="#347466"/>
+    </g>
+    <text x="318" y="76" class="tag">B1</text>
+    <text x="318" y="105" class="center">学生活动中心</text>
+    <path class="lead" d="M131 87H185 M138 166H219 M130 230H195"/>
+    <text x="18" y="77" class="small">楼座约</text>
+    <text x="18" y="103">120 × 55 m</text>
+    <text x="18" y="172" class="small">停车区与道路</text>
+    <text x="18" y="236">露天球场</text>
+    <text x="264" y="233" class="tag">网球</text>
+    <text x="411" y="233" class="tag">排球</text>
+    <text x="236" y="318" class="tag">足球</text>
+    <text x="304" y="318" class="tag">篮球</text>
+    <text x="409" y="318" class="tag">篮球</text>
+    <text x="77" y="466" class="tag">草地</text>
+    <text x="297" y="587" class="tag">田径场</text>
+    <text x="297" y="614" class="center">内场</text>
+    <path class="lead" d="M136 636H202 M451 528L467 505H503"/>
+    <text x="66" y="642">跑道</text>
+    <text x="465" y="492" class="small">看台</text>
+  </g>
+  <g transform="translate(602 140)">
+    <use href="#paper"/>
+    <g transform="translate(-374 814) scale(2.2 -2.2)" class="edge">
+      <rect x="263.7" y="314.15" width="104.6" height="29.7" fill="#447780" stroke="#264c53"/>
+      <rect x="263" y="297.89" width="96" height="4.22" fill="#a0b8bd" stroke="#688995"/>
+      <rect x="267" y="252" width="72" height="28" fill="#bc5a34" stroke="#8c411e"/>
+      <g fill="#f0c9a4" stroke="#a2633b">
+        <rect x="258" y="213.5" width="20" height="31"/>
+        <rect x="280.5" y="213.5" width="20" height="31"/>
+        <rect x="305.5" y="213.5" width="20" height="31"/>
+      </g>
+      <rect x="327" y="214.5" width="56" height="31" fill="#cae6ee" stroke="#699bb0"/>
+      <rect x="330" y="217.5" width="50" height="25" fill="#28799b" stroke="#1c6686"/>
+      <rect x="261" y="43" width="88" height="120" fill="#e9baa1" stroke="#ae7151"/>
+      <rect x="274.5" y="54" width="61" height="98" fill="#94c08b" stroke="#518044"/>
+      <polygon points="371.265,128.136 380.367,126.225 367.049,62.808 357.948,64.719" fill="#738b90" stroke="#415d63"/>
+      <use href="#reference"/>
+    </g>
+    <text x="321" y="97" class="tag light">B1 基座</text>
+    <text x="18" y="70" class="small">占楼座</text>
+    <text x="18" y="103" class="readout">47.1%</text>
+    <path class="lead" d="M120 90H204 M120 154H201 M143 232H214 M141 309H193"/>
+    <text x="18" y="160" class="small">连廊</text>
+    <text x="18" y="207" class="readout">85.5%</text>
+    <text x="18" y="232" class="small">主体与球场重叠</text>
+    <text x="291" y="232" class="tag light">体育馆</text>
+    <text x="18" y="315" class="small">三片篮球场</text>
+    <text x="407" y="314" class="tag light">泳池</text>
+    <path class="lead" d="M409 347V365"/>
+    <text x="409" y="385" class="small center">水面全在篮球场内</text>
+    <text x="297" y="584" class="tag">田径场</text>
+    <text x="297" y="612" class="center">草坪</text>
+    <path class="lead" d="M132 637H199 M451 548L467 525H503"/>
+    <text x="468" y="515" class="small">看台</text>
+    <text x="25" y="642" class="small">跑道底板</text>
+  </g>
+  <text x="38" y="967">两图同尺度。场地轮廓表示用地范围，未推定围网、入口或楼内分区。</text>
+  <text x="38" y="999" class="small">地图数据 © OpenStreetMap contributors · ODbL 1.0　/　游戏模型 AcademicSports.glb　/　平面投影，单位为米</text>
+</svg>

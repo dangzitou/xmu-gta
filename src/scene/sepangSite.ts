@@ -1,6 +1,7 @@
 import { malaysiaLand as land } from './malaysiaTerrain'
 import { gardenObstacle } from './sepangGardens'
 import { furongFloor, furongObstacle, lineShore, shoreObstacle } from './sepangWaterfront'
+import centre from './MY_SportsCentre.json'
 import axis from './MY_CentralAxis.json'
 import halls from './MY_LifeDorms.json'
 import sport from './MY_AcademicSports.json'
@@ -17,27 +18,37 @@ export const gardenSeatShift = { x: -3, y: -0.08, z: 11 }
 for (let i = -2; i <= 2; i++)
   walls.push([320 + gardenSeatShift.x, -144 + gardenSeatShift.z + i * 6, 1.22, 4.28])
 
-// my_academic_sports.py places the third 22 m court at z=311..333,
-// across the pool deck (327) and water (330). Keep the 28 x 16 m
-// markings and trim the extra apron from 3 m to 2 m on either side.
-// Leave the 4.8 m hall walk at z=303 open and 1.5 m before the deck.
-export const courtHalfDepth = 10
-export const courts = [
-  { source: 270, z: 268 },
-  { source: 296, z: 290.5 },
-  { source: 322, z: 315.5 },
-]
+// Centre X/Z, half extents and finished height, in metres. The track
+// and infield share the same origin. B1's water sits below its deck.
 const playingSurfaces = [
   [103, 305, 60, 44, -1.08], [103, 305, 49, 30.5, -1.02],
-  [230, 355, 15.5, 28, -0.83],
+  centre.pool, ...centre.courts,
 ]
-for (const { z } of courts) {
-  playingSurfaces.push([229, z, 15.5, courtHalfDepth, -0.815])
-  for (const s of [-1, 1]) walls.push([229 + s * 13, z, 0.13, 0.13])
-}
-for (const s of [-1, 1]) {
-  for (let lane = -4; lane <= 4; lane++) walls.push([230 + lane * 2.5, 355 + s * 25.65, 0.88, 0.84])
+for (const s of [-1, 1])
   for (const post of [-3.66, 3.66]) walls.push([103 + s * 48, 305 + post, 0.12, 0.12])
+
+function onSurface(x: number, z: number, rect: number[], r = 0) {
+  return Math.abs(x - rect[0]) <= rect[2] + r && Math.abs(z - rect[1]) <= rect[3] + r
+}
+
+// Three flights share one cross-section. Between runs, clamp to the top
+// tread until the next flight begins. The route is open at both ends.
+function centreFloor(x: number, z: number) {
+  const { stair, deck, pool } = centre
+  if (onSurface(x, z, pool)) return pool[4]
+  if (onSurface(x, z, deck)) return deck[4]
+  const [x0, x1, z0, z1] = stair.landing
+  if (x >= x0 && x <= x1 && z >= z0 && z <= z1) return deck[4]
+  if (x < x0 && Math.abs(z - stair.z) <= stair.width / 2) {
+    for (let i = stair.runs.length - 1; i >= 0; i--) {
+      const [start, base] = stair.runs[i]
+      if (x >= start) {
+        const step = Math.min(stair.count, 1 + Math.floor((x - start) / stair.going))
+        return base + stair.rise * step
+      }
+    }
+  }
+  return centre.base[4]
 }
 
 // Each arcade in art/source/sepang.py consists of 4 m bays, 4.22 m
@@ -92,6 +103,8 @@ function siteObstacle(x: number, z: number, r: number, clearance = 0) {
     if (radius > 9 - r && radius < 12.72 + r && Math.abs(Math.atan2(dx, -dz)) < 1.2 + r / 9)
       return '看台'
   }
+  // A high camera can see across the water, but a walker cannot cross it.
+  if (clearance < 0.45 && onSurface(x, z, centre.pool, r)) return '泳池'
   if (walls.some(([a, b, w, d]) => Math.abs(x - a) < w / 2 + r && Math.abs(z - b) < d / 2 + r)) return '建筑'
   // The 8 cm bars in sepang.py wing() reach 95.3 cm above the slope.
   // Compare world heights since the B3 gallery covers the lower treads.
@@ -135,6 +148,7 @@ export function floor(x: number, z: number) {
     const radius = (Math.hypot(dx, dz) * Math.cos(angle)) / Math.cos(half)
     if (radius <= 9.4) return 1.28 - 0.2 * Math.max(0, radius - 9.1)
   }
+  if (onSurface(x, z, centre.base)) return centreFloor(x, z)
   let support = -Infinity
   for (const [a, b, rx, rz, top] of slabs)
     if (Math.abs(x - a) <= rx && Math.abs(z - b) <= rz) support = Math.max(support, top)
@@ -152,9 +166,9 @@ export const stops: [string, number, number, number, number][] = [
   ['临湖台阶', 171, -18, 0, 0.125],
   ['湖畔', 281, 79, 1.97, 0.03],
   ['教学连廊', 279, -162, Math.PI / 2, 0.05],
-  ['体育馆', 195, 302, 0, 0.11],
+  ['体育馆', 291, 324, 0, 0.14],
   ['运动场', 36, 307, 0, 0],
-  ['泳池', 206, 358, 0, 0],
+  ['泳池', 332, 264, Math.PI / 2, -0.12],
   ['音乐广场', 417, -99, Math.PI / 2, 0.08],
   ['小巨蛋', 417, -112.25, Math.PI / 2, .075],
   ['芙蓉湖', 393, -4, .81, .015],

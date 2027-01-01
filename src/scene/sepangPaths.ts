@@ -27,14 +27,22 @@ path(a3Plaza.x, a3Plaza.z, a3Plaza.rx, a3Plaza.rz)
 path(481.5, 230, 78.5, 4)
 path(279, -142, 2.5, 35)
 path(326, -142, 2.5, 29)
-path(300, 311, 49, 2.5)
+// Pass between the court fences, then turn along the south promenade.
+path(246.5, 320.5, 1.25, 62.5)
+path(245, 324, 50, 1.25)
+// Centre the crossing between the arcade posts at Z=323 and 327.
+path(300, 325, 5, 1.1)
+path(295, 291.25, 2.5, 35.25)
+path(300, 258.5, 7.5, 2.5)
 // Continue up from the auditorium to the B4 stairs and the LY2 apron.
 path(417, -134, 2.06, 18.45)
 path(423, -152, 49, 2.1)
 // Turn toward D1 at the end of the sports promenade and meet the D1 arcade.
 // Sketch alignment between the surveyed wings, in the same frame as the pads.
-path(348, 320.5, 2.5, 12)
-path(373.75, 330, 28.25, 2.6)
+path(328.75, 250, 36.25, 2.5)
+path(295, 254.25, 2.5, 6.75)
+path(362.5, 290, 2.5, 42.5)
+path(381, 330, 21, 2.6)
 
 export function pathDistance(x: number, z: number) {
   let d = 5
