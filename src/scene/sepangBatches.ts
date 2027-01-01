@@ -3,6 +3,7 @@ import { beds, forecourt, lakeside } from './sepangGardens'
 import { courtHalfDepth, courts, floor, gardenSeatShift, palms } from './sepangSite'
 import { malaysiaLand as land } from './malaysiaTerrain'
 import { pathDistance } from './sepangPaths'
+import { dormGarden } from './sepangArcades'
 import { shoreGarden, lowBeds } from './sepangWaterfront'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
@@ -281,15 +282,17 @@ export function sepangBatches(models: T.Object3D[], dress: (m: T.MeshStandardMat
           item.traverse((o) => queue(o, frame, area, tint))
         }
       const palm = scene.children.find((o) => o.name === 'Kit_Tree_Palm')!
-      for (const { name, x, z, scale } of shoreGarden) {
-        const tree = name === 'Tree_Camphor'
-        const frame = new T.Matrix4().makeRotationY(x + z)
-        frame.scale(new T.Vector3(scale, scale, scale)).setPosition(x, floor(x, z) - (tree ? .045 : 0), z)
-        // Split trunk and crown batches on the same two shoreline axes
-        // as the lamps. Don't group trees on the opposite banks.
-        const key = tree ? 'shore:' + Math.floor((x - 385) / 56) + ':' + Math.floor((z - 68) / 56)
-          : 'shore-lamp:' + (x > 385 ? 1 : 0) + ':' + (z > 68 ? 1 : 0)
-        scene.getObjectByName('Kit_' + name)!.traverse((o) => queue(o, frame, key))
+      for (const garden of [shoreGarden, dormGarden]) {
+        for (const { name, x, z, scale } of garden) {
+          const tree = name === 'Tree_Camphor'
+          const frame = new T.Matrix4().makeRotationY(x + z)
+          frame.scale(new T.Vector3(scale, scale, scale)).setPosition(x, floor(x, z) - (tree ? .045 : 0), z)
+          // Split trunk and crown batches on the same two shoreline axes
+          // as the lamps. Don't group trees on the opposite banks.
+          const key = garden === dormGarden ? 'D3-D6' : tree ? 'shore:' + Math.floor((x - 385) / 56) + ':' + Math.floor((z - 68) / 56)
+            : 'shore-lamp:' + (x > 385 ? 1 : 0) + ':' + (z > 68 ? 1 : 0)
+          scene.getObjectByName('Kit_' + name)!.traverse((o) => queue(o, frame, key))
+        }
       }
       for (const [x, z] of palms) {
         const placement = new T.Matrix4()
@@ -303,6 +306,7 @@ export function sepangBatches(models: T.Object3D[], dress: (m: T.MeshStandardMat
   const root = new T.Group()
   const stem = distantStem(), shrub = leafCards()
   const treated = new Set<T.MeshStandardMaterial>()
+  const terrace = new T.Sphere()
   const ranges: { close: T.InstancedMesh; far?: T.InstancedMesh; limit: number }[] = []
   function add(g: T.BufferGeometry, m: T.MeshStandardMaterial, frames: T.Matrix4[], colors: T.Color[]) {
     const instance = new T.InstancedMesh(g, m, frames.length)
@@ -328,6 +332,12 @@ export function sepangBatches(models: T.Object3D[], dress: (m: T.MeshStandardMat
       const far = add(palm ? stem : shrub, m, bases, colors)
       far.visible = false
       ranges.push({ close, far, limit: palm ? 82 : 58 })
+    } else if (mesh.parent?.name.startsWith('CanteenD6_Table')) {
+      // Beyond the roof and terrace the seats are only a few pixels high.
+      // Legs, seats and tops must disappear on the same frame.
+      close.boundingSphere = terrace.union(close.boundingSphere!)
+      close.name = 'D6 terrace tables'
+      ranges.push({ close, limit: 115 })
     } else if (mesh.name === 'Kit_Shrub_Wood') {
       ranges.push({ close, limit: 58 })
     } else if (mesh.name === 'Kit_Tree_Camphor_Wood' || mesh.name === 'Kit_Tree_Camphor_Crown' ||
@@ -346,6 +356,10 @@ export function sepangBatches(models: T.Object3D[], dress: (m: T.MeshStandardMat
       close.name = far.name = lamp ? 'Furong lantern' : wood ? 'Furong camphor' : 'Furong crown'
       root.add(far)
       ranges.push({ close, far, limit: lamp ? 66 : wood ? 86 : 115 })
+    } else if (mesh.parent?.name === 'Kit_Lamp_Lawn_Lantern') {
+      // The glass and brass have no LOD switch. Let compactSepang
+      // share each opaque part across the lawn, lake and D3 cells too.
+      close.name = 'Furong lamp trim'
     } else if (
       (m.name === 'CampusAlu' || m.name === 'SepangTeak') &&
       /_(Arcade|Pale|Crown|Brick)\d+_\d+_\d+_[01]_0_\d+$/.test(mesh.name)

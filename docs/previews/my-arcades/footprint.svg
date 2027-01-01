@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1190" height="792" viewBox="0 0 1190 792" role="img" aria-labelledby="t d" xml:lang="zh-CN">
+<title id="t">D6 食堂模型俯视投影对照</title>
+<desc id="d">两图北向上。对照 OSM 地图内的 744 个格心，旧楼命中 472 个，新楼命中 744 个。轮廓外命中数从 35 个增加至 121 个。</desc>
+<style>text{font:20px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#173f41}.title{font-weight:700;font-size:33px}.label{font-weight:700;font-size:24px}.note{font-size:16px;fill:#365859}</style>
+<defs><pattern id="grid" patternUnits="userSpaceOnUse" width="1" height="1"><path d="M0 1V0H1" fill="none" stroke="#ffffff" stroke-opacity=".38" stroke-width=".09"/></pattern></defs>
+<rect width="1190" height="792" fill="#faf8f1"/>
+<text class="title" x="48" y="59">雪邦  /  D6 食堂投影</text><text x="1030" y="54" text-anchor="end">网格边长 2 m</text><text x="1097" y="55">N</text><path d="M1132 26l-9 31 9-6 9 6Z" fill="#1a4140"/>
+<g transform="translate(48 142)">
+  <text class="label" y="-24">原楼座与咖啡廊</text>
+  <text x="522" y="-24" text-anchor="end">交并比 60.6%</text>
+  <g transform="scale(9)">
+    <rect width="58" height="49" fill="#e2ece4"/>
+    <path fill="#efb774" d="M24 41h5v1h-5zM22 40h10v1h-10zM19 39h14v1h-14zM17 38h18v1h-18zM16 37h20v1h-20zM33 36h4v1h-4zM33 35h5v1h-5zM33 34h6v1h-6zM14 33h26v1h-26zM14 32h26v1h-26zM13 31h1v1h-1zM41 28h1v1h-1zM41 27h1v1h-1zM41 26h2v1h-2zM41 25h2v1h-2zM41 24h2v1h-2zM41 23h2v1h-2zM41 22h2v1h-2zM41 21h2v1h-2zM41 20h2v1h-2zM41 19h2v1h-2zM41 18h2v1h-2zM41 17h2v1h-2zM40 16h3v1h-3zM19 15h23v1h-23zM20 14h21v1h-21zM21 13h20v1h-20zM23 12h17v1h-17zM24 11h15v1h-15zM26 10h11v1h-11zM30 9h5v1h-5z"/>
+    <path fill="#85a7b8" d="M12 36h3v1h-3zM12 35h3v1h-3zM12 34h3v1h-3zM13 26h1v1h-1zM13 25h1v1h-1zM13 24h1v1h-1zM13 23h1v1h-1zM13 22h2v1h-2zM13 21h2v1h-2zM13 20h3v1h-3zM13 19h3v1h-3zM13 18h4v1h-4zM13 17h4v1h-4zM14 16h4v1h-4z"/>
+    <path fill="#1d7368" d="M15 36h18v1h-18zM15 35h18v1h-18zM15 34h18v1h-18zM14 31h26v1h-26zM13 30h28v1h-28zM13 29h28v1h-28zM13 28h28v1h-28zM13 27h28v1h-28zM14 26h27v1h-27zM14 25h27v1h-27zM14 24h27v1h-27zM14 23h27v1h-27zM15 22h26v1h-26zM15 21h26v1h-26zM16 20h25v1h-25zM16 19h25v1h-25zM17 18h24v1h-24zM17 17h24v1h-24zM18 16h22v1h-22z"/>
+    <rect width="58" height="49" fill="url(#grid)" stroke="#92aaa4" stroke-width=".15"/>
+    <polygon fill="none" stroke="#123f41" stroke-width=".26" stroke-linejoin="round" points="25.8,10.395 19.685,14.785 16.455,18.665 13.91,24.065 12.89,30.145 15.945,38.245 26.14,42.295 32.6,40.265 38.89,34.865 43.475,25.245 43.135,17.31 39.565,11.58 33.575,8.675 25.8,10.395"/>
+  </g>
+  <text y="480">重合 472 格</text><text x="180" y="480">未覆盖 272 格</text><text x="522" y="480" text-anchor="end">轮廓外 35 格</text>
+</g>
+<g transform="translate(620 142)">
+  <text class="label" y="-24">D6 弧廊与食堂</text>
+  <text x="522" y="-24" text-anchor="end">交并比 86.0%</text>
+  <g transform="scale(9)">
+    <rect width="58" height="49" fill="#e2ece4"/>
+    <path fill="#85a7b8" d="M19 41h5v1h-5zM29 41h1v1h-1zM17 40h5v1h-5zM32 40h1v1h-1zM16 39h3v1h-3zM33 39h2v1h-2zM15 38h2v1h-2zM35 38h1v1h-1zM14 37h2v1h-2zM36 37h1v1h-1zM14 36h1v1h-1zM37 36h1v1h-1zM13 35h2v1h-2zM38 35h1v1h-1zM13 34h2v1h-2zM39 34h1v1h-1zM12 33h2v1h-2zM40 33h1v1h-1zM12 32h2v1h-2zM40 32h2v1h-2zM12 31h1v1h-1zM40 31h2v1h-2zM12 30h1v1h-1zM41 30h2v1h-2zM12 29h1v1h-1zM41 29h2v1h-2zM12 28h1v1h-1zM42 28h2v1h-2zM12 27h1v1h-1zM42 27h2v1h-2zM12 26h2v1h-2zM43 26h1v1h-1zM12 25h2v1h-2zM43 25h2v1h-2zM13 24h1v1h-1zM43 24h2v1h-2zM13 23h1v1h-1zM43 23h2v1h-2zM13 22h2v1h-2zM43 22h2v1h-2zM13 21h2v1h-2zM43 21h2v1h-2zM14 20h2v1h-2zM43 20h2v1h-2zM15 19h1v1h-1zM43 19h2v1h-2zM15 18h2v1h-2zM43 18h2v1h-2zM16 17h1v1h-1zM43 17h2v1h-2zM17 16h1v1h-1zM43 16h1v1h-1zM18 15h1v1h-1zM42 15h2v1h-2zM19 14h1v1h-1zM41 14h2v1h-2zM20 13h1v1h-1zM41 13h2v1h-2zM21 12h2v1h-2zM40 12h2v1h-2zM22 11h2v1h-2zM39 11h2v1h-2zM24 10h2v1h-2zM37 10h3v1h-3zM27 9h3v1h-3zM35 9h3v1h-3zM31 8h3v1h-3z"/>
+    <path fill="#1d7368" d="M24 41h5v1h-5zM22 40h10v1h-10zM19 39h14v1h-14zM17 38h18v1h-18zM16 37h20v1h-20zM15 36h22v1h-22zM15 35h23v1h-23zM15 34h24v1h-24zM14 33h26v1h-26zM14 32h26v1h-26zM13 31h27v1h-27zM13 30h28v1h-28zM13 29h28v1h-28zM13 28h29v1h-29zM13 27h29v1h-29zM14 26h29v1h-29zM14 25h29v1h-29zM14 24h29v1h-29zM14 23h29v1h-29zM15 22h28v1h-28zM15 21h28v1h-28zM16 20h27v1h-27zM16 19h27v1h-27zM17 18h26v1h-26zM17 17h26v1h-26zM18 16h25v1h-25zM19 15h23v1h-23zM20 14h21v1h-21zM21 13h20v1h-20zM23 12h17v1h-17zM24 11h15v1h-15zM26 10h11v1h-11zM30 9h5v1h-5z"/>
+    <rect width="58" height="49" fill="url(#grid)" stroke="#92aaa4" stroke-width=".15"/>
+    <polygon fill="none" stroke="#123f41" stroke-width=".26" stroke-linejoin="round" points="25.8,10.395 19.685,14.785 16.455,18.665 13.91,24.065 12.89,30.145 15.945,38.245 26.14,42.295 32.6,40.265 38.89,34.865 43.475,25.245 43.135,17.31 39.565,11.58 33.575,8.675 25.8,10.395"/>
+  </g>
+  <text y="480">重合 744 格</text><text x="180" y="480">未覆盖 0 格</text><text x="522" y="480" text-anchor="end">轮廓外 121 格</text>
+</g>
+<rect x="48" y="662" width="24" height="18" fill="#1d7368"/><text x="84" y="679">两者重合</text><rect x="221" y="662" width="24" height="18" fill="#efb774"/><text x="257" y="679">仅在地图内</text><rect x="394" y="662" width="24" height="18" fill="#85a7b8"/><text x="430" y="679">仅模型命中</text><path d="M619 672h40" fill="none" stroke="#123f41" stroke-width="3"/><text x="672" y="679">OSM 建筑轮廓</text><path d="M984 662v12h90v-12" stroke="#123f41" fill="none" stroke-width="2"/><text x="1085" y="679">20 m</text>
+<path d="M48 703H1142" stroke="#b9c7c4"/><text x="48" y="736">模型按解码后的网格向下投射，包含顶棚、柱廊、台基和台阶。格心命中表示该处上方有模型表面。</text>
+<text x="48" y="769" class="note">© OpenStreetMap contributors · ODbL 1.0 · openstreetmap.org/copyright · way 616495469 v8 · 2026-12-31</text>
+</svg>

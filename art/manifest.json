@@ -1132,6 +1132,35 @@
       ]
     },
     {
+      "id": "my-canteen-d6",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/MY_CanteenD6.blend",
+      "export": "art/exports/MY_CanteenD6.glb",
+      "output": "public/my/CanteenD6.glb",
+      "sources": [
+        "art/source/my_canteen_d6.py",
+        "art/source/sepang.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/MY_CanteenD6.json",
+        "tools/terrain/sites.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Sepang D6. Original geometry based on OSM way 616495469 and university photographs. See docs/previews/my-arcades/survey.md.",
+      "license": "Project-original models, ODbL-1.0 for OpenStreetMap plan data",
+      "usedBy": [
+        "src/scene/malaysia.ts"
+      ]
+    },
+    {
       "id": "my-furong",
       "visibility": "public",
       "kind": "runtime-glb",

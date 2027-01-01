@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1184 1084" width="1184" height="1084" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">从 D3 北翼到 D6 食堂</title>
+  <desc id="desc">两图均为北向上，同一比例。左边节选 OpenStreetMap 的楼座、两段校内车道、树列及铺砖步道。右边是游戏中的 D6 弧廊、西侧楼梯、步道、四株树和五盏灯。两图以相同的餐厅落点对齐。</desc>
+  <!-- Both plots cover north X 427..554 and east Z 218..304 in metres.
+       The same dot marks (472,265). Tree and lamp symbols are enlarged.
+       Map data © OpenStreetMap contributors, ODbL 1.0. Retrieved 2026-12-31. -->
+  <defs>
+    <style>
+      text { font: 19px "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #163e40 }
+      .title { font-size: 34px; font-weight: 700 }
+      .sub { font-size: 23px; font-weight: 700 }
+      .note { font-size: 16px; fill: #3c5e60 }
+      .wall { fill: #e6b296; stroke: #94492e; stroke-width: .38 }
+      .lanes { fill: none; stroke: #899695; stroke-width: .8; stroke-dasharray: 1.65 1 }
+      .trees { stroke: #43775a; stroke-dasharray: 1 1.4; stroke-width: 1.6; stroke-linecap: round; fill: none }
+      .tree { fill: #5e9773; stroke: #275f4f; stroke-width: .35 }
+      .lamp { fill: #ffc148; stroke: #734720; stroke-width: .42 }
+      .outline { fill: none; stroke: #abc5bf; stroke-width: 1.5 }
+      .route { fill: #127c79; stroke: #0b5154; stroke-width: .25 }
+      .measure { fill: none; stroke: #27575d; stroke-width: 1.7 }
+      .building { font-weight: 700; fill: #65341f }
+    </style>
+    <clipPath id="frame"><rect x="0" y="0" width="516" height="762"/></clipPath>
+    <g id="pin">
+      <circle r="9.2" stroke="#fff" stroke-width="3.5" fill="#263f6d"/>
+      <circle r="3" fill="#fff"/>
+    </g>
+  </defs>
+  <rect width="1184" height="1084" fill="#faf9f3"/>
+  <text x="48" y="58" class="title">雪邦  /  从 D3 北翼到 D6 食堂</text>
+  <text x="48" y="115" class="sub">公开地图</text>
+  <text x="620" y="115" class="sub">游戏铺装与布置</text>
+  <text x="1030" y="111" class="note">同一比例</text>
+  <text x="1124" y="45" text-anchor="middle" class="sub">N</text>
+  <path d="M1124 54l-12 41 12-8 12 8Z" fill="#164a47"/>
+  <g transform="translate(48 146)">
+    <rect width="516" height="762" fill="#e3eddf"/>
+    <g clip-path="url(#frame)">
+      <g transform="translate(-1308 3324) scale(6 -6)">
+        <polyline class="lanes" points="229.57,463.83 262.16,458.75 312.29,450.93 357.83,443.83 369.99,441.93 377.16,440.69 392.59,438.49"/>
+        <polyline class="lanes" points="295.5,547.22 302.26,532.18 300.94,508.7 291.69,492.62 279.11,482.41 263.17,474.75 242,478.5 234.4,484.19 227.2,499.76 227.2,519.92 235.94,532.68 251.35,546.97 270.62,552.08 295.5,547.22"/>
+        <polygon fill="#e7d7c5" stroke="#b29f8a" stroke-width=".35" points="312.69,504.99 317.76,489.15 282.03,477.88 287.99,459.23 324.55,470.75 330.28,452.8 348.88,458.66 342.22,479.51 361.39,485.54 356.1,502.11 332.11,494.53 327.28,509.59 312.69,504.99"/>
+        <polygon class="wall" points="213.35,429.43 217.76,412.21 238.83,417.27 239.86,410.8 242.24,395.67 258.89,399.04 254.47,419.3 290.49,429.76 285.73,447.99 258.79,439.28 255.49,438.21 249.71,455.75 235.78,451.36 239.86,435.84 213.35,429.43"/>
+        <polygon class="wall" points="261.6,545.21 249.37,536.43 242.91,528.67 237.82,517.87 235.78,505.71 241.89,489.51 262.28,481.41 275.2,485.47 287.78,496.27 296.95,515.51 296.27,531.38 289.13,542.84 277.15,548.65 261.6,545.21"/>
+        <polyline class="trees" points="238.8,468.53 259.17,465.42"/>
+        <polyline class="trees" points="269.98,462.82 325.7,449.67"/>
+        <polyline class="trees" points="262.31,454.95 304.3,446.64 293.48,430.03"/>
+        <polyline points="262.16,458.75 265.22,465.92 274.24,464.33 283.59,466.55" stroke="#127c79" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+      </g>
+    </g>
+    <text x="278" y="243" class="building" text-anchor="middle">D6 食堂</text>
+    <use href="#pin" x="282" y="492"/>
+    <text x="179" y="497" class="building">餐厅落点</text>
+    <text x="444" y="528" class="note">D2</text>
+    <text x="241" y="714" class="building">D3</text>
+    <path d="M336 535l18 -23h42" class="measure"/>
+    <text x="330" y="500" class="note">铺砖步道</text>
+    <rect width="516" height="762" class="outline"/>
+  </g>
+  <g transform="translate(620 146)">
+    <rect width="516" height="762" fill="#e3eddf"/>
+    <g clip-path="url(#frame)">
+      <g transform="translate(-1308 3324) scale(6 -6)">
+        <g fill="#d9d4c6">
+          <rect x="294.2" y="455.35" width="63.6" height="23.3"/>
+          <rect x="294.2" y="483.35" width="63.6" height="23.3"/>
+          <rect x="298.2" y="421.35" width="63.6" height="23.3"/>
+          <ellipse transform="translate(266.93 515.05) rotate(-42)" rx="30.85" ry="38.75"/>
+          <rect x="219.2" y="426.35" width="63.6" height="23.3"/>
+          <rect x="248.6" y="417.35" width="4.8" height="41.3"/>
+          <rect x="226" y="403" width="8" height="157"/>
+        </g>
+        <g fill="#e7d7c5" stroke="#b29f8a" stroke-width=".35">
+          <rect x="296" y="460.5" width="60" height="13"/>
+          <rect x="296" y="488.5" width="60" height="13"/>
+          <rect x="300" y="426.5" width="60" height="13"/>
+        </g>
+        <g transform="translate(266.93 515.05) rotate(-42)">
+          <ellipse rx="29.47" ry="37.37" fill="#fbf6ed" stroke="#b29f8a" stroke-width=".28"/>
+          <ellipse rx="27.85" ry="35.75" class="wall"/>
+          <ellipse rx="22.85" ry="30.75" stroke="#b06144" stroke-width=".32" fill="none"/>
+          <rect x="-27.24" y="-13.4" width="1.64" height="9.9" fill="#875b39"/>
+          <path d="M-26.42 -13.4v8.37" stroke="#fff" stroke-width="1.42" stroke-dasharray=".155 .155"/>
+        </g>
+        <rect x="221" y="431.5" width="60" height="13" class="wall"/>
+        <rect x="263.4" y="448" width="3.2" height="34" class="route"/>
+        <rect x="261.42" y="483.27" width="7.16" height=".56" fill="#683821"/>
+        <circle cx="262.31" cy="454.95" r="2" class="tree"/>
+        <circle cx="270" cy="453.43" r="2" class="tree"/>
+        <circle cx="259.17" cy="465.42" r="2" class="tree"/>
+        <circle cx="269.98" cy="462.82" r="2" class="tree"/>
+        <circle cx="267.45" cy="451.7" r="1" class="lamp"/>
+        <circle cx="262.55" cy="463" r="1" class="lamp"/>
+        <circle cx="267.45" cy="469.8" r="1" class="lamp"/>
+        <circle cx="260.45" cy="478.65" r="1" class="lamp"/>
+        <circle cx="267.65" cy="479.5" r="1" class="lamp"/>
+      </g>
+    </g>
+    <text x="480" y="444" class="note">D2</text>
+    <text x="276" y="222" class="building" text-anchor="middle">D6 食堂</text>
+    <text x="198" y="703" class="building" text-anchor="middle">D3 北翼</text>
+    <use href="#pin" x="282" y="492"/>
+    <text x="178" y="498" class="building">餐厅落点</text>
+    <path d="M110 202l-29 -28H35" class="measure"/>
+    <text x="35" y="164" class="note">楼梯</text>
+    <path class="measure" d="M298 432h98m-98 204h98m-10 -204v204m-6 -198 6 -6 6 6m-12 192 6 6 6 -6"/>
+    <rect x="343" y="508" width="86" height="58" rx="6" fill="#e3eddf"/>
+    <text x="386" y="531" class="building" text-anchor="middle">34 m</text>
+    <text x="386" y="554" class="note" text-anchor="middle">步道长度</text>
+    <rect width="516" height="762" class="outline"/>
+  </g>
+  <g class="note">
+    <path d="M48 947h34" stroke="#788f8f" stroke-width="4" stroke-dasharray="9 6"/>
+    <text x="90" y="953" class="note">车道中线</text>
+    <path d="M198 947h40" stroke="#43775a" stroke-dasharray="5 10" stroke-width="8" stroke-linecap="round"/>
+    <text x="250" y="953" class="note">树列</text>
+    <path d="M356 947h120m-120-7v14m60-14v14m60-14v14" class="measure"/>
+    <text x="484" y="953" class="note">20 m</text>
+    <circle cx="632" cy="947" r="11" fill="#5e9773" stroke="#275f4f" stroke-width="1.7"/>
+    <text x="654" y="953" class="note">树位</text>
+    <circle cx="749" cy="947" r="6" fill="#ffc148" stroke="#734720" stroke-width="2"/>
+    <text x="765" y="953" class="note">草坪灯</text>
+    <path d="M864 947h34" stroke="#127c79" stroke-width="9"/>
+    <text x="912" y="953" class="note">新增铺装，宽 3.2 m</text>
+  </g>
+  <path d="M48 975H1136" stroke="#b9c7c4"/>
+  <text x="48" y="1014">蓝点为同一游戏坐标 (472, 265)。弧廊、楼梯、树位与灯位按游戏场景估放，图标不代表实物尺寸。</text>
+  <text x="48" y="1051" class="note">© OpenStreetMap contributors · ODbL 1.0 · openstreetmap.org/copyright · 2026-12-31</text>
+</svg>

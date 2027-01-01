@@ -42,4 +42,5 @@ export async function checkSigns(server, plans, models) {
     assert(ray.intersectObject(mesh)[0].point.y >= slab.point.y)
   }
   console.log('Sepang signs', slots.length, width, height, mesh.geometry.index.count / 3)
+  return mesh
 }

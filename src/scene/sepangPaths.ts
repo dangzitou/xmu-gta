@@ -1,3 +1,4 @@
+import { canteenPath } from './sepangCanteen'
 import { plans } from './sepangSite'
 import { a3Plaza } from './sepangGardens'
 
@@ -25,6 +26,8 @@ path(-7.5, 0, 8.5, 4.2) // arrival apron, through the middle gate opening
 path(23.5, -2.5, 3.6, 9.8)
 path(a3Plaza.x, a3Plaza.z, a3Plaza.rx, a3Plaza.rz)
 path(481.5, 230, 78.5, 4)
+// Meet the oval forecourt from D3 without changing the road survey.
+path(465, 265, 17, 1.6)
 path(279, -142, 2.5, 35)
 path(326, -142, 2.5, 29)
 path(300, 311, 49, 2.5)
@@ -39,6 +42,7 @@ path(373.75, 330, 28.25, 2.6)
 export function pathDistance(x: number, z: number) {
   let d = 5
   const row = cells.get(Math.floor(x / 32) * 128 + Math.floor(z / 32))
+  d = Math.min(d, canteenPath(x, z))
   if (row)
     for (const [a, b, w, h] of row) d = Math.min(d, Math.max(Math.abs(x - a) - w, Math.abs(z - b) - h))
   return d

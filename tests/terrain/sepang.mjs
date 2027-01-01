@@ -8,6 +8,8 @@ import { checkMemorial } from './sepangMemorial.mjs'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { createServer } from 'vite'
 import { checkGrandstand } from './sepangStand.mjs'
+import { checkArcades } from './sepangArcades.mjs'
+import { attachCanteen, checkCanteen } from './sepangCanteen.mjs'
 const server = await createServer({
   configFile: false,
   server: { middlewareMode: true, hmr: false, watch: null },
@@ -50,6 +52,7 @@ try {
   const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const failures = []
   const models = []
+  let canteen
   let tested = 0,
     bays = 0,
     steps = 0,
@@ -64,6 +67,7 @@ try {
       bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
       '',
     )
+    if (file === 'LifeDorms') canteen = await attachCanteen(server, gltf, scene)
     scene.updateMatrixWorld(true)
     models.push(scene)
     const probe = new T.Raycaster(new T.Vector3(), new T.Vector3(0, -1, 0), 0, 0.56)
@@ -84,6 +88,8 @@ try {
     // Each 4 m bay begins with a pair of 85 cm posts. Derive the
     // centreline from the exported survey, independent of collision code.
     const posts = plans[index].walls.filter(([, , w, d]) => w === 0.85 && d === 0.85)
+    const covered = { CentralAxis: 14, LifeDorms: 15, AcademicSports: 35, ExchangeCentre: 0 }
+    assert.equal(posts.length / 2, covered[file], file + ' covered walks')
     for (let i = 0; i < posts.length; i += 2) {
       const [a, b] = posts[i], [c, d] = posts[i + 1]
       for (const along of [0.5, 2, 3.5]) {
@@ -112,7 +118,7 @@ try {
     }
   }
   const { checkSigns } = await import('./sepangSigns.mjs')
-  await checkSigns(server, plans, models)
+  const panels = await checkSigns(server, plans, models)
   const { groundTiles, sepangBatches } = await server.ssrLoadModule('/src/scene/sepangBatches.ts')
   const tiles = groundTiles(new T.MeshStandardMaterial()).children
   const { checkSepangNight } = await import('./sepangNight.mjs')
@@ -144,6 +150,11 @@ try {
     }
   }
   assert(covered.every((cell) => cell === 1))
+
+  const { dormGarden } = await server.ssrLoadModule('/src/scene/sepangArcades.ts')
+  const { cameraReach, playerOcclusion } = await server.ssrLoadModule('/src/scene/sepangCamera.ts')
+  bays += await checkCanteen(canteen, { floor, obstruction, pathDistance, cameraReach })
+  checkArcades(models, plans, panels, { stops, floor, obstruction, pathDistance, dormGarden, cameraReach, playerOcclusion })
 
   // Compare feet to the rendered slope, including the bends at both
   // ends of the ramp to B4 and LY. The ground triangles are two metres.
@@ -386,11 +397,15 @@ try {
     }
   }
   const original = scene.getObjectByName('Kit_Tree_Palm_Stem')
+  const tables = batch.root.children.filter((o) => o.name === 'D6 terrace tables')
+  assert.equal(tables.length, 3)
+  assert(tables.every((o) => o.boundingSphere === tables[0].boundingSphere))
   const fromKit = original.matrixWorld.clone().invert()
   for (const [label, x, z] of [...stops, stops[0]]) {
     const camera = new T.Vector3(x, floor(x, z) + 1.75, z)
     batch.update(camera)
     const seen = new Set()
+    assert(tables.every((o) => o.visible === tables[0].visible))
     let camphors = 0, crowns = 0, lanterns = 0, beds = 0
     let shrubs = 0, fronds = 0,
       near = 0
@@ -429,6 +444,12 @@ try {
         if (o.visible && name === 'kit-foliage-shrub') shrubs += o.count
         continue
       }
+      if (o.name === 'D6 terrace tables') {
+        const d = o.boundingSphere.distanceToPoint(camera)
+        assert(['CampusPearl', 'SepangTeak', 'CampusAlu'].includes(name))
+        if (d < 115 || d > 127) assert.equal(o.visible, d < 115)
+        continue
+      }
       if (!o.visible) {
         assert(['KitPalm', 'CampusAlu', 'SepangTeak'].includes(name))
         if (name !== 'KitPalm') assert(o.boundingSphere.distanceToPoint(camera) >= 210)
@@ -452,7 +473,7 @@ try {
     }
     assert.equal(shrubs, 15 + shrubsInBeds.length)
     assert.equal(fronds, palms.length)
-    assert.equal(camphors, shoreGarden.filter((p) => p.name === 'Tree_Camphor').length)
+    assert.equal(camphors, [...shoreGarden, ...dormGarden].filter((p) => p.name === 'Tree_Camphor').length)
     assert.equal(crowns, camphors)
     assert.equal(beds, lowBeds.length)
     assert.equal(lanterns, lampCount)
@@ -460,15 +481,25 @@ try {
     if (label === stops[0][0]) assert(near > 0 && near < palms.length)
   }
   const { compactSepang } = await server.ssrLoadModule('/src/scene/sepangVisibility.ts')
-  checkVisibility(sepangBatches([...models, scene], () => {}), compactSepang, stops, floor)
+  const packed = sepangBatches([...models, scene], () => {})
+  checkVisibility(packed, compactSepang, stops, floor)
+  // One draw for each lamp trim per pass, even with multiple gardens.
+  const trim = new Set(batch.root.children.filter((o) => o.name === 'Furong lamp trim').map((o) => o.geometry))
+  assert.equal(trim.size, 2)
+  for (const geometry of trim) {
+    const pieces = packed.root.children.filter((o) => o.geometry === geometry)
+    assert.equal(pieces.length, 2)
+    assert(pieces.every((o) => o.instanceMatrix.count === lampCount))
+  }
   // Exercise both sides of the hysteresis bands. Use the nearest point on
   // each batch's sphere, just as the runtime does when a group spans a street.
   for (const [name, limit] of [
     ['KitPalm', 82],
     ['CampusAlu', 210],
+    ['D6 terrace tables', 115],
   ]) {
     const close = batch.root.children.find(
-      (o) =>
+      (o) => o.name === 'D6 terrace tables' ? o.name === name :
         o.material.name === name && (name === 'KitPalm' ? o.geometry === original.geometry : !o.visible),
     )
     assert(close)

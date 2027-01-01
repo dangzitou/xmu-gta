@@ -26,6 +26,12 @@ export async function checkSepangNight(server, models) {
   assert.equal(sample(0, 0, 1), 0)
   assert(points.every(Number.isFinite))
   assert(points.length >= 18 * 3)
+  const { dormGarden } = await server.ssrLoadModule('/src/scene/sepangArcades.ts')
+  for (const { name, x, z } of dormGarden) {
+    if (name !== 'Lamp_Lawn') continue
+    assert(sample(x, z) > 185 && sample(x, 265) > 55, 'lamp should light the D3 walk')
+  }
+  for (const x of [457.35, 475.5]) assert(sample(x, 265) > 10, 'dark gap between lawn lamps')
   map.dispose()
 
   const paving = new T.MeshStandardMaterial()

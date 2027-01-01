@@ -5,6 +5,7 @@ import { lakeReflection } from './sepangReflection'
 import { dressBay, promenade, lakeFinish } from './sepangFinish'
 import { groundTiles, sepangBatches } from './sepangBatches'
 import { compactSepang } from './sepangVisibility'
+import { installCanteen } from './sepangCanteen'
 import {
   world,
   cam,
@@ -23,6 +24,7 @@ import {
   wetness as memorialRain,
 } from './engine'
 import { loadPlayer } from './player'
+import { cameraReach, playerOcclusion } from './sepangCamera'
 import { malaysiaLand as land } from './malaysiaTerrain'
 import { plans, obstruction, floor, stops } from './sepangSite'
 import { standSurfaces, lightStand } from './sepangStandLight'
@@ -36,6 +38,7 @@ import { mountMemorial } from './sepangMemorial'
 import './siming.css'
 
 const memorialAsset = loader.loadAsync('/my/KahKee.glb')
+const canteenAsset = loader.loadAsync('/my/CanteenD6.glb')
 
 // The previous landscape canvas must not keep innerWidth wide on rotation.
 renderer.domElement.style.maxWidth = '100%'
@@ -55,7 +58,8 @@ lake.rotation.x = -Math.PI / 2
 lake.position.y = water.level
 lake.receiveShadow = true
 world.add(lake, bankRushes(water))
-const [models, player] = await Promise.all([assets, playerPromise])
+const [models, player, canteen] = await Promise.all([assets, playerPromise, canteenAsset])
+installCanteen(models[1].scene, canteen.scene)
 const audience = musicApron(models[2].scene)
 world.add(player.root)
 const terraces = standSurfaces(models[2].scene)
@@ -109,6 +113,7 @@ const memorial = (await memorialAsset).scene
 const updateMemorial = mountMemorial(memorial, darkness, memorialRain)
 world.add(memorial)
 compactSepang(campusBatches.root, cam, sun.shadow.camera)
+const showPlayer = playerOcclusion(player.root, cam, sun.shadow.camera)
 const desktopPrompt = 'WASD 步行　拖动转向　滚轮调整距离　T 天气　H 隐藏界面　M 接驳'
 hud.className = 'siming malaysia'
 hud.innerHTML =
@@ -259,14 +264,8 @@ renderer.setAnimationLoop((ms) => {
   player.pose(ms * 0.001, dt, Math.hypot(x - oldX, z - oldZ) / Math.max(dt, 0.001), false, false)
   const eye = new T.Vector3(x, y + 1.64, z)
   const direction = new T.Vector3(a * Math.cos(pitch), Math.sin(pitch), b * Math.cos(pitch))
-  let reach = 0.38
-  for (let i = 0.4; i <= distance; i += 0.16) {
-    const q = eye.clone().addScaledVector(direction, -i)
-    const ground = floor(q.x, q.z)
-    // The final camera height clamp keeps the sightline above eye level.
-    if (q.y < ground + 0.22 || obstruction(q.x, q.z, 0.16, Math.max(eye.y, q.y) - ground)) break
-    reach = i
-  }
+  const reach = cameraReach(eye, direction, distance)
+  showPlayer(reach)
   cam.position.copy(eye).addScaledVector(direction, -reach)
   cam.position.y = Math.max(cam.position.y, y + 1.75)
   cam.lookAt(eye.clone().addScaledVector(direction, 6))

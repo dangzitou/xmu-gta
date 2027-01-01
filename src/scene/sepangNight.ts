@@ -1,3 +1,5 @@
+import { dormGarden } from './sepangArcades'
+import { canteenLights, upperBay } from './sepangCanteen'
 import * as T from 'three'
 import { plans, floor, palms } from './sepangSite'
 import { forecourt } from './sepangGardens'
@@ -73,6 +75,16 @@ export function nightMap(models: T.Object3D[]) {
   for (const { name, x, z } of forecourt) {
     if (name !== 'Lamp_Lawn') continue
     pool(x, z, 4.7, 1.05)
+    points.push(x, floor(x, z) + .61, z)
+  }
+  for (const [x, z] of canteenLights) {
+    pool(x, z, 6.2, .82)
+    points.push(x, floor(x, z) + 3.96, z)
+  }
+  for (const { name, x, z } of dormGarden) {
+    if (name !== 'Lamp_Lawn') continue
+    // Keep a little spill between the lamps either side of each crossing.
+    pool(x, z, 7.5, 1.05)
     points.push(x, floor(x, z) + .61, z)
   }
   for (const z of [-14, -6, 6, 14]) {
@@ -165,6 +177,42 @@ function illuminate(
         float ceiling=smoothstep(1.9,2.28,room.y);
         vec3 bulb=mix(vec3(1.,.82,.63),vec3(.85,1.07,1.31),smoothstep(.81,.89,seed));
         totalEmissiveRadiance*=bulb*(2.1+.85*ceiling);
+        // D6 has one UV interval per curved pane. Project through it
+        // to the food stalls at the back and to a nearer table row.
+        // Both layers fade into the original glazing at grazing angles.
+        float aa=clamp(.8*fwidth(room.y),.012,.135);
+        if (diningBay == 1. && id < ${upperBay}.) {
+          vec3 face=inverseTransformDirection(normal,viewMatrix);
+          float frontal=max(.28,-dot(face,ray));
+          vec2 slope=vec2(dot(ray,vec3(face.z,0.,-face.x))*.49,ray.y)/frontal;
+          vec2 back=room+3.6*slope;
+          float centre=abs(fract(back.x*.5)-.5);
+          float counter=1.-smoothstep(.72-aa,.72+aa,back.y);
+          float sill=1.-smoothstep(.04,.04+aa,abs(back.y-.76));
+          float fascia=1.-smoothstep(.19,.19+aa,abs(back.y-2.16));
+          float glow=1.-smoothstep(.036,.036+aa,abs(back.y-1.91));
+          float post=smoothstep(.46-aa*.5,.47+aa*.5,centre);
+          float service=smoothstep(.62,1.88,back.y);
+          vec3 light=mix(vec3(.47,.49,.54),vec3(1.14,1.18,1.21),service);
+          light=mix(light,vec3(.29,.24,.205),counter);
+          light=mix(light,vec3(.19,.31,.30),fascia);
+          float panel=1.-smoothstep(.075,.09+aa,abs(back.y-2.16));
+          light+=vec3(.94,.89,.67)*panel*(1.-smoothstep(.28,.29+aa,centre));
+          light+=vec3(1.51,1.41,1.22)*glow+vec3(.46,.43,.35)*sill;
+          light*=1.-.71*post;
+          light=mix(light,vec3(.61,.52,.46),1.-smoothstep(-.21,-.16,back.y));
+          vec2 nearRow=room+1.35*slope;
+          float end=abs(fract(nearRow.x)-.5);
+          float board=1.-smoothstep(.05,.05+aa,abs(nearRow.y-.58));
+          float leg=1.-smoothstep(.015,.015+.48*aa,abs(end-.25));
+          float width=1.-smoothstep(.34,.36+aa,end);
+          float table=max(board,leg*step(nearRow.y,.58))*width;
+          // A broad contact under the near row, aligned with its feet.
+          light*=1.-.54*width*(1.-smoothstep(0.,.18+aa,abs(nearRow.y+.13)));
+          light=mix(light,vec3(.14,.105,.086),table*smoothstep(-.19,-.13,nearRow.y));
+          float distanceFade=1.-smoothstep(32.,78.,length(sepangEye));
+          totalEmissiveRadiance*=mix(vec3(1.),light,smoothstep(.28,.72,frontal)*distanceFade);
+        }
       `
     } else if (surface === 'lamp') {
       lighting = 'totalEmissiveRadiance*=1.5;'

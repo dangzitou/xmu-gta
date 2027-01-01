@@ -1,8 +1,9 @@
+import { arcadeCeiling, dormGardenBlocked, passages } from './sepangArcades'
 import { malaysiaLand as land } from './malaysiaTerrain'
 import { gardenObstacle } from './sepangGardens'
 import { furongFloor, furongObstacle, lineShore, shoreObstacle } from './sepangWaterfront'
 import axis from './MY_CentralAxis.json'
-import halls from './MY_LifeDorms.json'
+import { canteenBlocked, canteenFloor, residences as halls } from './sepangCanteen'
 import sport from './MY_AcademicSports.json'
 import { standBlocked, standFloor, standStop } from './sepangStand'
 import memorial from './MY_KahKee.json'
@@ -45,12 +46,7 @@ for (const s of [-1, 1]) {
 // Centre X/Z, half extents, top elevation.
 const slabs = [
   ...playingSurfaces,
-  [176, -56, 2.11, 14, 2.155], [176, 12, 2.11, 14, 2.155],
-  [279, -151, 10, 2.11, 2.155], [326, -151, 12, 2.11, 2.155],
-  [300, 311, 2.11, 48, -0.395],
-  [419, 330, 6, 2.11, 1.305], [481, 326, 6, 2.11, 1.305],
-  [424, 251, 6, 2.11, 1.305], [481, 169, 6, 2.11, 1.305],
-  [556, 182, 6, 2.11, 1.305], [495, 255, 2.11, 20, 1.305],
+  ...passages,
 ]
 // The same generator exports the main wing wall 0.15 m outside the
 // facade. Its plinth projects 2.85 m below the covered walk, 0.30 m
@@ -73,6 +69,9 @@ export function obstruction(x: number, z: number, r = 0.36, clearance = 0) {
     if (clearance <= memorial.height + 2.04 + r && dx < memorial.depth / 2 + r && dz < memorial.width / 2 + r)
       return '嘉庚铜像'
   }
+  if (dormGardenBlocked(x, z, r, clearance)) return '景观设施'
+  if (arcadeCeiling(x, z, r, clearance)) return '廊顶'
+  if (canteenBlocked(x, z, r, clearance)) return 'D6 食堂'
   return gardenObstacle(x, z, r, clearance) ? '景观设施' : siteObstacle(x, z, r, clearance)
 }
 function siteObstacle(x: number, z: number, r: number, clearance = 0) {
@@ -112,6 +111,8 @@ lineShore(land.waters[0].points, land.waters[0].distance, obstruction)
 export function floor(x: number, z: number) {
   const terrace = standFloor(x, z)
   if (terrace !== undefined) return terrace
+  const canteen = canteenFloor(x, z)
+  if (canteen !== undefined) return canteen
   // The stage has a 40-sided rim with a 6 cm bevel on its last 30 cm.
   const dx = x - 417, dz = z + 99
   const deck = furongFloor(x, z)
@@ -146,8 +147,8 @@ export const stops: [string, number, number, number, number][] = [
   ['小巨蛋', 417, -112.25, Math.PI / 2, .075],
   ['芙蓉湖', 393, -4, .81, .015],
   ['芙蓉桥', 396, 28, 0, .045],
-  ['学生公寓', 375, 328, 0, 0.2],
-  ['餐厅', 494, 265, 0, 0.09],
+  ['学生公寓', 375, 330, 0, 0.2],
+  ['餐厅', 472, 265, 0, 0.04],
   ['LY 公寓', 464, 7, 0, 0.11],
   standStop,
   ['嘉庚铜像', memorial.x - 3.7, memorial.z - 1.1, .018, .245],
