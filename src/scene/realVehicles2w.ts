@@ -2,7 +2,7 @@ import * as T from 'three'
 import { loader, prepare } from './engine'
 
 export type RealBikeVariant = 'mountain' | 'commuter'
-export type RealScooterVariant = 'yadea' | 'modern' | 'ninebot'
+export type RealScooterVariant = 'yadea' | 'modern' | 'black_moped'
 
 export type VehicleAnchors = {
   gripX: number
@@ -74,11 +74,11 @@ const scooterUrls: Record<RealScooterVariant, { url: string; radius: number; sca
     scale: 0.96,
     anchors: { gripX: 0.285, gripY: 0.958, gripZ: 0.250, seatY: 0.761, seatZ: -0.246, footX: 0.115, footY: 0.24, footZ: 0.20 },
   },
-  ninebot: {
-    url: '/veh/ninebot.glb',
-    radius: 0.23,
+  black_moped: {
+    url: '/veh/black_moped.glb',
+    radius: 0.262,
     scale: 1.0,
-    anchors: { gripX: 0.325, gripY: 0.958, gripZ: 0.318, seatY: 0.715, seatZ: -0.205, footX: 0.115, footY: 0.24, footZ: 0.22 },
+    anchors: { gripX: 0.348, gripY: 1.103, gripZ: 0.288, seatY: 0.868, seatZ: -0.295, footX: 0.12, footY: 0.26, footZ: -0.09 },
   },
 }
 
@@ -113,23 +113,23 @@ export function loadRealTwoWheelers(): Promise<boolean> {
   if (typeof self === 'undefined' || typeof document === 'undefined') return Promise.resolve(false)
   return (loadPromise ??= (async () => {
     try {
-      const [mtb, com, yadea, modern, ninebot] = await Promise.all([
+      const [mtb, com, yadea, modern, blackMoped] = await Promise.all([
         loader.loadAsync(bikeUrls.mountain),
         loader.loadAsync(bikeUrls.commuter),
         loader.loadAsync(scooterUrls.yadea.url),
         loader.loadAsync(scooterUrls.modern.url),
-        loader.loadAsync(scooterUrls.ninebot.url),
+        loader.loadAsync(scooterUrls.black_moped.url),
       ])
       normalizeGround(mtb.scene, 0.90)
       normalizeGround(com.scene, 0.92)
       normalizeGround(yadea.scene, scooterUrls.yadea.scale)
       normalizeGround(modern.scene, scooterUrls.modern.scale)
-      normalizeGround(ninebot.scene, scooterUrls.ninebot.scale)
+      normalizeGround(blackMoped.scene, scooterUrls.black_moped.scale)
       bikeCache.mountain = mtb.scene
       bikeCache.commuter = com.scene
       scooterCache.yadea = { scene: yadea.scene, radius: scooterUrls.yadea.radius, anchors: scooterUrls.yadea.anchors }
       scooterCache.modern = { scene: modern.scene, radius: scooterUrls.modern.radius, anchors: scooterUrls.modern.anchors }
-      scooterCache.ninebot = { scene: ninebot.scene, radius: scooterUrls.ninebot.radius, anchors: scooterUrls.ninebot.anchors }
+      scooterCache.black_moped = { scene: blackMoped.scene, radius: scooterUrls.black_moped.radius, anchors: scooterUrls.black_moped.anchors }
       return true
     } catch (error) {
       console.warn('Real two-wheeler GLBs unavailable, keeping fallback meshes', error)
@@ -146,7 +146,7 @@ export function createRealBikeVisual(variant: RealBikeVariant): BikeEntry | null
   return { root, variant, anchors: BIKE_ANCHORS[variant] }
 }
 
-const SCOOTER_ORDER: RealScooterVariant[] = ['yadea', 'modern', 'ninebot']
+const SCOOTER_ORDER: RealScooterVariant[] = ['yadea', 'modern', 'black_moped']
 
 export function createRealScooterVisual(index?: number): ScooterEntry | null {
   // Cycle independently of rider array index because studentRoutes assigns i % 3 === 2 to bicycles.
@@ -204,7 +204,7 @@ export function updateRealScooterLights(entry: ScooterEntry, night: boolean, bra
 }
 
 export function realScooterLoaded() {
-  return Boolean(scooterCache.yadea && scooterCache.modern && scooterCache.ninebot)
+  return Boolean(scooterCache.yadea && scooterCache.modern && scooterCache.black_moped)
 }
 
 export function hideLegacyMeshes(group: T.Object3D) {

@@ -431,14 +431,16 @@
       ]
     },
     {
-      "id": "veh-wuling",
+      "id": "veh-ev-hatch",
       "visibility": "public",
       "kind": "runtime-glb",
-      "output": "public/veh/wuling.glb",
-      "sources": [],
+      "output": "public/veh/ev_hatch.glb",
+      "sources": [
+        "art/source/adapt_cc0_vehicles.py"
+      ],
       "inputs": [],
-      "origin": "Wuling Hongguang MINIEV Macaron sculpted in Blender 5.2.2 LTS (imported from local xmu-island vehicle builder).",
-      "license": "Project-original",
+      "origin": "Compact yellow electric hatchback adapted from yellow-electric-hatchback via mint.gg, scaled to 3.92 m length with axle pivots and textured emissive lamp slots in Blender 5.2.2 LTS (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
       "usedBy": [
         "src/scene/roadVehicles.ts"
       ]
@@ -508,14 +510,16 @@
       ]
     },
     {
-      "id": "veh-ninebot",
+      "id": "veh-black-moped",
       "visibility": "public",
       "kind": "runtime-glb",
-      "output": "public/veh/ninebot.glb",
-      "sources": [],
+      "output": "public/veh/black_moped.glb",
+      "sources": [
+        "art/source/adapt_cc0_vehicles.py"
+      ],
       "inputs": [],
-      "origin": "Ninebot Mechanic MMAX e-scooter sculpted in Blender 5.2.2 LTS (imported from local xmu-island vehicle builder), rigged with steering fork, wheels, PBR maps, and emissive lamps.",
-      "license": "Project-original",
+      "origin": "Black campus electric moped adapted from black-moped via mint.gg, scaled to 1.14 m height with stainless-steel wheel spokes and textured emissive lamp slots in Blender 5.2.2 LTS (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
       "usedBy": [
         "src/scene/realVehicles2w.ts",
         "src/scene/transport.ts"

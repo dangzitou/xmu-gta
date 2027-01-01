@@ -5,11 +5,13 @@ Builds (into public/veh/):
   - mountain_bike.glb   (from mountain-bike.glb, CC0-1.0)
   - commuter_bike.glb   (from electric-bike.glb, CC0-1.0)
   - scooter_modern.glb  (from modern-commuter-scooter.glb, CC0-1.0)
+  - ev_hatch.glb        (from yellow-electric-hatchback.glb, CC0-1.0)
+  - black_moped.glb     (from black-moped.glb, CC0-1.0)
   - CampusBus.glb       (from city-transit-bus.glb, CC0-1.0)
 
 Blender coords: 1 unit = 1 m.
-  Bikes/Scooters: front -Y, up +Z -> glTF front +Z, up +Y.
-  CampusBus:      front +X, up +Z -> glTF front +X, up +Y, right curb +Z.
+  Bikes/Scooters/Cars: front -Y, up +Z -> glTF front +Z, up +Y.
+  CampusBus:           front +X, up +Z -> glTF front +X, up +Y, right curb +Z.
 """
 from __future__ import annotations
 
@@ -460,21 +462,305 @@ def build_campus_bus(src_path: pathlib.Path, out_path: pathlib.Path, preview_pat
     print(f"  wrote {out_path} ({out_path.stat().st_size // 1024} KB)")
 
 
+def render_4view_dir(scene, out_dir: pathlib.Path, stem: str, center: Vector, span: float):
+    cd = bpy.data.cameras.new("Cam")
+    cd.lens = 50
+    co = bpy.data.objects.new("Cam", cd)
+    scene.collection.objects.link(co)
+    scene.camera = co
+
+    for loc, energy in [
+        (center + Vector((span * 2.0, -span * 2.3, span * 2.0)), 125 * span * span),
+        (center + Vector((-span * 2.0, span * 2.3, span * 1.6)), 75 * span * span),
+    ]:
+        ld = bpy.data.lights.new("L", "AREA")
+        ld.energy = energy
+        ld.size = span * 2.0
+        lo = bpy.data.objects.new("L", ld)
+        scene.collection.objects.link(lo)
+        lo.location = loc
+        lo.rotation_euler = (center - loc).to_track_quat("-Z", "Y").to_euler()
+
+    w = bpy.data.worlds.new("W")
+    w.use_nodes = True
+    bg = w.node_tree.nodes.get("Background")
+    bg.inputs[0].default_value = (0.76, 0.80, 0.86, 1.0)
+    bg.inputs[1].default_value = 0.9
+    scene.world = w
+
+    dist = span * 1.48
+    scene.render.resolution_x = 640
+    scene.render.resolution_y = 400
+    for tag, vec in (
+        ("f34", Vector((0.72, -0.82, 0.28))),
+        ("r34", Vector((-0.72, 0.82, 0.28))),
+        ("side", Vector((1.0, 0.0, 0.14))),
+        ("rear", Vector((0.0, 1.0, 0.18))),
+    ):
+        pos = center + vec.normalized() * dist
+        co.location = pos
+        co.rotation_euler = (center - pos).to_track_quat("-Z", "Y").to_euler()
+        scene.render.filepath = str(out_dir / f"{stem}_{tag}.png")
+        bpy.ops.render.render(write_still=True)
+
+
+def clone_textured_emissive_mat(src_mat, name: str, emit_rgb, emit_strength: float):
+    """Clone a PBR material keeping its textures intact, adding glTF emissive factor for lamps."""
+    mat = src_mat.copy()
+    mat.name = name
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    if bsdf:
+        bsdf.inputs["Emission Color"].default_value = (*emit_rgb, 1.0)
+        bsdf.inputs["Emission Strength"].default_value = emit_strength
+    return mat
+
+
+def _sample_diffuse_rgb(img, uv):
+    import numpy as np
+    if not hasattr(_sample_diffuse_rgb, "_cache") or _sample_diffuse_rgb._cache[0] != img:
+        w, h = img.size[0], img.size[1]
+        arr = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+        _sample_diffuse_rgb._cache = (img, arr, w, h)
+    _, arr, w, h = _sample_diffuse_rgb._cache
+    u = int(max(0, min(w - 1, round(uv[0] * (w - 1)))))
+    v = int(max(0, min(h - 1, round(uv[1] * (h - 1)))))
+    return float(arr[v, u, 0]), float(arr[v, u, 1]), float(arr[v, u, 2])
+
+
+def assign_textured_lamp_slots(obj, rules):
+    """Reassign matching faces to textured emissive material clones so lamps glow right on real lenses."""
+    base_mat = obj.data.materials[0] if obj.data.materials else None
+    img = bpy.data.images.get("diffuse")
+    uv_layer = obj.data.uv_layers.active.data if obj.data.uv_layers.active else None
+    if not base_mat or not img or not uv_layer:
+        return {}
+    counts = {}
+    slot_map = {}
+    for name, emit_rgb, emit_str, _ in rules:
+        m = clone_textured_emissive_mat(base_mat, name, emit_rgb, emit_str)
+        obj.data.materials.append(m)
+        slot_map[name] = len(obj.data.materials) - 1
+        counts[name] = 0
+    for poly in obj.data.polygons:
+        c = poly.center
+        n = poly.normal
+        # Sample average UV across polygon corners for stable classification
+        u = sum(uv_layer[i].uv[0] for i in poly.loop_indices) / len(poly.loop_indices)
+        v = sum(uv_layer[i].uv[1] for i in poly.loop_indices) / len(poly.loop_indices)
+        rgb = _sample_diffuse_rgb(img, (u, v))
+        for name, _, _, pred in rules:
+            if pred(c, n, rgb):
+                poly.material_index = slot_map[name]
+                counts[name] += 1
+                break
+    return counts
+
+
+def build_ev_hatch(src_path: pathlib.Path, out_path: pathlib.Path, preview_dir: pathlib.Path | None):
+    print(f"\n=== Building {out_path.name} from {src_path.name} ===")
+    scene = clear_scene()
+    body = import_single_mesh(src_path)
+    body.name = "body"
+    clean_material_props(body, rough_mul=0.88)
+    downscale_packed_images(1024)
+
+    lo, hi = world_bounds(body)
+    target_len = 3.92  # compact EV hatchback (BYD Dolphin / ID.3 / Ora class)
+    s = target_len / (hi.y - lo.y)
+    body.data.transform(Matrix.Translation((-((lo.x + hi.x) * 0.5), -((lo.y + hi.y) * 0.5), -lo.z)))
+    body.data.transform(Matrix.Scale(s, 4))
+    body.data.update()
+
+    lo, hi = world_bounds(body)
+    pts = [body.matrix_world @ v.co for v in body.data.vertices]
+    # Measure exact front/rear axles & outer tyre radius on right/left side
+    wheel_info = {}
+    for tag, ycond in (("F", lambda y: y < -0.5), ("R", lambda y: y > 0.5)):
+        sub = [p for p in pts if ycond(p.y) and p.x > 0.65 and p.z < 0.04]
+        yc = sum(p.y for p in sub) / len(sub)
+        wring = [p for p in pts if abs(p.y - yc) < 0.42 and p.x > 0.72 and 0.0 < p.z < 0.72]
+        xc = (min(p.x for p in wring) + max(p.x for p in wring)) * 0.5
+        wr = (max(p.z for p in wring) - min(p.z for p in wring)) * 0.5
+        wheel_info[tag] = (xc, yc, wr)
+    r_avg = (wheel_info["F"][2] + wheel_info["R"][2]) * 0.5
+
+    # Reassign real lens faces to emissive lamp materials (keeps crisp original diffuse/normal/ORM maps)
+    lamp_counts = assign_textured_lamp_slots(
+        body,
+        [
+            (
+                "mat_hl",
+                (1.0, 0.96, 0.86),
+                0.15,
+                lambda c, n, rgb: (
+                    c.y < -1.45 and abs(c.x) > 0.36 and 0.69 < c.z < 0.83
+                    and n.y < -0.35
+                    and rgb[2] > 0.24 and rgb[2] > rgb[0] * 0.82
+                ),
+            ),
+            (
+                "mat_tl",
+                (1.0, 0.14, 0.11),
+                0.25,
+                lambda c, n, rgb: (
+                    c.y > 1.50 and abs(c.x) > 0.42 and 0.85 < c.z < 1.06
+                    and n.y > 0.25
+                    and rgb[0] > 0.36 and rgb[0] > rgb[1] * 1.35 and rgb[0] > rgb[2] * 1.35
+                ),
+            ),
+        ],
+    )
+    print(f"  scaled size=({hi.x-lo.x:.3f}, {hi.y-lo.y:.3f}, {hi.z-lo.z:.3f}) r={r_avg:.3f} lamps={lamp_counts}")
+
+    # Empty axle pivot nodes keep watertight AI wheels tear-free while supplying exact wheelbase/radius to roadVehicles.ts.
+    fx, fy, _ = wheel_info["F"]
+    rx, ry, _ = wheel_info["R"]
+    for nm, loc in (
+        ("wheel_FL", (fx, fy, r_avg)),
+        ("wheel_FR", (-fx, fy, r_avg)),
+        ("wheel_RL", (rx, ry, r_avg)),
+        ("wheel_RR", (-rx, ry, r_avg)),
+    ):
+        em = bpy.data.objects.new(nm, None)
+        em.location = Vector(loc)
+        scene.collection.objects.link(em)
+        print(f"  node {nm}: glTF=({loc[0]:.3f}, {loc[2]:.3f}, {-loc[1]:.3f})")
+
+    if preview_dir:
+        preview_dir.mkdir(parents=True, exist_ok=True)
+        center = Vector((0.0, 0.0, (hi.z - lo.z) * 0.46))
+        span = max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z)
+        render_4view_dir(scene, preview_dir, "ev_hatch", center, span)
+
+    bpy.ops.export_scene.gltf(
+        filepath=str(out_path),
+        export_format="GLB",
+        export_yup=True,
+        export_apply=True,
+        export_image_format="JPEG",
+        export_jpeg_quality=86,
+        export_draco_mesh_compression_enable=False,
+    )
+    print(f"  wrote {out_path} ({out_path.stat().st_size // 1024} KB)")
+
+
+def build_black_moped(src_path: pathlib.Path, out_path: pathlib.Path, preview_dir: pathlib.Path | None):
+    print(f"\n=== Building {out_path.name} from {src_path.name} ===")
+    scene = clear_scene()
+    body = import_single_mesh(src_path)
+    body.name = "body"
+    clean_material_props(body, rough_mul=0.86)
+    downscale_packed_images(1024)
+
+    lo, hi = world_bounds(body)
+    target_h = 1.14  # upright campus electric moped height (grips ~1.10 m, seat ~0.89 m)
+    s = target_h / (hi.z - lo.z)
+    body.data.transform(Matrix.Translation((-((lo.x + hi.x) * 0.5), -((lo.y + hi.y) * 0.5), -lo.z)))
+    body.data.transform(Matrix.Scale(s, 4))
+    body.data.update()
+
+    lo, hi = world_bounds(body)
+    pts = [body.matrix_world @ v.co for v in body.data.vertices]
+    neg_y = [p.y for p in pts if p.z < 0.04 and p.y < 0]
+    pos_y = [p.y for p in pts if p.z < 0.04 and p.y >= 0]
+    fy = sum(neg_y) / len(neg_y)
+    ry = sum(pos_y) / len(pos_y)
+    r_front = (-lo.y) - (-fy)
+    r_rear = hi.y - ry
+    wheel_r = max(0.20, min(0.32, (r_front + r_rear) * 0.5))
+
+    # Measure glTF anchors (front -Y in Blender -> +Z in glTF, +Z up -> +Y up)
+    spts = [p for p in pts if 0.05 < p.y < 0.36 and abs(p.x) < 0.12 and p.z < 1.0]
+    seat_z = max(p.z for p in spts)
+    seat_top = [p for p in spts if p.z > seat_z - 0.025]
+    seat_y = sum(p.y for p in seat_top) / len(seat_top)
+
+    hb = [p for p in pts if p.z > 1.05 and p.x < -0.22]
+    min_x = min(p.x for p in hb)
+    ggrp = [p for p in hb if p.x < min_x + 0.06]
+    grip_x = abs(sum(p.x for p in ggrp) / len(ggrp))
+    grip_y = sum(p.y for p in ggrp) / len(ggrp)
+    grip_z = sum(p.z for p in ggrp) / len(ggrp)
+
+    lamp_counts = assign_textured_lamp_slots(
+        body,
+        [
+            (
+                "mat_hl",
+                (1.0, 0.96, 0.86),
+                0.20,
+                lambda c, n, rgb: (
+                    c.y < -0.35 and abs(c.x) < 0.075 and 0.66 < c.z < 0.84
+                    and n.y < -0.45
+                    and rgb[0] > 0.45 and rgb[1] > 0.45 and rgb[2] > 0.42
+                ),
+            ),
+            (
+                "mat_tl",
+                (1.0, 0.14, 0.11),
+                0.20,
+                lambda c, n, rgb: (
+                    c.y > 0.55 and abs(c.x) < 0.08 and 0.54 < c.z < 0.68
+                    and n.y > 0.25
+                    and rgb[0] > 0.32 and rgb[0] > rgb[1] * 1.55 and rgb[0] > rgb[2] * 1.55
+                ),
+            ),
+        ],
+    )
+
+    # Add stainless-steel spokes inside the hollow rims so wheels look crisp close-up.
+    spoke_mat = make_simple_mat("SpokeSteel", (0.76, 0.79, 0.83, 1.0), rough=0.28, metal=0.88)
+    for nm, yv in (("wheel_F", fy), ("wheel_R", ry)):
+        em = bpy.data.objects.new(nm, None)
+        em.location = Vector((0.0, yv, wheel_r))
+        scene.collection.objects.link(em)
+        add_spokes_to_wheel(em, wheel_r, hub_r=0.036, count=20, wire_r=0.0024, mat=spoke_mat)
+
+    print(f"  scaled size=({hi.x-lo.x:.3f}, {hi.y-lo.y:.3f}, {hi.z-lo.z:.3f}) wb={ry-fy:.3f} r_f={r_front:.3f} r_r={r_rear:.3f} wheel_r={wheel_r:.3f} lamps={lamp_counts}")
+    print(f"  glTF anchors: gripX={grip_x:.3f} gripY={grip_z:.3f} gripZ={-grip_y:.3f} seatY={seat_z:.3f} seatZ={-seat_y:.3f} radius={wheel_r:.3f}")
+
+    if preview_dir:
+        preview_dir.mkdir(parents=True, exist_ok=True)
+        center = Vector((0.0, 0.0, (hi.z - lo.z) * 0.48))
+        span = max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z)
+        render_4view_dir(scene, preview_dir, "black_moped", center, span)
+
+    bpy.ops.export_scene.gltf(
+        filepath=str(out_path),
+        export_format="GLB",
+        export_yup=True,
+        export_apply=True,
+        export_image_format="JPEG",
+        export_jpeg_quality=86,
+        export_draco_mesh_compression_enable=False,
+    )
+    print(f"  wrote {out_path} ({out_path.stat().st_size // 1024} KB)")
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     p = argparse.ArgumentParser()
     p.add_argument("--scratch", type=pathlib.Path, required=True)
     p.add_argument("--island-downloads", type=pathlib.Path, default=None)
     p.add_argument("--include-bus", action="store_true")
+    p.add_argument("--only", nargs="*", default=None)
     args = p.parse_args(argv)
     raw = args.scratch / "raw"
     prev = args.scratch / "built"
     prev.mkdir(parents=True, exist_ok=True)
     island_dl = args.island_downloads or raw
+    want = set(args.only) if args.only else {"mountain_bike", "commuter_bike", "scooter_modern", "ev_hatch", "black_moped"}
 
-    build_bike(raw / "mountain-bike.glb", OUT / "mountain_bike.glb", 1.06, prev / "mountain_bike.png", spoke_count=24)
-    build_bike(raw / "electric-bike.glb", OUT / "commuter_bike.glb", 1.06, prev / "commuter_bike.png", spoke_count=24)
-    build_scooter_modern(island_dl / "modern-commuter-scooter.glb", OUT / "scooter_modern.glb", prev / "scooter_modern.png")
+    if "mountain_bike" in want:
+        build_bike(raw / "mountain-bike.glb", OUT / "mountain_bike.glb", 1.06, prev / "mountain_bike.png", spoke_count=24)
+    if "commuter_bike" in want:
+        build_bike(raw / "electric-bike.glb", OUT / "commuter_bike.glb", 1.06, prev / "commuter_bike.png", spoke_count=24)
+    if "scooter_modern" in want:
+        build_scooter_modern(island_dl / "modern-commuter-scooter.glb", OUT / "scooter_modern.glb", prev / "scooter_modern.png")
+    if "ev_hatch" in want:
+        build_ev_hatch(raw / "yellow-electric-hatchback.glb", OUT / "ev_hatch.glb", prev)
+    if "black_moped" in want:
+        build_black_moped(raw / "black-moped.glb", OUT / "black_moped.glb", prev)
     # CampusBus.glb stays on our custom King Long pure-electric bus (opening double doors, transparent glazing, 16 seated passengers).
     # Pass --include-bus only if explicitly experimenting with city-transit-bus.glb.
     if args.include_bus:
