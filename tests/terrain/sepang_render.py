@@ -44,8 +44,14 @@ viewsets['Furong'] = [
     (451, 111, 19, 417, 80, 4.8, 35),
     (404, 46, 6, 417, 82, 5.18, 32),
 ]
+viewsets['ExchangeCentre'] = [
+    (31, 335, 34, 135, 346, 8, 24),
+    (104, 376, 4.8, 125, 369, 7.2, 28),
+    (52, 241, 67, 139, 315, 15, 33),
+    (234, 383, 27, 137, 344, 4, 19),
+]
 assert scene.unit_settings.scale_length==1 and all(o.data.vertices for o in scene.objects)
-b.ops.mesh.primitive_plane_add(size=3000,location=(0,0,{'CentralAxis':2.095,'LifeDorms':1.24,'AcademicSports':-1.17,'Furong':.65}[asset]))
+b.ops.mesh.primitive_plane_add(size=3000,location=(0,0,{'CentralAxis':2.095,'LifeDorms':1.24,'AcademicSports':-1.17,'Furong':.65,'ExchangeCentre':1.035}[asset]))
 ground=b.context.object
 mat=b.data.materials.new('Studio')
 mat.diffuse_color=(.36,.49,.21,1)
@@ -155,6 +161,9 @@ scene.render.threads_mode='FIXED'
 scene.render.threads=3
 scene.render.resolution_x=960
 scene.render.resolution_y=600
+if asset == 'ExchangeCentre':
+    scene.cycles.samples = 8
+    scene.render.resolution_x, scene.render.resolution_y = 1280, 800
 scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='PNG'
 scene.render.image_settings.color_mode='RGB'

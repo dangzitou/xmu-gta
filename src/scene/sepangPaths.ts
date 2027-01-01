@@ -1,5 +1,25 @@
 import { plans } from './sepangSite'
 import { a3Plaza } from './sepangGardens'
+import { polygonDistance, type Point } from './landform'
+import exchange from './MY_ExchangeCentre.json'
+
+// Follow the two gallery edges in the order of the five wings. Join the
+// paving under the links, with a wider north walk and a forecourt at IAEC.
+const north: Point[] = [], south: Point[] = []
+for (const [i, w] of exchange.wings.entries()) {
+  const c = Math.cos(w.yaw), s = Math.sin(w.yaw)
+  const back = w.depth / 2 + 1, front = w.depth / 2 + (i === 3 ? 8 : 0)
+  for (const u of [w.width / 2, -w.width / 2]) {
+    const x = w.x + s * u, z = w.z + c * u
+    north.push([x + c * back, z - s * back])
+    south.push([x - c * front, z + s * front])
+  }
+}
+const exchangeWalk = north.concat(south.reverse())
+const xs = exchangeWalk.map(([x]) => x), zs = exchangeWalk.map(([, z]) => z)
+const apron = 3.25, reach = apron + 5
+const minX = Math.min(...xs) - reach, maxX = Math.max(...xs) + reach
+const minZ = Math.min(...zs) - reach, maxZ = Math.max(...zs) + reach
 
 // Sample signed distances at terrain vertices instead of interpolating three
 // paint colours over a two-metre grid. A cell references only nearby arcades.
@@ -49,5 +69,7 @@ export function pathDistance(x: number, z: number) {
   const row = cells.get(Math.floor(x / 32) * 128 + Math.floor(z / 32))
   if (row)
     for (const [a, b, w, h] of row) d = Math.min(d, Math.max(Math.abs(x - a) - w, Math.abs(z - b) - h))
+  if (x >= minX && x <= maxX && z >= minZ && z <= maxZ)
+    d = Math.min(d, polygonDistance(x, z, exchangeWalk) - apron)
   return d
 }

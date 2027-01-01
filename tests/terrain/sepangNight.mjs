@@ -9,10 +9,19 @@ export async function checkSepangNight(server, models) {
   assert.equal(data.byteLength, 2 * width * height)
   assert(data.byteLength <= 2 * 1024 * 1024)
   const sample = (x, z, channel = 0) => {
-    const col = Math.floor((x + 32) * width / 704)
-    const row = Math.floor((z + 280) * height / 704)
+    const col = Math.floor((x + 32) / .6875) - 28
+    const row = Math.floor((z + 280) / .6875) + 205
+    assert(col >= 0 && col < width && row >= 0 && row < height)
     return data[2 * (row * width + col) + channel]
   }
+  // A lit border would smear the last texel onto the unbounded lawn.
+  for (let col = 0; col < width; col++)
+    for (const row of [0, height - 1]) assert.equal(data[2 * (row * width + col)], 0)
+  for (let row = 0; row < height; row++)
+    for (const col of [0, width - 1]) assert.equal(data[2 * (row * width + col)], 0)
+  assert(sample(118.825, -369) > 190, 'IAEC lobby')
+  assert(sample(132.76, -401.56, 1) > 60, 'western roof')
+  assert.equal(sample(108, -369), 0, 'falloff in the entrance court')
   for (const z of [-14, -6, 6, 14]) {
     assert(sample(0, z) > 210)
     assert(sample(-6, z) < sample(-3, z))

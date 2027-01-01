@@ -42,7 +42,8 @@ const memorialAsset = loader.loadAsync('/my/KahKee.glb')
 // The previous landscape canvas must not keep innerWidth wide on rotation.
 renderer.domElement.style.maxWidth = '100%'
 const playerPromise = loadPlayer()
-const campus = ['/my/CentralAxis.glb', '/my/LifeDorms.glb', '/my/AcademicSports.glb', '/my/Furong.glb']
+const campus = ['/my/CentralAxis.glb', '/my/LifeDorms.glb', '/my/AcademicSports.glb',
+  '/my/ExchangeCentre.glb', '/my/Furong.glb']
 const assets = Promise.all([...campus, '/XmuKit.glb'].map((url) => loader.loadAsync(url)))
 const hud = document.querySelector('main')!
 const lawn = promenade()

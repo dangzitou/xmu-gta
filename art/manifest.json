@@ -1188,6 +1188,35 @@
       ]
     },
     {
+      "id": "my-exchange-centre",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/MY_ExchangeCentre.blend",
+      "export": "art/exports/MY_ExchangeCentre.glb",
+      "output": "public/my/ExchangeCentre.glb",
+      "sources": [
+        "art/source/my_exchange_centre.py",
+        "art/source/sepang.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/MY_ExchangeCentre.json",
+        "tools/terrain/sites.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Sepang IAEC. Original geometry based on OSM footprints and the university plan. See docs/previews/my-exchange/survey.md.",
+      "license": "Project-original models, ODbL-1.0 for OpenStreetMap plan data",
+      "usedBy": [
+        "src/scene/malaysia.ts"
+      ]
+    },
+    {
       "id": "my-academic-sports",
       "visibility": "public",
       "kind": "runtime-glb",

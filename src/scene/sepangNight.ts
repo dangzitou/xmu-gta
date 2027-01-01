@@ -1,22 +1,26 @@
 import * as T from 'three'
+import exchange from './MY_ExchangeCentre.json'
 import { plans, floor, palms } from './sepangSite'
 import { forecourt } from './sepangGardens'
 import centre from './MY_SportsCentre.json'
 
 // One texel spans 0.69 m. Red is the projected spill at grade, green is
 // the height of the nearest roof edge. Both use the local survey frame.
-const size = 1024, span = 704, step = span / size, minX = -32, minZ = -280
+// Repack unused north/south columns as rows on the west. Both offsets
+// are whole texels so the older lights stay on their original samples.
+const width = 880, height = 1190, step = 704 / 1024
+const minX = -32 + 28 * step, minZ = -280 - 205 * step
 
 export function nightMap(models: T.Object3D[]) {
-  const bytes = new Uint8Array(size * size * 2)
+  const bytes = new Uint8Array(width * height * 2)
   const points: number[] = []
   function pool(x: number, z: number, r: number, strength: number) {
     const cx = (x - minX) / step - .5, cy = (z - minZ) / step - .5, reach = r / step
-    for (let j = Math.max(0, Math.ceil(cy - reach)); j <= cy + reach && j < size; j++) {
-      for (let i = Math.max(0, Math.ceil(cx - reach)); i <= cx + reach && i < size; i++) {
+    for (let j = Math.max(0, Math.ceil(cy - reach)); j <= cy + reach && j < height; j++) {
+      for (let i = Math.max(0, Math.ceil(cx - reach)); i <= cx + reach && i < width; i++) {
         const d = ((i - cx) ** 2 + (j - cy) ** 2) / (reach * reach)
         if (d >= 1) continue
-        const id = 2 * (j * size + i)
+        const id = 2 * (j * width + i)
         const v = strength * (1 - d) ** 2 / (1 + 3 * d)
         bytes[id] = Math.min(255, bytes[id] + Math.round(v * 255))
       }
@@ -43,9 +47,9 @@ export function nightMap(models: T.Object3D[]) {
       }
       if (min.y < 8 || max.x - min.x < 8 || max.z - min.z < 8) return
       const from = Math.max(0, Math.floor((min.x - minX - 1) / step))
-      const end = Math.min(size, Math.ceil((max.x - minX + 1) / step))
-      for (let j = Math.max(0, Math.floor((min.z - minZ - 1) / step)); j < size && minZ + j * step < max.z + 1; j++) {
-        for (let i = from; i < end; i++) bytes[2 * (j * size + i) + 1] = Math.round(min.y * 5)
+      const end = Math.min(width, Math.ceil((max.x - minX + 1) / step))
+      for (let j = Math.max(0, Math.floor((min.z - minZ - 1) / step)); j < height && minZ + j * step < max.z + 1; j++) {
+        for (let i = from; i < end; i++) bytes[2 * (j * width + i) + 1] = Math.round(min.y * 5)
       }
     })
   }
@@ -66,6 +70,18 @@ export function nightMap(models: T.Object3D[]) {
         pool(edge + sign * 4.2, z, 9, .74)
         if (front[0] === 'A3')
           for (const u of [-7, 0, 7]) pool(edge + sign * 6.9, z + u, 5.8, .79)
+      }
+    }
+  }
+  // The centre has continuous strips of lamps in the same mesh. Project
+  // each bay on the ground, in the local axes of the five galleries.
+  for (const w of exchange.wings) {
+    const s = Math.sin(w.yaw), c = Math.cos(w.yaw)
+    for (const side of [-1, 1]) {
+      const v = side * (w.core + w.post) / 2
+      for (let j = 1; j < w.columns.length; j++) {
+        const u = (w.columns[j - 1] + w.columns[j]) / 2
+        pool(w.x + s * u + c * v, w.z + c * u - s * v, 6.5, .82)
       }
     }
   }
@@ -97,7 +113,7 @@ export function nightMap(models: T.Object3D[]) {
     pool(0, z, 8.6, .63)
     points.push(0, 5.89, z)
   }
-  const map = new T.DataTexture(bytes, size, size, T.RGFormat)
+  const map = new T.DataTexture(bytes, width, height, T.RGFormat)
   map.magFilter = map.minFilter = T.LinearFilter
   map.needsUpdate = true
   return { map, points }
@@ -199,7 +215,7 @@ function illuminate(
       `)
       s.fragmentShader = vary + 'uniform sampler2D spill;\n' + s.fragmentShader
       lighting = `
-        vec2 lightUV=(localMetres.xz-vec2(${minX}.,${minZ}.))/${span}.;
+        vec2 lightUV=(localMetres.xz-vec2(${minX},${minZ}))/vec2(${(width * step).toFixed(4)},${(height * step).toFixed(4)});
         ${washes[surface]}
       `
     }

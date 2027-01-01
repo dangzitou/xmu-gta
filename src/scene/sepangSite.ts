@@ -5,10 +5,12 @@ import centre from './MY_SportsCentre.json'
 import axis from './MY_CentralAxis.json'
 import halls from './MY_LifeDorms.json'
 import sport from './MY_AcademicSports.json'
+import exchange from './MY_ExchangeCentre.json'
+import { exchangeBlocked, exchangeFloor } from './sepangExchange'
 import { standBlocked, standFloor, standStop } from './sepangStand'
 import memorial from './MY_KahKee.json'
 
-export const plans = [axis, halls, sport]
+export const plans = [axis, halls, sport, exchange]
 const walls = plans.flatMap((p) => p.walls)
 const stairs = plans.flatMap((p) => p.stairs)
 
@@ -117,6 +119,7 @@ function siteObstacle(x: number, z: number, r: number, clearance = 0) {
     if (!clearance || floor(x, z) + clearance <= top + r) return '扶手'
   }
   if (shoreObstacle(x, z, r)) return '湖岸设施'
+  if (exchangeBlocked(x, z, r)) return '学术交流中心'
   if (palms.some(([a, b]) => Math.hypot(x - a, z - b) < r + 0.29)) return '树池'
   return ''
 }
@@ -142,6 +145,8 @@ export function floor(x: number, z: number) {
   const dx = x - 417, dz = z + 99
   const deck = furongFloor(x, z)
   if (deck !== undefined) return deck
+  const entry = exchangeFloor(x, z)
+  if (entry !== undefined) return entry
   if (Math.abs(dx) <= 9.4 && Math.abs(dz) <= 9.4) {
     const half = Math.PI / 40
     const angle = (Math.abs(Math.atan2(dz, dx)) % (2 * half)) - half
@@ -176,6 +181,7 @@ export const stops: [string, number, number, number, number][] = [
   ['学生公寓', 375, 328, 0, 0.2],
   ['餐厅', 494, 265, 0, 0.09],
   ['LY 公寓', 464, 7, 0, 0.11],
+  ['学术交流中心', 108, -369, 0, .12],
   standStop,
   ['嘉庚铜像', memorial.x - 3.7, memorial.z - 1.1, .018, .245],
 ]

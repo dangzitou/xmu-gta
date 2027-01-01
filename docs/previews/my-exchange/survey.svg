@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="836" viewBox="0 0 1280 836" lang="zh-CN" role="img" aria-labelledby="title desc">
+  <title id="title">马来西亚分校西南弧形楼组与 A1 礼堂的位置关系</title>
+  <desc id="desc">北向上，西向左。国际学术交流中心有四段已映射的楼座。西侧两段最短相距 35.6 米，其间总图另示一处屋面。东端至礼堂约 39.9 米。礼堂紧靠 A1，单独标出。65 至 68 是地图要素尾号。</desc>
+  <metadata>Projected plan. Map data © OpenStreetMap contributors, ODbL 1.0, 2026-12-31. https://www.openstreetmap.org/copyright</metadata>
+  <defs>
+    <style>
+      text {font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;fill:#193f43}
+      .num {font-family:Arial,"Liberation Sans",sans-serif;font-variant-numeric:tabular-nums}
+      .minor {font-size:17px;fill:#536b6b}
+      .label {font-size:19px;font-weight:600}
+      .light {fill:#fffdf5;font-size:24px;font-weight:bold;text-anchor:middle}
+      .line {stroke:#193f43;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+      .dim {font-size:18px;font-weight:bold;letter-spacing:.2px}
+    </style>
+    <clipPath id="map"><rect x="56" y="150" width="1168" height="530" rx="10"/></clipPath>
+    <pattern id="dots" width="22" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(13)">
+      <circle cx="5" cy="5" r="2" fill="#679471" opacity=".25"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="836" fill="#fffefa"/>
+  <rect x="56" y="39" width="46" height="5" fill="#b94934"/>
+  <text x="118" y="47" class="num" font-size="17" font-weight="bold" letter-spacing="2.3">XMUM  /  IAEC</text>
+  <text x="56" y="104" font-size="38" font-weight="bold">国际学术交流中心</text>
+  <path d="M389 72 V107" stroke="#bdc9c1" stroke-width="2"/>
+  <text x="412" y="101" font-size="24">西南弧形楼组落位核查</text>
+  <text x="1005" y="72" font-size="19" font-weight="bold" text-anchor="end">校区西南</text>
+  <text x="1005" y="99" text-anchor="end" class="minor num">XMUM  /  #77</text>
+  <path d="M1179.4 54.4 L1180.1 59.4 L1180.4 63.4 L1180.4 64.5 L1182.7 116.9 L1179.9 119.4 L1156 120.4 L1129.2 119.9 L1128.5 119.3 L1127.9 118.6 L1124.7 118.6 L1122.1 119.2 L1122.1 119.8 L1121.3 120.4 L1112.3 119.9 L1080.3 116.3 L1058.7 112.3 L1046.2 105.9 L1036 94.6 L1032.6 88.3 L1030.3 75.4 L1031.2 62.6 L1042.7 35.8 L1056.7 33.8 L1060.8 30.6 L1065.3 28.6 L1144.2 27.7 L1146.3 30.4 L1149.2 34.3 L1178.9 33.3 L1182 33.6 L1180.8 47.9 L1177.7 50.3 Z" fill="#dfebe4" stroke="#52776f" stroke-width="1.7" stroke-linejoin="round"/>
+  <rect x="1063.8" y="89.08" width="46.72" height="21.2" fill="#bd4d36" fill-opacity=".18" stroke="#aa3c25" stroke-width="2.2"/>
+
+  <g clip-path="url(#map)">
+    <rect x="56" y="150" width="1168" height="530" fill="#f5f3ea"/>
+    <path d="M681.5 -504.83 L893.65 -239.81 L1002.59 163.45 L1114.3 123.56 L1213.3 92.92 L1324.1 65.21 L1403.41 51 L1431.46 47.35 L1428.14 22.31 L1529.9 3.81 L1539.54 36.37 L1654.23 26.48 L1755.28 28.1 L1849.94 33.89 L2007.42 64.94 L2127.75 96.26 L2205.96 121.86 L2328.93 174.24 L2398.72 183.67 L2403.74 42.69 L2396.49 -72.55 L2383.41 -190.22 L2370.18 -268.76 L2345.08 -362.75 L2315.21 -431.78 L2286.59 -475.95 L2243.73 -517.01 L2178.9 -558.36 L2130.55 -585.32 L2041.26 -635.32 L1960.4 -664.65 L1741.63 -661.08 L1717.29 -654.87 L1677.82 -653.29 L1653.1 -656.34 L1620.02 -661.64 L1581.73 -666.11 L1558.9 -660.29 L1524.34 -641.83 L1495.05 -625.02 L1467.49 -612.46 L1439.89 -604.68 L1401.9 -600.32 L1355.33 -598.7 L1279.57 -617.84 L1269.55 -679.46 L1208.65 -668.44 L1156.75 -662.58 L1085.08 -642.13 L1018.62 -624.72 L1010.34 -621.79 L973.75 -588.74 L946.57 -546.26 L930.77 -527.72 L912.93 -512.42 L879.89 -496.29 L848.59 -488.21 L831.61 -545.35 Z" fill="#e1ebda"/>
+    <path d="M1002.59 163.45 L745.88 313.53 L736.92 279.92 L740.24 237.02 L792.64 191.87 L702.89 132.28 L668.15 116.98 L639.08 121.41 L604.42 137.77 L558.3 178.82 L496.72 260.03 L458.31 294.51 L388.72 330.67 L292.36 347.89 L160.62 316.61 L-99.65 271.84 L-97.16 33.78 L-210.91 -88.56 L-651.84 -123.49 L-753.22 -295.3 L-739.95 -503.77 L-628.25 -780.71 L-564.81 -767.81 L-462.67 -725.82 L-418.37 -629.76 L-411.18 -604.72 L-299.33 -562.05 L-137.87 -526.9 L123.38 -443.66 L313.49 -406.02 L402.33 -848.91 L322.07 -1074.18 L339.08 -1303.26 L618.97 -1255.51 L577.77 -866.01 L681.5 -504.83 L893.65 -239.81 Z" fill="#d8e7d7" stroke="#91ac94" stroke-width="1.4"/>
+    <path d="M1002.59 163.45 L745.88 313.53 L736.92 279.92 L740.24 237.02 L792.64 191.87 L702.89 132.28 L668.15 116.98 L639.08 121.41 L604.42 137.77 L558.3 178.82 L496.72 260.03 L458.31 294.51 L388.72 330.67 L292.36 347.89 L160.62 316.61 L-99.65 271.84 L-97.16 33.78 L-210.91 -88.56 L-651.84 -123.49 L-753.22 -295.3 L-739.95 -503.77 L-628.25 -780.71 L-564.81 -767.81 L-462.67 -725.82 L-418.37 -629.76 L-411.18 -604.72 L-299.33 -562.05 L-137.87 -526.9 L123.38 -443.66 L313.49 -406.02 L402.33 -848.91 L322.07 -1074.18 L339.08 -1303.26 L618.97 -1255.51 L577.77 -866.01 L681.5 -504.83 L893.65 -239.81 Z" fill="url(#dots)"/>
+    <path d="M56 218 H1224 M56 388 H1224 M56 558 H1224 M226 150 V680 M396 150 V680 M566 150 V680 M736 150 V680 M906 150 V680 M1076 150 V680" fill="none" stroke="#638b7e" stroke-opacity=".19" stroke-width="1" stroke-dasharray="4 6"/>
+    <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M497.25 789.95 L596.74 499.48 L586.2 492.04 L513.96 520.35 L449.31 524.14 L378.96 522.23 L289.64 518.47 L209.8 503.35 L89.89 464.18 M875.69 779.91 L827.04 751.71 L750.98 690.28 L671.9 630.84 L647.82 610.46 L643.39 603.13 L644.91 594.71 L663.28 575.95 M2258.36 886.27 L2302.66 719.91 L2318.16 658.93 L2315.29 627.83 L2308.41 605.69 L2294 593.13 L2268.6 581.48 L2198.89 556.36 L2124.65 536.7 L2009.84 509.14 L1898.97 484.22 L1798.94 472.52 L1671.13 466.55 L1559.54 472.82 L1532.47 473.92 L1507.52 475.34 L1445.19 482.11 L1385.61 493.43 L1331.97 506.62 L1274.58 524.67 L1172.52 563.21 L1076.53 600.73 L1013.03 629.07 L965.28 655.32 L932.05 679.94 L903.4 707.35 L887.22 731.86 L877.69 764.8 L875.69 779.91 L868.81 810.74 L867.52 831.38" stroke="#c4c6bc" stroke-width="14"/>
+      <path d="M497.25 789.95 L596.74 499.48 L586.2 492.04 L513.96 520.35 L449.31 524.14 L378.96 522.23 L289.64 518.47 L209.8 503.35 L89.89 464.18 M875.69 779.91 L827.04 751.71 L750.98 690.28 L671.9 630.84 L647.82 610.46 L643.39 603.13 L644.91 594.71 L663.28 575.95 M2258.36 886.27 L2302.66 719.91 L2318.16 658.93 L2315.29 627.83 L2308.41 605.69 L2294 593.13 L2268.6 581.48 L2198.89 556.36 L2124.65 536.7 L2009.84 509.14 L1898.97 484.22 L1798.94 472.52 L1671.13 466.55 L1559.54 472.82 L1532.47 473.92 L1507.52 475.34 L1445.19 482.11 L1385.61 493.43 L1331.97 506.62 L1274.58 524.67 L1172.52 563.21 L1076.53 600.73 L1013.03 629.07 L965.28 655.32 L932.05 679.94 L903.4 707.35 L887.22 731.86 L877.69 764.8 L875.69 779.91 L868.81 810.74 L867.52 831.38" stroke="#fffefa" stroke-width="11"/>
+    </g>
+
+    <text x="101" y="211" font-size="19" fill="#426c51" font-weight="bold">果园图斑</text>
+    <text x="101" y="237" class="minor num">OSM · orchard</text>
+    <g fill="#34606a" stroke="#1d4952" stroke-width="2" stroke-linejoin="round">
+      <path id="way-544542215" d="M845.07 351.5 L1020.47 264.65 L1103.75 430.57 L928.35 517.41 L907.29 475.46 Z"/>
+      <path id="way-544542216" d="M710.53 505.35 L841.18 418.2 L906.08 513.73 L775.14 600.95 Z"/>
+    </g>
+    <text x="975" y="398" class="light num" style="font-size:30px">A1</text>
+    <text x="808" y="515" class="light">礼堂</text>
+
+    <g fill="#bb4e38" stroke="#963e2f" stroke-width="1.8" stroke-linejoin="round">
+      <path id="way-1500957365" d="M640.78 296.84 L574.03 361.43 L618.03 406.32 L684.79 341.73 Z"/>
+      <path id="way-1500957366" d="M570.81 363.08 L488.93 407.29 L519.02 462.34 L600.9 418.16 Z"/>
+      <path id="way-1500957367" d="M485.95 408.95 L395.29 430.34 L409.85 491.32 L500.54 469.93 Z"/>
+      <path id="way-1500957368" d="M274.29 429.55 L184.85 403.54 L167.12 463.65 L256.56 489.71 Z"/>
+    </g>
+    <text x="629.41" y="359.6" class="light num">65</text>
+    <text x="544.92" y="420.7" class="light num">66</text>
+    <text x="447.92" y="458.1" class="light num">67</text>
+    <text x="220.7" y="454.6" class="light num">68</text>
+    <path class="line" d="M567 266 L608 266 L626 295"/>
+    <text x="551" y="272" stroke="#f5f3ea" stroke-width="5" stroke-linejoin="round" paint-order="stroke" font-size="21" font-weight="bold" text-anchor="end">国际学术交流中心</text>
+    <path class="line" d="M274.29 422 V375 M395.29 422 V375 M274.29 383 H395.29"/>
+    <text x="334.8" y="371" class="dim num" text-anchor="middle">35.6 m</text>
+
+    <g transform="translate(331.8 462.8)">
+      <circle r="21" fill="#f2dfb0"/>
+      <circle r="15" fill="#fff9ee" stroke="#956014" stroke-width="2.4" stroke-dasharray="4 3"/>
+      <circle r="4" fill="#956014"/>
+    </g>
+    <path d="M331.8 486 V555 H300" fill="none" stroke="#956014" stroke-width="1.9"/>
+    <text x="285" y="561" text-anchor="end" class="label" style="fill:#825010">总图另示一处屋面</text>
+    <text x="285" y="588" text-anchor="end" class="minor">中心估计位置</text>
+
+    <path d="M620 407 L710 505" class="line" stroke-dasharray="5 4"/>
+    <path class="line" d="M660 450 L693 414 H767"/>
+    <text x="727" y="402" class="dim num" text-anchor="middle">39.9 m</text>
+    <path d="M1161 200 L1145 239 L1161 230 L1177 239 Z" fill="#193f43"/>
+    <text x="1161" y="190" class="num" text-anchor="middle" font-size="20" font-weight="bold">N</text>
+    <g transform="translate(913 545)">
+      <path d="M0 0 H170 V10 H0 Z" fill="#fffefa" stroke="#193f43" stroke-width="1.7"/>
+      <path d="M0 0 H85 V10 H0 Z" fill="#193f43"/>
+      <text y="35" class="num minor" text-anchor="middle">0</text>
+      <text x="85" y="35" class="num minor" text-anchor="middle">25</text>
+      <text x="170" y="35" class="num minor" text-anchor="middle">50 m</text>
+    </g>
+    <text x="92" y="650" class="minor">方格边长 50 m　·　北为 +X，东为 +Z</text>
+  </g>
+  <rect x="56" y="150" width="1168" height="530" rx="10" fill="none" stroke="#c8d5c8" stroke-width="1.4"/>
+
+  <g transform="translate(56 724)" font-size="18">
+    <rect x="0" y="-16" width="22" height="16" rx="2" fill="#bb4e38"/>
+    <text x="35">交流中心楼座</text>
+    <rect x="205" y="-16" width="22" height="16" rx="2" fill="#34606a"/>
+    <text x="240">相邻建筑</text>
+    <path d="M381 -8 h32" stroke="#c4c6bc" stroke-width="9"/>
+    <path d="M381 -8 h32" stroke="#fffefa" stroke-width="5"/>
+    <text x="425">校内车道中心线</text>
+    <circle cx="647" cy="-8" r="10" fill="#fff9ee" stroke="#956014" stroke-width="2.2" stroke-dasharray="4 3"/>
+    <circle cx="647" cy="-8" r="3" fill="#956014"/>
+    <text x="670">校方总图推算</text>
+    <text x="1168" text-anchor="end" font-weight="bold">65–68 为 OSM 要素尾号</text>
+  </g>
+  <path d="M56 755 H1224" stroke="#d6e0da" stroke-width="1.5"/>
+  <text x="56" y="796" class="minor num">© OpenStreetMap contributors   ·   ODbL 1.0   ·   2026-12-31</text>
+  <text x="1224" y="796" text-anchor="end" class="minor">轮廓间距按投影估算，现场净空与入口待核实</text>
+</svg>

@@ -62,7 +62,7 @@ try {
     if (obstruction(x, z)) failures.push([label, 'blocked', obstruction(x, z)])
     if (!Number.isFinite(floor(x, z))) failures.push([label, 'floor'])
   }
-  for (const [index, file] of ['CentralAxis', 'LifeDorms', 'AcademicSports'].entries()) {
+  for (const [index, file] of ['CentralAxis', 'LifeDorms', 'AcademicSports', 'ExchangeCentre'].entries()) {
     const bytes = await readFile('public/my/' + file + '.glb')
     const { scene } = await gltf.parseAsync(
       bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
@@ -119,6 +119,8 @@ try {
         }
     }
   }
+  const { checkExchange } = await import('./sepangExchange.mjs')
+  checkExchange(models[3], stops, floor, obstruction, land, pathDistance)
   const { checkSigns } = await import('./sepangSigns.mjs')
   await checkSigns(server, plans, models)
   const { groundTiles, sepangBatches } = await server.ssrLoadModule('/src/scene/sepangBatches.ts')
