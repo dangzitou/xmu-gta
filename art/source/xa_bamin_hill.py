@@ -418,6 +418,117 @@ def courtyard(y):
         B.ops.object.join()
 
 
+# Way 1503330499 (© OpenStreetMap contributors, ODbL) fixes the roof
+# alignment. XMU's completion note gives ~216 m² on one floor and 6.7 m
+# overall height. The bay rhythm and finishes are estimates.
+station_half=17,3.175
+
+
+def station_window():
+    # One linked clerestory with a glazed sash and louvred return.
+    b=f.Batch()
+    room(b,-.48,-.04,3.56,2.42,.94,.59)
+    for x in (-1.69,-.48,.73,1.69):
+        b.box(METAL,x,-.072,4.03,.07,.138,1.01)
+    for z in (3.56,4.5):
+        b.box(METAL,0,-.068,z,3.42,.132,.071)
+    b.box(CUT,0,-.077,3.47,3.61,.258,.123)
+    b.box(VENT,1.21,-.028,4.03,.93,.08,.92)
+    for i in range(5):
+        b.box(CUT,1.21,-.119,3.68+i*.169,.91,.154,.061,(-.36,0,0))
+    return b
+
+
+def station_door(b,x):
+    # Stone hood with a recessed strip light, framed steel leaves and pulls.
+    b.box(CUT,x,-.347,3.146,3.82,.764,.154)
+    b.box(LIGHT,x,-.492,3.042,1.28,.136,.062)
+    b.box(METAL,x,-.066,1.516,3.07,.167,3.092)
+    for s in (-1,1):
+        p=x+s*.716
+        b.box(VENT,p,-.149,1.495,1.381,.042,2.917)
+        b.box(METAL,p,-.169,.174,1.377,.035,.212)
+        b.box(METAL,x+s*.121,-.2,1.197,.045,.04,.504)
+        for z in (.966,1.426):
+            b.box(METAL,x+s*.121,-.18,z,.052,.075,.052)
+        for z in (.42,2.548):
+            b.box(CUT,x+s*1.403,-.18,z,.109,.057,.144)
+
+
+def station_hall():
+    b=f.Batch()
+    u,v=station_half
+    # The 8 m terrain triangles can fall 73 cm below the level pad
+    # at the downhill corner. Extend the skirt without raising the eave.
+    b.box(PLASTER,0,0,1.9,2*u,2*v,5.8)
+    for side in (-1,1):
+        b.tr=f.local((0,side*v,0),0 if side<0 else pi)
+        for i in range(7):
+            x=(i-3)*5.6
+            b.box(BRICK,x,-.058,2.43,.38,.246,4.64)
+            b.box(CUT,x,-.068,.186,.442,.277,.523)
+            b.box(CUT,x,-.064,4.55,.428,.261,.214)
+        for i in range(6):
+            x=(i-2.5)*5.6
+            if side<0 and i in (0,3,5):
+                station_door(b,x)
+                for s in (-1,1):
+                    b.box(CUT,x+s*2.087,-.04,.109,1.117,.16,.443)
+            else:
+                b.box(CUT,x,-.04,.109,5.24,.16,.443)
+                b.box(BRICK,x,-.021,1.06,5.24,.134,1.523)
+                b.box(CUT,x,-.047,1.857,5.26,.191,.142)
+        # Two brick returns and a smaller screened opening on each gable.
+        b.tr=f.local((side*u,0,0),side*pi/2)
+        b.box(CUT,0,-.052,.132,2*v,.215,.489)
+        for s in (-1,1):
+            b.box(BRICK,s*2.599,-.049,2.48,1.129,.215,4.455)
+        b.box(VENT,0,-.018,1.953,2.17,.135,1.684)
+        for j in range(9):
+            b.box(CUT,0,-.109,1.21+j*.186,2.202,.186,.074,(-.34,0,0))
+    return b
+
+
+def station_roof():
+    b=f.Batch()
+    b.box(PLASTER,0,0,4.814,35.64,8.1,.254)
+    run,rise=3.962,1.55
+    angle=atan2(rise,run)
+    for s in (-1,1):
+        tilt=(-s*angle,0,0)
+        b.box(ROOF,0,s*run/2,4.965+rise/2,35.431,hypot(run,rise),.166,tilt)
+        for end in (-1,1):
+            b.box(CUT,end*17.702,s*run/2,4.981+rise/2,.224,hypot(run,rise),.279,tilt)
+        b.tr=f.local((s*17.203,0,4.92),s*pi/2)
+        b.prism(PLASTER,[(-run,0),(run,0),(0,rise+.04)],0,.366)
+        b.prism(VENT,[(-2,.142),(2,.142),(0,1.007)],-.19,.113)
+        b.tr=None
+    b.tube(ROOF,(-17.82,0,6.54),(17.82,0,6.54),.16,n=12)
+    return b
+
+
+def supply_station():
+    group='SupplyStation'
+    y=pads[group]
+    x,w=825.475,875.9
+    angle=atan2(19.9,29.55)
+    u,v=station_half
+    def point(a,b):
+        return x+a*cos(angle)-b*sin(angle),w+a*sin(angle)+b*cos(angle)
+
+    place(group,'SupplyHall',station_hall,x,w,y,angle)
+    place(group,'SupplyRoof',station_roof,x,w,y,angle)
+    for s in (-1,1):
+        for i in range(6):
+            place(group,'SupplyWindow',station_window,*point((i-2.5)*5.6,s*v),
+                  y,angle if s<0 else angle+pi)
+        place(group,'SupplyWindow',station_window,*point(s*u,0),y,angle+s*pi/2)
+
+    # Collision follows the walls alone, leaving the apron under the eaves open.
+    return [[round(a,4),round(-b,4)] for a,b in
+            (point(-u,-v),point(u,-v),point(u,v),point(-u,v))]
+
+
 def swan():
     b=f.Batch()
     b.sphere(PLUME,0,0,.114,.404,.214,.167,n=18,k=10)
@@ -555,6 +666,7 @@ def build():
     place('Engineering','Ramp',ramp,0,0,pads['Engineering'],0)
     garden()
     driving_range()
+    station=supply_station()
     root=f.ROOT
     path=root/'art/XA_BaminHill.blend'
     (root/'art/exports').mkdir(exist_ok=True)
@@ -564,7 +676,7 @@ def build():
         copy2(path,backup/f'{time_ns()}.blend')
     (root/'src/scene/bamin.json').write_text(
         json.dumps(dict(towerFaces=[front,tower_back],walls=walls,bays=bays,
-                        court=[[x,-w] for x,w in court_plan]),
+                        court=[[x,-w] for x,w in court_plan],station=station),
                    separators=(',',':')).replace('],[','],\n[')+'\n',
         encoding='utf-8')
     B.context.scene.render.filepath='//'

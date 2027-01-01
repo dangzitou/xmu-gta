@@ -5,6 +5,7 @@ export type Road = {name:string,width:number,points:readonly Point[],bridge?:boo
 export type Water = {name:string,points:readonly Point[],level?:number}
 export type Pad = {
  id:string,bounds:readonly [number,number,number,number],
+ outline?:readonly Point[]
  height:number,transition:number,roadBlend?:number,sharedGrade?:boolean
 }
 export type CampusSurvey = {
@@ -152,7 +153,8 @@ export function createLandform(pack:CampusSurvey){
    const [l,r,a,b]=pad.bounds
    const dx=Math.max(l-x,0,x-r),dz=Math.max(a-z,0,z-b)
    if(dx>pad.transition||dz>pad.transition)continue
-   const distance=Math.sqrt(dx*dx+dz*dz)
+   // Keep the bounds as a broad phase for narrow, rotated foundations.
+   const distance=pad.outline?Math.max(0,polygonDistance(x,z,pad.outline)):Math.sqrt(dx*dx+dz*dz)
    if(pad.sharedGrade){
     // Close terraces use inverse distance to the exposed edges. A narrow
     // gap on one side need not shorten the ramp on the opposite side.
