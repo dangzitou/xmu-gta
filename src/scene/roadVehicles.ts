@@ -5,7 +5,7 @@ export const VEHICLE_URLS = [
   '/veh/su7.glb',
   '/veh/taxi.glb',
   '/veh/tank300.glb',
-  '/veh/wuling.glb',
+  '/veh/ev_hatch.glb',
 ] as const
 
 type LoadedVehicle = {
@@ -125,7 +125,7 @@ export async function installRoadVehicles(cars: T.Object3D[]): Promise<TrafficFl
   }
 
   // Mount all 4 models into the scene via lane containers (2 active per loop).
-  // Lane 0 shows SU7 -> Tank 300; Lane 1 shows Haixia Taxi -> Wuling MINIEV.
+  // Lane 0 shows SU7 -> Tank 300; Lane 1 shows Haixia Taxi -> Compact EV Hatchback.
   const laneEntries: LoadedVehicle[][] = cars.map((_, lane) =>
     pool.filter((_, idx) => idx % cars.length === lane),
   )

@@ -15,9 +15,10 @@ This build includes the following third-party 3D vehicle assets used on campus r
 - **Source**: Adapted from `red-suv` via `mint.gg` (`https://mint.gg/free-3d-models/red-suv`).
 - **License**: [CC0 1.0 Universal (Public Domain)](https://creativecommons.org/publicdomain/zero/1.0/)
 
-## `veh/wuling.glb` — Wuling Hongguang MINIEV Macaron
-- **Source**: Project-original geometry sculpted in Blender 5.2.2 LTS.
-- **License**: Project-original
+## `veh/ev_hatch.glb` — Compact Electric Hatchback
+- **Source**: Adapted from `yellow-electric-hatchback` via `mint.gg` (`https://mint.gg/free-3d-models/yellow-electric-hatchback`).
+- **License**: [CC0 1.0 Universal (Public Domain)](https://creativecommons.org/publicdomain/zero/1.0/)
+- **Changes**: Rescaled to 3.92 m metric length, grounded at `Y = 0`, downscaled packed textures to 1024 px, added axle pivot nodes (`wheel_FL/FR/RL/RR`), and assigned textured emissive lamp materials (`mat_hl`, `mat_tl`) in Blender.
 
 ## `veh/mountain_bike.glb` — Mountain Bike
 - **Source**: Adapted from `mountain-bike` via `mint.gg` (`https://mint.gg/free-3d-models/mountain-bike`), stainless-steel wheel spokes added and rescaled to 1.06 m wheelbase in Blender 5.2.2 LTS.
@@ -35,6 +36,7 @@ This build includes the following third-party 3D vehicle assets used on campus r
 - **Source**: Adapted from `modern-commuter-scooter` via `mint.gg` (`https://mint.gg/free-3d-models/modern-commuter-scooter`), grounded and scaled to 1.24 m height in Blender 5.2.2 LTS.
 - **License**: [CC0 1.0 Universal (Public Domain)](https://creativecommons.org/publicdomain/zero/1.0/)
 
-## `veh/ninebot.glb` — Ninebot Mechanic MMAX E-Scooter
-- **Source**: Project-original geometry sculpted in Blender 5.2.2 LTS (`xmu-island` vehicle builder), rigged with steering fork, wheels, PBR maps, and emissive lamps.
-- **License**: Project-original
+## `veh/black_moped.glb` — Black Electric Moped
+- **Source**: Adapted from `black-moped` via `mint.gg` (`https://mint.gg/free-3d-models/black-moped`).
+- **License**: [CC0 1.0 Universal (Public Domain)](https://creativecommons.org/publicdomain/zero/1.0/)
+- **Changes**: Rescaled to 1.14 m height, grounded at `Y = 0`, downscaled packed textures to 1024 px, added stainless-steel wheel spokes, and assigned textured emissive lamp materials (`mat_hl`, `mat_tl`) in Blender.
