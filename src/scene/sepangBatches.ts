@@ -6,12 +6,57 @@ import { pathDistance } from './sepangPaths'
 import { shoreGarden, lowBeds } from './sepangWaterfront'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
+// The ground is static in world space. A strip has one contiguous index
+// range along Z. For each plane take the most favourable X and Y in the
+// strip, then solve nx*x + ny*y + nz*z + d >= 0 for the possible Z range.
+// This can retain hidden rows, but never skips a row crossing the frustum.
+export function clipGround(mesh: T.Mesh, rows: number) {
+  const geometry = mesh.geometry
+  const { min, max } = geometry.boundingBox!
+  const step = (max.z - min.z) / rows
+  const stride = geometry.index!.count / rows
+  let start = 0, end = rows
+
+  mesh.intersectsFrustum = (frustum) => {
+    // Array cameras have a union of frusta, not one set of planes.
+    if (!('planes' in frustum)) {
+      start = 0
+      end = rows
+      return frustum.intersectsBox(geometry.boundingBox!)
+    }
+    let low = min.z, high = max.z
+    for (let i = 0; i < 6; i++) {
+      const { normal: n, constant } = frustum.planes[i]
+      const x = n.x > 0 ? max.x : min.x
+      const y = n.y > 0 ? max.y : min.y
+      const d = n.x * x + n.y * y + constant + 0.01 // 1 cm at grazing angles
+      if (n.z > 0) low = Math.max(low, -d / n.z)
+      else if (n.z < 0) high = Math.min(high, -d / n.z)
+      else if (d < 0) return false
+      if (low > high) return false
+    }
+    start = Math.floor((low - min.z) / step)
+    end = Math.ceil((high - min.z) / step)
+    return end > start
+  }
+
+  // Mesh.raycast also honours drawRange. Restrict it only for the draw,
+  // leaving the full static index available for ground contact queries.
+  mesh.onBeforeRender = () => {
+    if (mesh.frustumCulled) geometry.setDrawRange(start * stride, (end - start) * stride)
+  }
+  mesh.onAfterRender = () => geometry.setDrawRange(0, Infinity)
+}
+
 // Keep the original two-metre mesh. Compute normals before cutting tiles so
 // adjacent draws share the very same vertices, normals and material seams.
 export function groundTiles(material: T.Material) {
+  // 100 × 240 m strips bound the first index upload on narrow screens.
+  // Longer strips save draws but also upload more rows beyond the view.
   const cells = 600,
     stride = cells + 1,
-    span = 60
+    span = 50,
+    rows = 120
   const grid = new T.PlaneGeometry(1200, 1200, cells, cells)
   grid.rotateX(-Math.PI / 2)
   grid.translate(300, 0, 50)
@@ -32,14 +77,14 @@ export function groundTiles(material: T.Material) {
   const shore = new T.BufferAttribute(bank, 1, true)
   const root = new T.Group()
   const point = new T.Vector3()
-  for (let y = 0; y < cells; y += span)
+  for (let y = 0; y < cells; y += rows)
     for (let x = 0; x < cells; x += span) {
       const tile = new T.BufferGeometry()
       const box = new T.Box3()
-      const indices = new Uint32Array(6 * span * span)
-      for (let j = 0; j <= span; j++) {
+      const indices = new Uint32Array(6 * span * rows)
+      for (let j = 0; j <= rows; j++) {
         const offset = ((y + j) * cells + x) * 6
-        if (j < span) indices.set(grid.index!.array.subarray(offset, offset + span * 6), j * span * 6)
+        if (j < rows) indices.set(grid.index!.array.subarray(offset, offset + span * 6), j * span * 6)
         for (let i = 0; i <= span; i++)
           box.expandByPoint(point.fromBufferAttribute(position, (y + j) * stride + x + i))
       }
@@ -52,6 +97,7 @@ export function groundTiles(material: T.Material) {
       tile.boundingSphere = box.getBoundingSphere(new T.Sphere())
       const mesh = new T.Mesh(tile, material)
       mesh.receiveShadow = true
+      clipGround(mesh, rows)
       root.add(mesh)
     }
   return root

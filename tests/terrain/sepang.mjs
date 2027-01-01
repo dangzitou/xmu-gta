@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { checkGuide } from './sepangGuide.mjs'
 import { checkVisibility } from './sepangVisibility.mjs'
+import { checkGround } from './sepangGround.mjs'
 import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { checkSepangHalls } from './sepangHalls.mjs'
@@ -149,6 +150,7 @@ try {
     }
   }
   assert(covered.every((cell) => cell === 1))
+  checkGround(tiles, stops, floor)
 
   // Compare feet to the rendered slope, including the bends at both
   // ends of the ramp to B4 and LY. The ground triangles are two metres.
@@ -169,6 +171,8 @@ try {
   }
   console.log('Audience garden walking surface', drift, worstGarden)
   assert(drift < .05)
+  const { checkWestGround } = await import('./sepangWestGround.mjs')
+  await checkWestGround(server, tiles[0].parent, land, floor, obstruction, pathDistance)
 
   // Ray-test the actual two-metre triangles against the stage. Sampling
   // just the procedural elevation misses cells crossing the platform rim.

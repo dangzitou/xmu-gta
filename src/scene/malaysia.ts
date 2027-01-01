@@ -4,6 +4,7 @@ import { finishFurong, musicApron, lightShore, bankRushes } from './sepangStage'
 import { lakeReflection } from './sepangReflection'
 import { dressBay, promenade, lakeFinish } from './sepangFinish'
 import { groundTiles, sepangBatches } from './sepangBatches'
+import { westGround } from './sepangWestGround'
 import { compactSepang } from './sepangVisibility'
 import {
   world,
@@ -46,7 +47,8 @@ const assets = Promise.all([...campus, '/XmuKit.glb'].map((url) => loader.loadAs
 const hud = document.querySelector('main')!
 const lawn = promenade()
 lightShore(lawn)
-world.add(groundTiles(lawn))
+const terrain = groundTiles(lawn)
+world.add(terrain)
 const water = land.waters[0]
 const outline = new T.Shape(water.points.map(([x, z]) => new T.Vector2(x, -z)))
 const mirror = lakeReflection(water.level, darkness, wetness)
@@ -106,6 +108,7 @@ const rain = new T.LineSegments(
   new T.LineBasicMaterial({ color: 0xc6e2ff, opacity: 0.35, transparent: true, depthWrite: false }),
 )
 world.add(rain)
+world.add(westGround(terrain))
 const memorial = (await memorialAsset).scene
 const updateMemorial = mountMemorial(memorial, darkness, memorialRain)
 world.add(memorial)
