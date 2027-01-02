@@ -315,14 +315,11 @@ def bind_for_blender():
         shader = nodes.get('Principled BSDF')
         image = nodes.new('ShaderNodeTexImage')
         path = ROOT / 'public/materials' / (key+'.webp')
-        # Load using a short relative path, so the saved file never stores
-        # workstation-specific absolute paths, even in fixed-size buffers.
-        cwd = Path.cwd()
-        try:
-            os.chdir(ROOT/'art')
-            image.image = bpy.data.images.load('../public/materials/'+path.name)
-        finally:
-            os.chdir(cwd)
+        # Load through an absolute path because Blender does not resolve the
+        # process working directory on Windows, then re-point the datablock at
+        # a short relative path so the saved file never stores a workstation
+        # specific location, even in fixed-size buffers.
+        image.image = bpy.data.images.load(str(path.resolve()))
         image.image.filepath = '//../public/materials/'+path.name
         if scale != 1:
             uv = nodes.new('ShaderNodeTexCoord')
@@ -384,7 +381,10 @@ def verify():
     assert len(roots) == 13 and scene.unit_settings.system == 'METRIC'
     for image in bpy.data.images:
         if image.source == 'FILE':
-            assert image.filepath.startswith('//../public/materials/') and image.size[0] > 0
+            # Blender rewrites separators to the host style when saving, so
+            # compare the portable form rather than the raw string.
+            assert image.filepath.replace('\\', '/').startswith(
+                '//../public/materials/') and image.size[0] > 0
     for root in roots:
         assert root.location.length == 0 and root.children
         for child in root.children:
