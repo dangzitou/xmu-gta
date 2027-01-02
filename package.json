@@ -15,7 +15,7 @@
     "pack": "python3 tools/pack.py",
     "check": "python3 tools/check.py --ci",
     "test:types": "tsc --noEmit",
-    "test": "tsc --noEmit && node --experimental-strip-types --test tests/stream.test.mjs tests/sheet.test.mjs tests/viewBudget.test.mjs tests/jingxianFoliage.test.mjs tests/fallRecovery.test.mjs tests/campusBus.test.mjs tests/multiplayer.test.mjs tests/mobileControls.test.mjs tests/npc.test.mjs tests/students.test.mjs tests/tabby.test.mjs tests/shuttleAsset.test.mjs tests/shuttle.test.mjs tests/surface_physics.test.mjs && node --experimental-strip-types tests/studentRig.mjs && python3 -m unittest discover -s tests/framework -v && python3 tools/check.py --ci",
+    "test": "tsc --noEmit && node --experimental-strip-types --test tests/stream.test.mjs tests/sheet.test.mjs tests/viewBudget.test.mjs tests/jingxianFoliage.test.mjs tests/fallRecovery.test.mjs tests/campusBus.test.mjs tests/multiplayer.test.mjs tests/mobileControls.test.mjs tests/npc.test.mjs tests/students.test.mjs tests/tabby.test.mjs tests/shuttleAsset.test.mjs tests/shuttle.test.mjs tests/surface_physics.test.mjs tests/bikeLivery.test.mjs && node --experimental-strip-types tests/studentRig.mjs && python3 -m unittest discover -s tests/framework -v && python3 tools/check.py --ci",
     "test:arrival-browser": "node tests/interaction-prompts.mjs && node tests/branches.mjs && node tests/return.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build && python3 tools/check.py --dist",
