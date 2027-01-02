@@ -1,8 +1,11 @@
 import * as T from 'three'
 import { loader, prepare } from './engine'
+import { applyLivery, cloneMaterials, tintBodywork, type Livery } from './vehicleLivery'
 
 export type RealBikeVariant = 'mountain' | 'commuter'
 export type RealScooterVariant = 'yadea' | 'modern' | 'black_moped'
+
+export { applyLivery, LIVERY_HEX, type Livery } from './vehicleLivery'
 
 export type VehicleAnchors = {
   gripX: number
@@ -138,17 +141,21 @@ export function loadRealTwoWheelers(): Promise<boolean> {
   })())
 }
 
-export function createRealBikeVisual(variant: RealBikeVariant): BikeEntry | null {
+export function createRealBikeVisual(variant: RealBikeVariant, livery?: Livery): BikeEntry | null {
   const tpl = bikeCache[variant]
   if (!tpl) return null
   const root = tpl.clone(true)
   root.name = variant === 'mountain' ? 'RealMountainBike' : 'RealCommuterBike'
+  if (livery) {
+    // Instance materials are cloned first: the parked rank must not repaint the player bike.
+    applyLivery(root, livery)
+  }
   return { root, variant, anchors: BIKE_ANCHORS[variant] }
 }
 
 const SCOOTER_ORDER: RealScooterVariant[] = ['yadea', 'modern', 'black_moped']
 
-export function createRealScooterVisual(index?: number): ScooterEntry | null {
+export function createRealScooterVisual(index?: number, livery?: Livery): ScooterEntry | null {
   // Cycle independently of rider array index because studentRoutes assigns i % 3 === 2 to bicycles.
   const slot = index === undefined ? scooterSpawnCounter++ : scooterSpawnCounter++
   const key = SCOOTER_ORDER[Math.abs(Math.floor(slot)) % SCOOTER_ORDER.length]
@@ -156,6 +163,9 @@ export function createRealScooterVisual(index?: number): ScooterEntry | null {
   if (!entry) return null
   const root = entry.scene.clone(true)
   root.name = `RealScooter_${key}`
+  // Lamps are driven per instance, so each scooter always gets its own material set.
+  cloneMaterials(root)
+  if (livery) tintBodywork(root, livery)
 
   const lights: ScooterEntry['lights'] = []
   const seen = new Set<T.Material>()
