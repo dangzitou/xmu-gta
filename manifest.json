@@ -1,0 +1,1430 @@
+{
+  "schemaVersion": 1,
+  "project": "xmu-east",
+  "coordinateSystem": {
+    "blender": "1 unit = 1 m; X north, Y west, Z up; East Gate center = origin",
+    "gltf": "+X north, -Z west, +Y up"
+  },
+  "diagnostics": {
+    "targetCanvas": "1920x1080",
+    "targetFps": 60,
+    "frameBudgetMs": 16.7,
+    "p95WarningMs": 22.0,
+    "visibleTrianglesHint": 1800000,
+    "drawCallsHint": 750,
+    "memoryHintMiB": 768,
+    "growthWarningRatio": 0.2
+  },
+  "assets": [
+    {
+      "id": "calibration",
+      "visibility": "public",
+      "kind": "pilot-blend",
+      "blend": "art/Calibration.blend",
+      "export": "art/exports/Hoop.glb",
+      "output": null,
+      "sources": [
+        "tools/pilot.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [],
+      "origin": "Local device calibration and inverted-U bicycle hoop sample",
+      "license": "Project-original",
+      "usedBy": []
+    },
+    {
+      "id": "gate",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/Jingxian.blend",
+      "export": "art/exports/Gate.glb",
+      "output": "public/Gate.glb",
+      "sources": [
+        "art/build.py",
+        "art/source/gate.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "East Gate & street facade geometry built in Blender from photo-proportion estimates (exact dimensions pending field survey)",
+      "license": "Project-original",
+      "usedBy": [
+        "src/scene/engine.ts"
+      ]
+    },
+    {
+      "id": "entry",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/Entry.blend",
+      "export": "art/exports/Entry.glb",
+      "output": "public/Entry.glb",
+      "sources": [
+        "art/source/build_entry.py",
+        "art/source/entry.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "East Gate entry booth, service tent, and props built in Blender",
+      "license": "Project-original",
+      "usedBy": [
+        "src/world.ts"
+      ]
+    },
+    {
+      "id": "campus",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/Campus.blend",
+      "export": "art/exports/Campus.glb",
+      "output": "public/Campus.glb",
+      "sources": [
+        "art/source/campus.py",
+        "src/scene/jingxianSouth.json",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Campus buildings along Jingxian Road (Phase 1 east segment) built in Blender from public plan estimates",
+      "license": "Project-original",
+      "usedBy": [
+        "src/scene/campus.ts"
+      ]
+    },
+    {
+      "id": "campus-west",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/CampusWest.blend",
+      "export": "art/exports/CampusWest.glb",
+      "output": "public/CampusWest.glb",
+      "sources": [
+        "art/source/campus_west.py",
+        "art/source/campus.py",
+        "src/scene/jingxianSouth.json",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Westward Jingxian Road and roundabout. Lab 4 follows OSM way 947167726 and the Fujian housing department's Energy Materials Building project photos. See refs/来源.md.",
+      "license": "Project-original geometry. OpenStreetMap contributors, ODbL 1.0 for the Lab 4 footprint.",
+      "usedBy": [
+        "src/scene/campus.ts"
+      ]
+    },
+    {
+      "id": "east-outer",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/EastOuter.blend",
+      "export": "art/exports/EastOuter.glb",
+      "output": "public/EastOuter.glb",
+      "sources": [
+        "art/source/east_outer.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "East outer Sha Mei Road pedestrian overpass, bus stops, sidewalks, and opposite-side community enclosure built in Blender from OSM footprints and proportion estimates",
+      "license": "Project-original",
+      "usedBy": [
+        "src/scene/campus.ts"
+      ]
+    },
+    {
+      "id": "sports-phase1",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/SportsPhase1.blend",
+      "export": "art/exports/SportsPhase1.glb",
+      "output": "public/SportsPhase1.glb",
+      "sources": [
+        "art/source/sports_phase1.py",
+        "art/source/sports_stand.py",
+        "art/source/sports_fields.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original Xiang’an Phase I stadium (flush field, raised +3.0 m grandstands, north entrance portal) and court banks. Underground parking portals P1–P4 placed from OpenStreetMap nodes 13452643853–13452643856 (P4 shifted west to stay clear of Jingxian Road sidewalk).",
+      "license": "Project-original geometry. OpenStreetMap contributors, ODbL 1.0 for P1–P4 parking ramp locations.",
+      "usedBy": [
+        "src/scene/campus.ts"
+      ]
+    },
+    {
+      "id": "nanguang-life",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/NanguangLife.blend",
+      "export": "art/exports/NanguangLife.glb",
+      "output": "public/NanguangLife.glb",
+      "sources": [
+        "art/source/nanguang_life.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/nanguang.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original Nanguang halls, Jingfeng dining hall and Phase I shopping arcade. Plan estimates from OpenStreetMap contributors (ODbL, refs/来源.md).",
+      "license": "Project-original geometry and signs, ODbL-1.0 for derived plan data",
+      "usedBy": [
+        "src/scene/nanguang.ts"
+      ]
+    },
+    {
+      "id": "furong-center",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/FurongCenter.blend",
+      "export": "art/exports/FurongCenter.glb",
+      "output": "public/FurongCenter.glb",
+      "sources": [
+        "art/source/furong_center.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Project-original activity centre and residences. Placement estimates from the campus map and OpenStreetMap contributors (ODbL 1.0), see refs/来源.md.",
+      "license": "Project-original",
+      "usedBy": [
+        "src/scene/furong.ts"
+      ]
+    },
+    {
+      "id": "informatics-west",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/InformaticsWest.blend",
+      "export": "art/exports/InformaticsWest.glb",
+      "output": "public/InformaticsWest.glb",
+      "sources": [
+        "art/source/informatics_west.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/informatics-west.json",
+        "src/scene/survey.json",
+        "public/materials/campus-granite.webp",
+        "public/materials/campus-roof.webp",
+        "public/materials/campus-roof-n.webp",
+        "public/materials/campus-brick.webp",
+        "public/materials/masonry.webp",
+        "public/materials/cut.webp",
+        "public/materials/grass.webp",
+        "public/materials/sidewalk.webp"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Xiangan west gate, Informatics 1–6 and terraces. XMU 2024 plan and 2022 aerial views, footprint checks © OpenStreetMap contributors, project GLO-30 relief. See refs/来源.md.",
+      "license": "Project-original meshes; map data © OpenStreetMap contributors (ODbL), https://www.openstreetmap.org/copyright",
+      "usedBy": [
+        "src/scene/campus.ts"
+      ]
+    },
+    {
+      "id": "xa-dorms-nw",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/XA_DormsNW.blend",
+      "export": "art/exports/XA_DormsNW.glb",
+      "output": "public/XA_DormsNW.glb",
+      "sources": [
+        "art/source/xa_dorms_nw.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/northwest.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original linked apartment modules, NW dormitories, Fengting canteen and athletics ground. Plan estimates from OpenStreetMap contributors (ODbL, refs/来源.md).",
+      "license": "Project-original geometry and signs, ODbL-1.0 for derived plan data",
+      "usedBy": [
+        "src/scene/northwest.ts"
+      ]
+    },
+    {
+      "id": "xmu-kit",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/XmuKit.blend",
+      "export": "art/exports/XmuKit.glb",
+      "output": "public/XmuKit.glb",
+      "sources": [
+        "art/source/xmu_kit.py",
+        "art/source/fabricate.py",
+        "art/source/kit_textures.py"
+      ],
+      "inputs": [
+        "src/scene/bump.json",
+        "public/materials/kit-delonix-bloom.webp",
+        "public/materials/kit-foliage-camphor.webp",
+        "public/materials/kit-foliage-delonix.webp",
+        "public/materials/kit-foliage-shrub.webp",
+        "public/materials/kit-palm-frond.webp",
+        "public/materials/bark.webp",
+        "public/materials/palm.webp",
+        "public/materials/cut.webp",
+        "public/materials/setts.webp"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original campus trees, fronds, fixtures and traffic-calming modules; existing baked bark, palm, cut and setts maps from materials-polyhaven-cc0",
+      "license": "Project-original + CC0-1.0 (Poly Haven surface maps)",
+      "usedBy": [
+        "src/scene/kit.ts"
+      ]
+    },
+    {
+      "id": "cast",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/Cast.blend",
+      "export": "art/exports/Cast.glb",
+      "output": "public/Cast.glb",
+      "sources": [
+        "art/source/cast.py",
+        "art/source/cast_base.py",
+        "art/source/cast_costume.py",
+        "art/source/cast_luggage.py",
+        "art/source/cast_portrait.py",
+        "art/source/cast_head_data.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "refs/cast/male.npz",
+        "refs/cast/female.npz"
+      ],
+      "packOptions": [],
+      "origin": "Original student/volunteer cast & luggage; face/hand topology derived from MakeHuman Community MPFB2 CC0 data (see refs/cast/README.md and refs/cast/LICENSE.ASSETS.md)",
+      "license": "Project-original + CC0-1.0 (MPFB2 data)",
+      "usedBy": [
+        "src/scene/cast.ts",
+        "src/scene/player.ts"
+      ]
+    },
+    {
+      "id": "veh-shuttle",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/Veh_Shuttle.blend",
+      "export": "art/exports/Veh_Shuttle.glb",
+      "output": "public/veh/Shuttle.glb",
+      "sources": [
+        "art/source/veh_shuttle.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-normal",
+        "11"
+      ],
+      "origin": "Original electric shuttle with hinged side gates, axle pivots and two distance levels.",
+      "license": "Project-original geometry and hand-drawn lettering, no external assets",
+      "usedBy": [
+        "src/scene/shuttle.ts"
+      ],
+      "budget": {
+        "nearTriangles": 30000,
+        "farTriangles": 3000,
+        "packedBytes": 220000
+      }
+    },
+    {
+      "id": "veh-su7",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/su7.glb",
+      "sources": [],
+      "inputs": [],
+      "origin": "Xiaomi SU7 Max 3D model by Sketchfab user s1657270997, optimized glTF adapted via alphardex/su7-replica (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC-BY-4.0",
+      "usedBy": [
+        "src/scene/roadVehicles.ts"
+      ]
+    },
+    {
+      "id": "veh-taxi",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/taxi.glb",
+      "sources": [],
+      "inputs": [],
+      "origin": "Xiamen Haixia Taxi (BYD Qin PLUS EV) adapted from electric-taxi-car via mint.gg (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
+      "usedBy": [
+        "src/scene/roadVehicles.ts"
+      ]
+    },
+    {
+      "id": "veh-tank300",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/tank300.glb",
+      "sources": [],
+      "inputs": [],
+      "origin": "Tank 300 SUV adapted from red-suv via mint.gg (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
+      "usedBy": [
+        "src/scene/roadVehicles.ts"
+      ]
+    },
+    {
+      "id": "veh-ev-hatch",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/ev_hatch.glb",
+      "sources": [
+        "art/source/adapt_cc0_vehicles.py"
+      ],
+      "inputs": [],
+      "origin": "Compact yellow electric hatchback adapted from yellow-electric-hatchback via mint.gg, scaled to 3.92 m length with axle pivots and textured emissive lamp slots in Blender 5.2.2 LTS (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
+      "usedBy": [
+        "src/scene/roadVehicles.ts"
+      ]
+    },
+    {
+      "id": "veh-mountain-bike",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/mountain_bike.glb",
+      "sources": [
+        "art/source/adapt_cc0_vehicles.py"
+      ],
+      "inputs": [],
+      "origin": "Mountain bike adapted from mountain-bike via mint.gg with added stainless-steel wheel spokes and 1.06 m wheelbase in Blender 5.2.2 LTS (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
+      "usedBy": [
+        "src/scene/realVehicles2w.ts",
+        "src/scene/transport.ts",
+        "src/game.ts"
+      ]
+    },
+    {
+      "id": "veh-commuter-bike",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/commuter_bike.glb",
+      "sources": [
+        "art/source/adapt_cc0_vehicles.py"
+      ],
+      "inputs": [],
+      "origin": "City commuter bicycle with tubular rear rack adapted from electric-bike via mint.gg with added stainless-steel wheel spokes and 1.06 m wheelbase in Blender 5.2.2 LTS (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
+      "usedBy": [
+        "src/scene/realVehicles2w.ts",
+        "src/scene/transport.ts",
+        "src/game.ts"
+      ]
+    },
+    {
+      "id": "veh-yadea",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/yadea.glb",
+      "sources": [],
+      "inputs": [],
+      "origin": "Yadea Guanneng Q50 vintage scooter adapted from mint-green-retro-scooter via mint.gg, rigged in Blender 5.2.2 LTS (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
+      "usedBy": [
+        "src/scene/realVehicles2w.ts",
+        "src/scene/transport.ts"
+      ]
+    },
+    {
+      "id": "veh-scooter-modern",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/scooter_modern.glb",
+      "sources": [
+        "art/source/adapt_cc0_vehicles.py"
+      ],
+      "inputs": [],
+      "origin": "Modern commuter scooter adapted from modern-commuter-scooter via mint.gg, grounded and scaled to 1.24 m height in Blender 5.2.2 LTS (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
+      "usedBy": [
+        "src/scene/realVehicles2w.ts",
+        "src/scene/transport.ts"
+      ]
+    },
+    {
+      "id": "veh-black-moped",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "output": "public/veh/black_moped.glb",
+      "sources": [
+        "art/source/adapt_cc0_vehicles.py"
+      ],
+      "inputs": [],
+      "origin": "Black campus electric moped adapted from black-moped via mint.gg, scaled to 1.14 m height with stainless-steel wheel spokes and textured emissive lamp slots in Blender 5.2.2 LTS (see public/THIRD_PARTY_NOTICES.md).",
+      "license": "CC0-1.0",
+      "usedBy": [
+        "src/scene/realVehicles2w.ts",
+        "src/scene/transport.ts"
+      ]
+    },
+    {
+      "id": "char-arrival",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/Char_Arrival.blend",
+      "export": "art/exports/Arrival.glb",
+      "output": "public/char/Arrival.glb",
+      "sources": [
+        "art/source/char_arrival.py",
+        "art/source/cast_base.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": ["art/Cast.blend"],
+      "packOptions": ["--quantize-position", "16"],
+      "origin": "Original arrival outfit, hair and pack over CampusB from Cast.blend. Face and hand topology from MPFB2 CC0 (refs/cast/README.md).",
+      "license": "Project-original + CC0-1.0 (MPFB2 data)",
+      "usedBy": ["src/scene/player.ts", "src/scene/cast.ts"]
+    },
+    {
+      "id": "char-welcome",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/Char_Welcome.blend",
+      "export": "art/exports/Welcome.glb",
+      "output": "public/char/Welcome.glb",
+      "sources": [
+        "art/source/char_welcome.py",
+        "art/source/char_arrival.py",
+        "art/source/cast_base.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": ["art/Cast.blend"],
+      "packOptions": ["--quantize-position", "16"],
+      "origin": "Original volunteer portrait, camellia hair clip and badge rig over WelcomeA from Cast.blend. Face and hand topology from MPFB2 CC0 (refs/cast/README.md).",
+      "license": "Project-original + CC0-1.0 (MPFB2 data)",
+      "usedBy": ["src/scene/arrival.ts", "src/scene/cast.ts"]
+    },
+    {
+      "id": "transport-cycle",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/TransportCycle.blend",
+      "export": "art/exports/TransportCycle.glb",
+      "output": "public/TransportCycle.glb",
+      "sources": [
+        "art/source/transport_cycle.py",
+        "art/source/transport_tools.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-normal",
+        "11"
+      ],
+      "origin": "Campus bicycle prototype built in Blender",
+      "license": "Project-original",
+      "usedBy": [
+        "src/scene/transport.ts"
+      ]
+    },
+    {
+      "id": "transport-scooter",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/TransportScooter.blend",
+      "export": "art/exports/TransportScooter.glb",
+      "output": "public/TransportScooter.glb",
+      "sources": [
+        "art/source/transport_scooter.py",
+        "art/source/transport_tools.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-normal",
+        "11"
+      ],
+      "origin": "Campus e-bike/scooter prototypes built in Blender",
+      "license": "Project-original",
+      "usedBy": [
+        "src/scene/transport.ts"
+      ]
+    },
+    {
+      "id": "npc-students",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/NPC_Students.blend",
+      "export": "art/exports/NPC_Students.glb",
+      "output": "public/npc/Students.glb",
+      "sources": [
+        "art/source/npc_students.py",
+        "art/source/student_tailoring.py",
+        "art/source/char_arrival.py",
+        "art/source/cast_base.py",
+        "art/source/cast_portrait.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "art/Cast.blend"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16"
+      ],
+      "origin": "Original campus and running outfits, facial rigging and accessories derived from project Cast and Arrival rigs. Face and hands use MPFB2 CC0 data, see refs/cast/LICENSE.ASSETS.md",
+      "license": "Project-original + CC0-1.0 (MPFB2 data)",
+      "usedBy": [
+        "src/scene/students.ts",
+        "src/scene/cast.ts"
+      ]
+    },
+    {
+      "id": "npc-tabby",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/NPC_Tabby.blend",
+      "export": "art/exports/NPC_Tabby.glb",
+      "output": "public/npc/Tabby.glb",
+      "sources": [
+        "art/source/npc_tabby.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16"
+      ],
+      "origin": "Original low-poly Xiang'an tabby and sliding rain canopy, procedural geometry and vertex colours",
+      "license": "Project-original",
+      "usedBy": [
+        "src/scene/npc.ts"
+      ]
+    },
+    {
+      "id": "nailong-local",
+      "visibility": "local-only",
+      "kind": "runtime-glb",
+      "blend": "art/NaiLong.blend",
+      "export": "art/NaiLong.glb",
+      "output": "public/NaiLong.glb",
+      "sources": [],
+      "inputs": [],
+      "packOptions": [],
+      "origin": "Client-supplied character kept strictly local; excluded from public Git history.",
+      "license": "Private / local-only (not redistributed)",
+      "usedBy": []
+    },
+    {
+      "id": "jingxian-legacy",
+      "visibility": "local-only",
+      "kind": "runtime-glb",
+      "blend": null,
+      "export": null,
+      "output": "public/Jingxian.glb",
+      "sources": [],
+      "inputs": [],
+      "packOptions": [],
+      "origin": "Earlier unpacked East Gate GLB kept locally for side-by-side comparison; excluded from Git history.",
+      "license": "Local-only legacy artifact",
+      "usedBy": []
+    },
+    {
+      "id": "south-lab",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/SouthLab.blend",
+      "export": "art/exports/SouthLab.glb",
+      "output": "public/SouthLab.glb",
+      "sources": [
+        "art/source/south_lab.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py",
+        "src/scene/southLab.json"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Tan Kah Kee laboratory courtyards, Qunxian East Road and South Gate 1. Xiamen University 2024.09 planning diagram, OSM contributors (ODbL, way 947167730/731 and gate/stop nodes). Details and heights estimated.",
+      "license": "Project-original geometry. OpenStreetMap contributors, ODbL 1.0 (survey control points).",
+      "usedBy": [
+        "src/scene/campus.ts",
+        "src/scene/southLab.ts"
+      ]
+    },
+    {
+      "id": "xa-ocean-eco",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/XA_OceanEco.blend",
+      "export": "art/exports/XA_OceanEco.glb",
+      "output": "public/XA_OceanEco.glb",
+      "sources": [
+        "art/source/xa_ocean_eco.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py",
+        "tests/terrain/ocean_profile.mjs"
+      ],
+      "inputs": [
+        "src/scene/xiangan.json",
+        "src/scene/survey.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Project-original science courts and bridges. Placement estimates from the campus map and OpenStreetMap contributors (ODbL 1.0), see refs/来源.md.",
+      "license": "Project-original",
+      "usedBy": [
+        "src/scene/ocean.ts"
+      ]
+    },
+    {
+      "id": "xa-dorms-ne",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/XA_DormsNE.blend",
+      "export": "art/exports/XA_DormsNE.glb",
+      "output": "public/XA_DormsNE.glb",
+      "sources": [
+        "art/source/xa_dorms_ne.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/northeast.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original linked apartment modules, Nanan 1-13 and Furong 4-10. Plan estimates from OpenStreetMap contributors (ODbL, refs/来源.md).",
+      "license": "Project-original geometry and signs, ODbL-1.0 for derived plan data",
+      "usedBy": [
+        "src/scene/northeast.ts"
+      ]
+    },
+    {
+      "id": "xa-lake-stage",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/XA_LakeStage.blend",
+      "export": "art/exports/XA_LakeStage.glb",
+      "output": "public/XA_LakeStage.glb",
+      "sources": [
+        "art/source/xa_lake_stage.py",
+        "art/source/fabricate.py",
+        "src/scene/lakeStage.json"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Xiang'an Student Square. OpenStreetMap ways 1466730532 and 1467233384. Stage structure estimated from 2020 XMU construction and opening photos.",
+      "license": "Project-original geometry. OpenStreetMap contributors, ODbL 1.0 for footprint anchors.",
+      "usedBy": [
+        "src/scene/lakeStage.ts",
+        "src/scene/campus.ts"
+      ]
+    },
+    {
+      "id": "central-axis",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/CentralAxis.blend",
+      "export": "art/exports/CentralAxis.glb",
+      "output": "public/CentralAxis.glb",
+      "sources": [
+        "art/source/central_axis.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py",
+        "src/scene/centralAxis.json"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Xiamen University Xiangan campus central axis, 2024.09 planning diagram, OpenStreetMap way 935741263 and surveyed lake polygons, 30 m terrain grade. Architectural details inferred.",
+      "license": "Project-original geometry. OpenStreetMap contributors, ODbL 1.0 (survey control points).",
+      "usedBy": [
+        "src/scene/axis.ts",
+        "src/scene/campus.ts"
+      ]
+    },
+    {
+      "id": "xa-bamin-hill",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/XA_BaminHill.blend",
+      "export": "art/exports/XA_BaminHill.glb",
+      "output": "public/XA_BaminHill.glb",
+      "sources": [
+        "art/source/xa_bamin_hill.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/bamin.json",
+        "src/scene/baminPads.ts",
+        "tests/terrain/bamin_ground.mjs"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original Bamin waterfront, labs, supply station, driving range and hillside landscaping. Plan estimates from OpenStreetMap contributors (ODbL). Station area and height from XMU's project summary (refs/来源.md).",
+      "license": "Project-original geometry and plants, ODbL-1.0 for derived plan data",
+      "usedBy": [
+        "src/scene/bamin.ts"
+      ]
+    },
+    {
+      "id": "xa-med-bio",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/XA_MedBio.blend",
+      "export": "art/exports/XA_MedBio.glb",
+      "output": "public/XA_MedBio.glb",
+      "sources": [
+        "art/source/xa_med_bio.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py",
+        "tests/terrain/med_profile.mjs",
+        "src/scene/medRidge.ts"
+      ],
+      "inputs": [
+        "src/scene/xiangan.json",
+        "src/scene/survey.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Project-original medical campus and observatory. Placement estimates from the campus map and OpenStreetMap contributors (ODbL 1.0), see refs/来源.md.",
+      "license": "Project-original",
+      "usedBy": [
+        "src/scene/med.ts"
+      ]
+    },
+    {
+      "id": "props-sorting",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/PropsSorting.blend",
+      "export": "art/exports/PropsSorting.glb",
+      "output": "public/PropsSorting.glb",
+      "sources": [
+        "art/source/props_sorting.py",
+        "art/source/sorting_export.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16"
+      ],
+      "origin": "Original four-stream sorting station and geometric pictograms. Two linked placements on Jingxian Road.",
+      "license": "Project-original geometry, no external textures",
+      "usedBy": [
+        "src/scene/sorting.ts"
+      ]
+    },
+    {
+      "id": "xa-north-core",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/XA_NorthCore.blend",
+      "export": "art/exports/XA_NorthCore.glb",
+      "output": "public/XA_NorthCore.glb",
+      "sources": [
+        "art/source/xa_north_core.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/xiangan.json",
+        "src/scene/survey.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Project-original north campus sports, academic and service buildings. Placement from the campus map and OpenStreetMap contributors (ODbL 1.0), including Siyuan annex way 1459556764. Exterior proportions estimated from XMU construction photos, see refs/来源.md.",
+      "license": "Project-original",
+      "usedBy": [
+        "src/scene/northCore.ts"
+      ]
+    },
+    {
+      "id": "sm-haiyun",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/SM_Haiyun.blend",
+      "export": "art/exports/SM_Haiyun.glb",
+      "output": "public/sm/Haiyun.glb",
+      "sources": [
+        "art/source/sm_haiyun.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/haiyunSite.ts",
+        "tests/terrain/haiyun_ground.mjs",
+        "src/scene/survey-siming.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original Haiyun teaching court and 16 linked residence buildings. Plan estimates from OpenStreetMap contributors (ODbL, refs/来源.md).",
+      "license": "Project-original geometry and signs, ODbL-1.0 for derived plan data",
+      "usedBy": [
+        "src/scene/haiyun.ts"
+      ]
+    },
+    {
+      "id": "sm-shangxian-baicheng",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/SM_ShangxianBaicheng.blend",
+      "export": "art/exports/SM_ShangxianBaicheng.glb",
+      "output": "public/sm/ShangxianBaicheng.glb",
+      "sources": [
+        "art/source/sm_shangxian_baicheng.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py",
+        "src/scene/simingCoast.json"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Siming campus. Jiannan Hall, Shangxian terraces, Yanwu sports ground and Baicheng bridge. OSM road vectors and building outlines. Heights tied to survey-siming and an inferred stand profile.",
+      "license": "Project-original geometry. OpenStreetMap contributors, ODbL 1.0 (survey control points). Copernicus GLO-30.",
+      "usedBy": [
+        "src/scene/siming.ts",
+        "src/scene/simingCoast.ts"
+      ]
+    },
+    {
+      "id": "sm-qunxian-songen",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/SM_QunxianSongen.blend",
+      "export": "art/exports/SM_QunxianSongen.glb",
+      "output": "public/sm/QunxianSongen.glb",
+      "sources": [
+        "art/source/sm_qunxian_songen.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py",
+        "src/scene/simingCore.json"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Siming campus, local Qunxian Gate datum. Qunxian arcades, Jiageng skyline and Furong Lake. Survey points from the OSM campus plan, heights inferred from the existing Siming terrain.",
+      "license": "Project-original geometry. OpenStreetMap contributors, ODbL 1.0 (survey control points). Copernicus GLO-30.",
+      "usedBy": [
+        "src/scene/siming.ts",
+        "src/scene/simingCore.ts"
+      ]
+    },
+    {
+      "id": "sm-academic-north",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/SM_AcademicNorth.blend",
+      "export": "art/exports/SM_AcademicNorth.glb",
+      "output": "public/sm/AcademicNorth.glb",
+      "sources": [
+        "art/source/sm_academic.py",
+        "art/source/sm_academic_hero.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py",
+        "src/scene/simingAcademic.json"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Siming campus core academic & Guoguang/North quarter (#77). Main Library, Economics, Chemistry (Lu Jiaxi Hall), Nanqiang, Visitor Center, Zhong Mingxuan, Keli, Jianwen, Guoguang 1-3, Library reflecting pool, and hillside dorms built from OSM footprints and Copernicus GLO-30 terrain levels.",
+      "license": "Project-original geometry. OpenStreetMap contributors, ODbL 1.0 (building footprints). Copernicus GLO-30.",
+      "usedBy": [
+        "src/scene/siming.ts",
+        "src/scene/simingAcademic.ts"
+      ]
+    },
+    {
+      "id": "sm-furong-tunnel",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/SM_FurongTunnel.blend",
+      "export": "art/exports/SM_FurongTunnel.glb",
+      "output": "public/sm/FurongTunnel.glb",
+      "sources": [
+        "art/source/sm_furong_tunnel.py",
+        "art/source/fabricate.py",
+        "art/source/campus.py"
+      ],
+      "inputs": [
+        "src/scene/furongRoute.ts"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original Furong tunnel lining, campus scenery and hill murals. OpenStreetMap way 151338217 and local terrain.",
+      "license": "Project-original geometry, ODbL-1.0 for footprints",
+      "usedBy": [
+        "src/scene/furongWalk.ts"
+      ]
+    },
+    {
+      "id": "my-kah-kee",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/MY_KahKee.blend",
+      "export": "art/exports/MY_KahKee.glb",
+      "output": "public/my/KahKee.glb",
+      "sources": [
+        "art/source/my_kah_kee.py",
+        "art/source/kah_kee_garden.py",
+        "art/source/kah_kee_lettering.py",
+        "art/source/kah_kee_suit.py",
+        "art/source/kah_kee_cast.py",
+        "art/source/kah_kee_portrait.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/MY_KahKee.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original model of the Tan Kah Kee monument in the XMUM forecourt. Pose and proportions estimated from XMUM publications. See refs/来源.md.",
+      "license": "Project-original models",
+      "usedBy": [
+        "src/scene/malaysia.ts"
+      ]
+    },
+    {
+      "id": "my-central-axis",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/MY_CentralAxis.blend",
+      "export": "art/exports/MY_CentralAxis.glb",
+      "output": "public/my/CentralAxis.glb",
+      "sources": [
+        "art/source/my_central_axis.py",
+        "art/source/sepang_halls.py",
+        "art/source/sepang.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/MY_CentralAxis.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original Sepang A1-A5 geometry. Estimated OSM footprints and XMUM exterior references documented in refs/来源.md and refs/terrain/SITES.md.",
+      "license": "Project-original models, ODbL-1.0 for OpenStreetMap plan data",
+      "usedBy": [
+        "src/scene/malaysia.ts"
+      ]
+    },
+    {
+      "id": "my-furong",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/MY_Furong.blend",
+      "export": "art/exports/MY_Furong.glb",
+      "output": "public/my/Furong.glb",
+      "sources": [
+        "art/source/my_furong.py",
+        "art/source/sepang.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/MY_Furong.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original model of the Sepang lakeside stage and footbridge. Estimated proportions from XMUM publications, registered to the local lake survey. See refs/来源.md.",
+      "license": "Project-original models, ODbL-1.0 for OpenStreetMap plan data",
+      "usedBy": [
+        "src/scene/malaysia.ts"
+      ]
+    },
+    {
+      "id": "my-life-dorms",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/MY_LifeDorms.blend",
+      "export": "art/exports/MY_LifeDorms.glb",
+      "output": "public/my/LifeDorms.glb",
+      "sources": [
+        "art/source/my_life_dorms.py",
+        "art/source/sepang.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/MY_LifeDorms.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Sepang campus original geometry based on OSM footprint estimates. See refs/terrain/SITES.md.",
+      "license": "Project-original models, ODbL-1.0 for OpenStreetMap plan data",
+      "usedBy": [
+        "src/scene/malaysia.ts"
+      ]
+    },
+    {
+      "id": "my-exchange-centre",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/MY_ExchangeCentre.blend",
+      "export": "art/exports/MY_ExchangeCentre.glb",
+      "output": "public/my/ExchangeCentre.glb",
+      "sources": [
+        "art/source/my_exchange_centre.py",
+        "art/source/sepang.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/MY_ExchangeCentre.json",
+        "tools/terrain/sites.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Sepang IAEC. Original geometry based on OSM footprints and the university plan. See docs/previews/my-exchange/survey.md.",
+      "license": "Project-original models, ODbL-1.0 for OpenStreetMap plan data",
+      "usedBy": [
+        "src/scene/malaysia.ts"
+      ]
+    },
+    {
+      "id": "my-academic-sports",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/MY_AcademicSports.blend",
+      "export": "art/exports/MY_AcademicSports.glb",
+      "output": "public/my/AcademicSports.glb",
+      "sources": [
+        "art/source/my_academic_sports.py",
+        "art/source/sepang_courts.py",
+        "art/source/sepang_centre.py",
+        "art/source/sepang_stand.py",
+        "art/source/sepang.py",
+        "art/source/campus.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "src/scene/MY_AcademicSports.json",
+        "src/scene/MY_SportsCentre.json",
+        "src/scene/MY_TrackStand.json",
+        "tools/terrain/sites.json"
+      ],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Sepang campus original geometry based on OSM footprint estimates. See refs/terrain/SITES.md.",
+      "license": "Project-original models, ODbL-1.0 for OpenStreetMap plan data",
+      "usedBy": [
+        "src/scene/malaysia.ts"
+      ]
+    },
+    {
+      "id": "props-guardrail",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/PropsGuardrail.blend",
+      "export": "art/exports/PropsGuardrail.glb",
+      "output": "public/PropsGuardrail.glb",
+      "sources": [
+        "art/source/props_guardrail.py",
+        "art/source/props_guardrail_export.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original three-metre modular municipal median separation fence bay: one post per bay on a 3 m pitch, rails cantilever 1.5 m to each side and butt against the neighbouring bay.",
+      "license": "Project-original geometry, no external textures",
+      "usedBy": []
+    },
+    {
+      "id": "props-bike-park",
+      "visibility": "public",
+      "kind": "pilot-blend",
+      "blend": "art/PropsBikePark.blend",
+      "export": null,
+      "output": null,
+      "sources": [
+        "art/source/props_bike_park.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "public/veh/commuter_bike.glb",
+        "public/veh/black_moped.glb"
+      ],
+      "packOptions": [],
+      "origin": "East Gate kerbside shared-bicycle rank and e-moped bay layout sample; reuses CC0 two-wheeler GLBs",
+      "license": "Project-original layout, CC0 two-wheeler models",
+      "usedBy": [
+        "src/game.ts"
+      ]
+    }
+  ],
+  "materialSets": [
+    {
+      "id": "materials-polyhaven-cc0",
+      "visibility": "public",
+      "sourceScript": "art/source/materials.py",
+      "fetchScript": "art/library/fetch.py",
+      "inputDir": "art/library",
+      "outputDir": "public/materials",
+      "outputs": [
+        "bark.webp",
+        "bark-n.webp",
+        "clad.webp",
+        "clad-n.webp",
+        "cut.webp",
+        "cut-n.webp",
+        "grass.webp",
+        "grass-n.webp",
+        "masonry.webp",
+        "masonry-n.webp",
+        "palm.webp",
+        "palm-n.webp",
+        "setts.webp",
+        "setts-n.webp",
+        "sidewalk.webp",
+        "sidewalk-n.webp",
+        "sky-day.webp",
+        "sky-night.webp",
+        "sky-rain.webp",
+        "sky.json",
+        "tarmac.webp",
+        "tarmac-n.webp"
+      ],
+      "license": "CC0-1.0 (Poly Haven raw maps baked to seamless WebP)",
+      "origin": "https://polyhaven.com/ (raw downloads stay ignored in art/library)"
+    },
+    {
+      "id": "materials-campus-procedural",
+      "visibility": "public",
+      "sourceScript": "art/source/campus_surface.py",
+      "fetchScript": null,
+      "inputDir": null,
+      "outputDir": "public/materials",
+      "outputs": [
+        "campus-brick.webp",
+        "campus-brick-n.webp",
+        "campus-canopy.webp",
+        "campus-granite.webp",
+        "campus-granite-n.webp",
+        "campus-roof.webp",
+        "campus-roof-n.webp"
+      ],
+      "license": "Project-original (procedural)",
+      "origin": "Generated by art/source/campus_surface.py"
+    },
+    {
+      "id": "materials-xmu-kit",
+      "visibility": "public",
+      "sourceScript": "art/source/kit_textures.py",
+      "fetchScript": null,
+      "inputDir": null,
+      "outputDir": "public/materials",
+      "outputs": [
+        "kit-delonix-bloom.webp",
+        "kit-foliage-camphor.webp",
+        "kit-foliage-delonix.webp",
+        "kit-foliage-shrub.webp",
+        "kit-palm-frond.webp"
+      ],
+      "license": "Project-original (procedural)",
+      "origin": "Seeded botanical silhouettes, petal clusters and alpha dilation; no photographic inputs"
+    },
+    {
+      "id": "npc-egret",
+      "visibility": "public",
+      "sourceScript": "art/source/npc_egret.py",
+      "fetchScript": null,
+      "inputDir": null,
+      "outputDir": "public/npc/egret",
+      "outputs": [
+        "watch.webp",
+        "stand.webp",
+        "blink.webp",
+        "lean.webp",
+        "reach.webp",
+        "peck.webp",
+        "up.webp",
+        "lift.webp",
+        "level.webp",
+        "down.webp",
+        "swim.webp",
+        "paddle.webp"
+      ],
+      "license": "Project-original (procedural)",
+      "origin": "Original pixel art for Furong Lake, drawn with Pillow primitives; lossless RGBA WebP, no external inputs"
+    },
+    {
+      "id": "npc-egret-cel",
+      "visibility": "public",
+      "sourceScript": "art/source/npc_egret_cel.py",
+      "fetchScript": null,
+      "inputDir": null,
+      "outputDir": "public/npc/egret-cel",
+      "outputs": [
+        "watch.webp",
+        "stand.webp",
+        "blink.webp",
+        "lean.webp",
+        "reach.webp",
+        "peck.webp",
+        "up.webp",
+        "lift.webp",
+        "level.webp",
+        "down.webp",
+        "swim.webp",
+        "paddle.webp"
+      ],
+      "license": "Project-original (procedural)",
+      "origin": "Original cel animation for Furong Lake, drawn with supersampled cubic paths; lossless RGBA WebP, no external inputs"
+    }
+  ],
+  "terrainData": {
+    "id": "survey-dem",
+    "visibility": "public",
+    "sourceScript": "refs/terrain/profile.py",
+    "output": "src/scene/survey.json",
+    "note": "Raw DEM/OSM files stay ignored under refs/terrain/; road profiles must not inherit roof/canopy height from 30 m DSM."
+  }
+}
