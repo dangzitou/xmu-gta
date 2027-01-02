@@ -57,6 +57,8 @@ const { lift, hit, seam } = sample(x, z, speed, dt, heading)
 先备份手工编辑的源文件。按仓库流程安装依赖、完成校准后运行以下命令。
 
 ```sh
+tools/slot python3 art/library/fetch.py
+tools/slot python3 art/library/derive.py
 tools/slot python3 art/source/kit_textures.py
 tools/slot blender -b -t 3 --disable-autoexec --python-exit-code 1 -P art/source/xmu_kit.py
 npm run audit:blend
@@ -64,4 +66,4 @@ npm run pack -- xmu-kit
 npm test
 ```
 
-叶片和花簇均由程序生成，透明区做 RGB 外扩。树皮、石材使用仓库的 CC0 表面贴图。测试从打包的 GLB 读取接地点和圆弧。复看时从借车点往东门方向骑行，前后轮分别压过两条减速带，按 T 切换天气。示例图见[审查记录](REVIEW.md)。
+凤凰木（含开花变体）和香樟的叶簇取自 `art/library/` 的 CC0 透空树叶贴图：`fetch.py` 拉取 Poly Haven 的 `jacaranda_tree`、`island_tree_01` 表面，`derive.py` 把每个叶元件转正、让叶柄落在底边中点，拼成 `leaf_delonix.png` / `leaf_camphor.png` 两张图集入库（多兆的 JPEG 原件保持忽略），`kit_textures.py` 再按放射状复叶规律铺贴成 1024² 叶卡，并做色度校正以贴合场景配色。灌木和棕榈叶按 issue 要求仍由程序生成。所有叶卡在写盘前都用距离变换把 RGB 外扩到全透明区，因此 mip 采样不会压暗轮廓；树皮、石材使用仓库的 CC0 表面贴图。测试从打包的 GLB 读取接地点和圆弧。复看时从借车点往东门方向骑行，前后轮分别压过两条减速带，按 T 切换天气。示例图见[审查记录](REVIEW.md)。
