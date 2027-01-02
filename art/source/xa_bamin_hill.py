@@ -23,6 +23,7 @@ VENT, WOOD, BARK = 'CampusVent', 'Cedar', 'GardenBark'
 LEAF, TIP, BLOOM, REED = 'CanopyGreen', 'CanopyTip', 'Scarlet', 'Reed'
 PLUME, BILL, FOAM = 'Plumage', 'Vermilion', 'Wake'
 TURF = 'RangeMat'
+PANE, FRAME, FILM = 'GardenGlass', 'GardenAlloy', 'GardenFilm'
 rng = Random(7512)
 links, walls = {},[]
 terrain = json.loads((f.ROOT/'.work/bamin-ground.json').read_text())
@@ -529,6 +530,267 @@ def supply_station():
             (point(-u,-v),point(u,-v),point(u,v),point(-u,v))]
 
 
+def climate_pod():
+    # Twelve glazed facets. The door replaces the low sill facing the path.
+    b=f.Batch()
+    b.lathe(STONE,0,0,[(-.85,2.24),(.025,2.24)],n=32)
+    u,d=2.02*sin(pi/12),2.02*cos(pi/12)
+    for i in range(12):
+        b.tr=f.local(angle=i*pi/6)
+        b.box(FRAME,-u,-d,1.295,.076,.087,2.55,(0,0,-pi/12),color=.54)
+        b.box(FRAME,0,-d,2.56,2*u+.022,.123,.104,color=.53)
+        b.bar(FRAME,(-u,-d,2.59),(-u*.073,-d*.073,3.14),.059,.062)
+        b.panel(PANE,[(-u,-d,2.59),(u,-d,2.59),
+                      (u*.073,-d*.073,3.14),(-u*.073,-d*.073,3.14)])
+        low=.55 if i else .07
+        b.panel(PANE,[(-u,-d,low),(u,-d,low),(u,-d,2.56),(-u,-d,2.56)])
+        if i:
+            b.box(STONE,0,-d+.039,.277,2*u,.136,.52,color=.36)
+            b.box(FRAME,0,-d,.539,2*u+.015,.135,.067,color=.44)
+            if i in (1,5,7,11):
+                b.box(VENT,0,-d-.048,.277,.69,.061,.335,color=.45)
+                for j in range(4):
+                    b.box(FRAME,0,-d-.092,.18+.065*j,.66,.056,.027,(-.39,0,0),color=.51)
+        else:
+            for x in (-.443,.443):
+                b.box(FRAME,x,-d-.015,1.11,.054,.076,2.18)
+            for z in (.081,2.167):
+                b.box(FRAME,0,-d-.018,z,.85,.083,.085)
+            for z in (.93,1.27):
+                b.box(VENT,.37,-d-.06,z,.046,.122,.036)
+            b.box(FRAME,.37,-d-.12,1.1,.032,.033,.38)
+    b.tr=None
+    b.box(VENT,0,0,3.258,.324,.324,.327,color=.45)
+    for j in range(5):
+        b.box(VENT,0,0,3.196+.06*j,.375,.375,.028)
+
+    # Keep the central aisle clear between the two raised beds.
+    for side in (-1,1):
+        x=.86*side
+        for y in (-1,1):
+            b.box(VENT,x,y,.306,.53,.072,.58)
+        b.box(FRAME,x,0,.655,.78,2.36,.203,color=.58)
+        b.box(BARK,x,0,.748,.705,2.28,.052)
+        for j in range(4):
+            y=.565*(j-1.5)
+            h=1.03+.11*((j+side)%3)
+            b.box(LEAF,x,y,(h+.76)/2,.03,.03,h-.76)
+            for k in range(5):
+                a=k*2.4+j*side
+                dx,dy=cos(a),sin(a)
+                z=h-.21+.05*k
+                b.add(LEAF if k<3 else TIP,
+                      [(x,y,z),(x+.16*dx+.08*dy,y+.16*dy-.08*dx,z+.14),
+                       (x+.31*dx,y+.31*dy,z+.18),
+                       (x+.16*dx-.08*dy,y+.16*dy+.08*dx,z+.14),
+                       (x+.16*dx,y+.16*dy,z+.077)],
+                      [(0,1,2),(0,2,3),(1,0,4),(2,1,4),(3,2,4),(0,3,4)])
+    return b
+
+
+# Five linked 4 m bays. The road-facing end walls and the continuous
+# plinth belong to one frame, so the shared bays need no party walls.
+bay=3.98
+depth=5.075
+
+
+def glass_bay():
+    b=f.Batch()
+    half=bay/2
+    sill,eave,ridge=.14,5.12,5.94
+    d=depth-.24
+    for side in (0,pi):
+        b.tr=f.local(angle=side)
+        b.panel(PANE,[(-half,-d,sill),(half,-d,sill),(half,-d,eave),
+                      (0,-d,ridge),(-half,-d,eave)])
+        b.panel(PANE,[(-half,-d,eave),(0,-d,ridge),(0,d,ridge),(-half,d,eave)])
+        for x in (-1.5,-.5,.5,1.5):
+            b.box(FRAME,x,-d,2.63,.048,.088,5.02)
+        for h in (1.24,2.58,3.86,eave):
+            b.box(FRAME,0,-d,h,bay,.115,.058)
+        for i in range(7):
+            y=d*(i-3)/3
+            b.bar(FRAME,(-half,y,eave),(0,y,ridge),.076,.079)
+        # Square white sash, louvres, and low projecting handles.
+        for x in (-1.46,-.54):
+            b.box(FRAME,x,-d-.06,1.91,.067,.069,1.34)
+        for h in (1.28,2.54):
+            b.box(FRAME,-1,-d-.065,h,.93,.077,.061)
+        b.box(VENT,1,-d-.062,2.27,.79,.12,.57)
+        for i in range(5):
+            b.box(FRAME,1,-d-.148,2.04+.107*i,.76,.092,.048,(-.35,0,0))
+        if side==0:
+            # South entrance facing the circular houses.
+            for x in (-.49,0,.49):
+                b.box(FRAME,x,-d-.094,1.32,.061,.092,2.58)
+            for x in (-.095,.095):
+                b.box(VENT,x,-d-.164,1.31,.034,.066,.44)
+        else:
+            b.box(STONE,1,-d-.117,.48,.89,.21,.64)
+            b.box(VENT,1,-d-.228,.49,.72,.018,.47)
+            for i in range(8):
+                b.box(FRAME,.68+i*.092,-d-.24,.49,.022,.025,.48)
+    b.tr=None
+    b.box(FRAME,0,0,ridge,.098,d*2,.1)
+    # Raised ridge vent, with a dark underside and a light aluminium hood.
+    for y in (-3.55,0,3.55):
+        b.box(VENT,0,y,6.12,.81,.086,.56)
+    b.box(VENT,0,0,6.04,.72,7.1,.22)
+    b.box(FRAME,0,0,6.375,1.12,7.3,.11)
+    for x in (-.36,.36):
+        b.box(FRAME,x,0,6.23,.045,7.1,.044)
+    for x in (-1.12,1.12):
+        for y in (-3.15,0,3.15):
+            b.box(VENT,x,y,.64,.79,.11,1.2)
+        b.box(FRAME,x,0,1.28,1.04,7.42,.23)
+        b.box(BARK,x,0,1.394,.936,7.29,.07)
+        for i in range(9):
+            b.sphere(LEAF if i%3 else TIP,x,(i-4)*.81,1.48,.45,.49,
+                     .28+(i%4)*.087,n=6,k=3,e=(.26,i*.14-.55,0))
+        b.box(LIGHT,x,0,4.48,.089,5.9,.069)
+        for y in (-d/3,d/3):
+            b.box(VENT,x,y,4.99,.024,.024,1.02)
+    return b
+
+
+def glass_frame():
+    b=f.Batch()
+    u,v=bay*2.5,depth
+    b.box(STONE,0,0,-.41,u*2,v*2,1.04)
+    b.box(VENT,0,0,.11,2*u-.13,2*v-.13,.064)
+    for s in (-1,1):
+        b.tr=f.local(angle=0 if s==1 else pi)
+        x=u-.042
+        d=v-.24
+        b.panel(PANE,[(x,-d,.14),(x,d,.14),(x,d,5.12),(x,-d,5.12)])
+        for i in range(9):
+            b.box(FRAME,x,d*(i-4)/4,2.63,.13,.07,5.05)
+        for h in (1.24,2.58,3.86,5.12):
+            b.box(FRAME,x,0,h,.159,d*2,.056)
+        b.bar(FRAME,(x,-d,.54),(x,0,5.12),.057,.064)
+        b.bar(FRAME,(x,0,5.12),(x,d,.54),.057,.064)
+    b.tr=None
+    for i in range(6):
+        x=(i-2.5)*bay
+        b.box(FRAME,x,0,5.13,.145,2*d+.18,.112)
+        for y in (-d,d):
+            b.box(FRAME,x,y,2.63,.102,.181,5.05)
+        for y in (-3.55,3.55):
+            b.box(FRAME,x,y,5.7,.062,.062,1.16)
+            b.box(FRAME,x,y,6.29,.126,.092,.078)
+    for y in (-3.55,3.55):
+        b.box(FRAME,0,y,6.29,2*u,.075,.055)
+    return b
+
+
+# OSM way 1503330502. Local X points towards the east doors. The
+# stretched film and linked galvanised hoops follow the same arc.
+span,run,eave=4.975,15,2.05
+arch=[(span*sin(i*pi/20),eave+2.6*cos(i*pi/20)) for i in range(-10,11)]
+
+
+def tunnel_rib():
+    b=f.Batch()
+    b.sweep(FRAME,[(0,-span,.14)]+[(0,v,h) for v,h in arch]+[(0,span,.14)],.042,n=6)
+    b.box(FRAME,0,0,eave+.29,.046,2*span-.18,.046)
+    for s in (-1,1):
+        b.bar(FRAME,(0,s*span,1.47),(0,s*(span-.83),eave+.29),.042,.042)
+        b.box(VENT,0,s*span,.31,.087,.096,.36)
+    return b
+
+
+def tunnel_shell():
+    b=f.Batch()
+    b.box(STONE,0,0,-.39,2*run,2*span,1.06)
+    # Continuous normals over the membrane. The end panels have sharp seams.
+    verts=[(x,v,h) for v,h in arch for x in (-run,run)]
+    b.add(FILM,verts,[(i,i+1,i+3,i+2) for i in range(0,len(verts)-2,2)],smooth=True)
+    for v,h in arch[5:20:5]:
+        b.box(FRAME,0,v,h-.02,2*run,.065,.055)
+    for s in (-1,1):
+        b.tr=f.local(angle=0 if s==1 else pi)
+        # Roll-up side screen with a low splash strip and a take-up tube.
+        b.panel(PANE,[(-run,-span,.45),(run,-span,.45),(run,-span,eave),(-run,-span,eave)])
+        b.box(VENT,0,-span+.02,.315,2*run,.061,.35)
+        b.box(PLASTER,0,-span-.018,eave-.096,2*run,.101,.23)
+        for h in (.49,1.23,eave):
+            b.box(FRAME,0,-span,h,2*run,.085,.066)
+        b.bar(FRAME,(-run,-span,.49),(-run+2,-span,eave),.045,.045)
+        b.bar(FRAME,(run,-span,.49),(run-2,-span,eave),.045,.045)
+        # Each end faces outwards. Leave an opening in the east screen
+        # for the two sliding leaves, avoiding overlapping panes.
+        b.panel(FILM,[(run,v,h) for v,h in reversed(arch)])
+        b.box(FRAME,run,0,eave,.084,2*span,.082)
+        for a,c in ([(-span,-1.14),(1.14,span)] if s==1 else [(-span,span)]):
+            b.panel(PANE,[(run,a,.14),(run,c,.14),(run,c,eave),(run,a,eave)])
+            for h in (.45,1.21):
+                b.box(FRAME,run,(a+c)/2,h,.072,c-a,.062)
+            b.box(VENT,run-.025,(a+c)/2,.285,.061,c-a,.29)
+        for i in (-4,-2,2,4):
+            v,h=arch[10+i]
+            b.box(FRAME,run,v,(h+.14)/2,.077,.076,h-.14)
+        # Vent above the doors and a bank of louvres at the far end.
+        width=1.68 if s==1 else 3.12
+        b.box(VENT,run+.012,0,3.33,.094,width,1.03)
+        for j in range(8):
+            b.box(FRAME,run+.096,0,2.9+.124*j,.18,width+.09,.043,(0,.32,0))
+        for v in (-width/2,0,width/2):
+            b.box(FRAME,run+.11,v,3.33,.16,.051,1.08)
+        # Cultivation beds seen through the lower strip of mesh.
+        for v in (1.64,3.63):
+            b.box(STONE,0,v,.349,26,1.34,.42)
+            b.box(LEAF,0,v,.63,25.8,1.23,.19)
+            for j in range(13):
+                b.sphere(TIP if j%3 else LEAF,2*j-12,v,.71,.98,.55,.18+.06*(j%3),n=6,k=3)
+    b.tr=None
+    b.box(VENT,run+.07,0,2.16,.15,4.8,.115)
+    for s in (-1,1):
+        v=.57*s
+        b.box(FILM,run+.051,v,1.135,.045,1.14,1.99)
+        for h in (.18,1.01,2.075):
+            b.box(FRAME,run+.078,v,h,.08,1.14,.064)
+        for jamb in (.038,1.105):
+            b.box(FRAME,run+.08,s*jamb,1.135,.087,.067,2.02)
+        b.box(VENT,run+.19,s*.161,1.19,.036,.048,.36)
+        for h in (1.03,1.35):
+            b.box(VENT,run+.135,s*.161,h,.11,.044,.04)
+    return b
+
+
+def greenhouse_axis(ring):
+    # Fit the centreline between the midpoints of the two gables.
+    x=sum(p[0] for p in ring)/4
+    w=-sum(p[1] for p in ring)/4
+    theta=atan2(ring[0][1]+ring[1][1]-ring[2][1]-ring[3][1],
+                ring[2][0]+ring[3][0]-ring[0][0]-ring[1][0])
+    return x,w,theta
+
+
+def greenhouses():
+    group='Glasshouse'
+    x,w,theta=greenhouse_axis(terrain['tunnelFootprint'])
+    y=pads['GrowTunnel']
+    place(group,'GrowTunnel',tunnel_shell,x,w,y,theta)
+    for i in range(16):
+        u=(2*i-15)*(run-.04)/15
+        place(group,'GrowTunnelRib',tunnel_rib,x+u*cos(theta),w+u*sin(theta),y,theta)
+
+    ring=terrain['glasshouse']
+    x,w,theta=greenhouse_axis(ring)
+    y=pads[group]
+    place(group,'GlassRange',glass_frame,x,w,y,theta)
+    for i in range(-2,3):
+        place(group,'GlassRangeBay',glass_bay,x+i*bay*cos(theta),w+i*bay*sin(theta),y,theta)
+
+    outlines=[ring]
+    for x,w,y in terrain['pods']:
+        # Raise the slab slightly on the slope to keep earth out of the glazing.
+        place(group,'ClimatePod',climate_pod,x,w,y+.13,0 if w>875.4 else pi)
+        outlines.append([[round(x+2.24*cos(i*pi/8),3),round(-w+2.24*sin(i*pi/8),3)]
+                         for i in range(16)])
+    return outlines
+
+
 def swan():
     b=f.Batch()
     b.sphere(PLUME,0,0,.114,.404,.214,.167,n=18,k=10)
@@ -601,9 +863,17 @@ def garden():
                 place('Pond','Reeds',reeds,a,b,terrain['level']+.091,rng.uniform(0,pi))
             else:
                 place('Pond','ShoreStone',boulder,a,b,terrain['level']+.042,atan2(w-v,x-u))
+    # The tunnel replaces the very first tree. Generate each species at
+    # its original turn in the random sequence, even if its first site is clear.
+    trees={}
     for i,(x,w,y) in enumerate(terrain['planting']):
         k=i%3
-        place('Hillside','Tree'+str(k),lambda:tree(k),x,w,y,rng.uniform(0,2*pi))
+        angle=rng.uniform(0,2*pi)
+        if k not in trees:
+            trees[k]=tree(k)
+        if terrain['clear'][i]:
+            continue
+        place('Hillside','Tree'+str(k),lambda:trees[k],x,w,y,angle)
         wall(x,w,.41,.41,5)
 
 
@@ -661,12 +931,18 @@ def build():
     f.register({**MATERIALS,VENT:'465361',WOOD:'ad5b32',BARK:'6d4733',
                 LEAF:'446834',TIP:'70893d',BLOOM:'df5123',REED:'98a941',
                 PLUME:'272935',BILL:'d7381f',FOAM:'b4dfe4',TURF:'21613f',
-                'Rooflight':('476977',.21,.38)})
+                PANE:('6eabb7',.2,.21),FRAME:('bbc5cb',.36,.45),
+                FILM:('f2f3ee',.51,0),'Rooflight':('476977',.21,.38)})
+    for name,alpha in ((PANE,.44),(FILM,.84)):
+        pane=B.data.materials[name]
+        pane.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value=alpha
+        pane.surface_render_method='BLENDED'
     labs()
     place('Engineering','Ramp',ramp,0,0,pads['Engineering'],0)
     garden()
     driving_range()
     station=supply_station()
+    houses=greenhouses()
     root=f.ROOT
     path=root/'art/XA_BaminHill.blend'
     (root/'art/exports').mkdir(exist_ok=True)
@@ -676,7 +952,8 @@ def build():
         copy2(path,backup/f'{time_ns()}.blend')
     (root/'src/scene/bamin.json').write_text(
         json.dumps(dict(towerFaces=[front,tower_back],walls=walls,bays=bays,
-                        court=[[x,-w] for x,w in court_plan],station=station),
+                        court=[[x,-w] for x,w in court_plan],station=station,
+                        greenhouses=houses),
                    separators=(',',':')).replace('],[','],\n[')+'\n',
         encoding='utf-8')
     B.context.scene.render.filepath='//'
@@ -684,6 +961,9 @@ def build():
         for area in screen.areas:
             for space in area.spaces:
                 if space.type=='FILE_BROWSER' and space.params:
+                    # Overwrite the full old value. Shortening a C string
+                    # alone can leave the original home path after the NUL.
+                    space.params.directory=b' '*1023
                     space.params.directory=b'//'
     B.ops.wm.save_as_mainfile(filepath=str(path),compress=True)
     B.ops.wm.open_mainfile(filepath=str(path),load_ui=False,use_scripts=False)

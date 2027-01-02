@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { createServer } from 'vite'
 import { Box3, Matrix4, MeshBasicMaterial, Raycaster, Vector3 } from 'three'
 import { checkEngineeringFootprint, checkPodium } from './engineering.mjs'
+import { glasshouseCenters, glasshouseContacts } from './glasshouses.mjs'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 
@@ -10,17 +11,35 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 // the recesses beside them. Include a spot in the former rectangular wall.
 const insideCourt=[[1053,-683],[1062.5,-687.5],[1056,-666],[1057,-676]]
 const aroundCourt=[[1053,-676],[1056,-689],[1063,-681],[1059.5,-665],[1048,-680]]
-const insideHalls=[...insideCourt,[812,-867],[825,-876],[839,-885]]
-const aroundHalls=[...aroundCourt,[825,-868],[822,-880]]
-const {court}=JSON.parse(await readFile('src/scene/bamin.json','utf8'))
+const insideHalls=[...insideCourt,[812,-867],[825,-876],[839,-885],...glasshouseCenters]
+const aroundHalls=[...aroundCourt,[825,-868],[822,-880],[915.55,-892.5]]
+const {court,station,greenhouses}=JSON.parse(await readFile('src/scene/bamin.json','utf8'))
 function checkBaminSaves(site){
- // Both the courtyard wings and the supply station cover former open ground.
+ // An old save near the centre can resolve the carrier and the case
+ // to opposite sides of the new glasshouse if snapped independently.
+ for(const helper of [-1,0]){
+  const p={x:909.6,z:-871.4,bx:884,bz:-875.4,ba:0,ride:false,helper,
+   lx:909.186,lz:-871.08,people:[[909.87,-872.1]],path:[]}
+  const dropped=structuredClone(p)
+  site.restoreExpandedBuildings(p,true)
+  site.restoreExpandedBuildings(dropped,false)
+  assert.deepEqual([p.lx,p.lz],[p.x,p.z])
+  assert.ok(Math.hypot(p.x-dropped.lx,p.z-dropped.lz)>10)
+  assert.equal(site.obstacle(dropped.lx,dropped.lz,.245,0,'restore'),'')
+ }
+ // Old saves can occupy the former open ground in each new footprint.
  checkRecovery(site,
   {x:1053,z:-683,bx:1062.5,bz:-687.5,lx:1052,lz:-684,people:[[1052.5,-684]],path:[[1053,-683]]},
   {x:1053,z:-676,bx:1048,bz:-683,lx:1056,lz:-689,people:[[1048,-683]],path:[[1048,-682]]})
  checkRecovery(site,
   {x:820,z:-872,bx:832,bz:-880,lx:825,lz:-876,people:[[818,-871]],path:[[820,-872]]},
   {x:825,z:-868,bx:822,bz:-880,lx:820,lz:-878,people:[[831,-872]],path:[[825,-868]]})
+ checkRecovery(site,
+  {x:910,z:-870,bx:898,bz:-879,lx:865,lz:-864,people:[[889,-871]],path:[[881,-871]]},
+  {x:878,z:-875.4,bx:884,bz:-875.4,lx:876,lz:-875.4,people:[[875,-875.4]],path:[[876,-875.4]]})
+ checkRecovery(site,
+  {x:915,z:-908,bx:916,bz:-920,lx:916,lz:-896,people:[[916,-908]],path:[[915,-909]]},
+  {x:909,z:-908,bx:909,bz:-920,lx:909,lz:-896,people:[[909,-907]],path:[[909,-906]]})
 }
 
 function checkRecovery({obstacle,restoreBikeHeading,restoreExpandedBuildings},inside,outside){
@@ -78,19 +97,19 @@ function checkCourt(plot,base,obstacle,level){
 
 // A flat survey at the wall does not guarantee contact with distant
 // terrain. Coarse cells span the lower hillside beyond the apron.
-async function checkStationGround(plot,load,height){
+async function checkFoundations(plot,load,height,contacts){
  const {createTerrainMesh}=await load('terrainMesh')
- const {station}=JSON.parse(await readFile('src/scene/bamin.json','utf8'))
  const mat=new MeshBasicMaterial(),terrain=createTerrainMesh(height,mat)
  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
  const bottom=new Box3().setFromObject(plot.getObjectByName('SupplyHall'),true).min.y
+ const samples=[...station.map(([x,z])=>[x,z,bottom]),...contacts]
  try{
   for(const eye of [825,638,495,245]){
    terrain.update(eye,-876)
-   for(const [x,z] of station){
+   for(const [x,z,foot] of samples){
     ray.ray.origin.set(x,30,z)
     const hit=ray.intersectObject(terrain.root,true)[0]
-    assert.ok(hit&&bottom<=hit.point.y,'floating station at '+[x,z]+' from '+eye)
+    assert.ok(hit&&foot<=hit.point.y,'floating foundation at '+[x,z]+' from '+eye)
    }
   }
  }finally{terrain.dispose();mat.dispose()}
@@ -222,7 +241,7 @@ try{
  checkBaminSaves(site)
  const {streamCampus,districts}=await load('campus')
  const {baminDistrict}=await load('bamin')
- const {rangePlan}=await load('baminPads')
+ const {rangePlan,tunnelFootprint}=await load('baminPads')
  // Isolate the asset's lifecycle even when adjoining plots also stream.
  districts.splice(0,districts.length,baminDistrict)
  const {xiangan,land,roadGrade}=await load('xiangan')
@@ -265,7 +284,7 @@ try{
  const parser=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
  let promise,unbatched=0
  loader.loadAsync=url=>{
-  assert.equal(url,'/XA_BaminHill.glb?v=bamin-station')
+  assert.equal(url,'/XA_BaminHill.glb?v=bamin-tunnel')
   const data=source.buffer.slice(source.byteOffset,source.byteOffset+source.byteLength)
   promise=parser.parseAsync(data,'').then(asset=>{
    const {scene}=asset
@@ -375,7 +394,10 @@ try{
   assert.ok(obstacle(840,-953,.43))
   checkCourt(plot,pads.BaminYuan,obstacle,level)
   checkStation(plot,pads.SupplyStation,obstacle,level)
-  if(!cycle)await checkStationGround(plot,load,site.terrainFloor)
+  if(!cycle){
+   const contacts=glasshouseContacts(plot,[...greenhouses,tunnelFootprint],pads,site)
+   await checkFoundations(plot,load,site.terrainFloor,contacts)
+  }
   checkBaminSaves(site)
   for(let x=710;x<723;x+=.5)assert.equal(obstacle(x,-951,.43),'')
   update(90,-1710)

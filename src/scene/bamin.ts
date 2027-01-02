@@ -14,7 +14,7 @@ function reserve(){
  return ()=>{outlines();release.forEach(detach=>detach())}
 }
 export const baminDistrict:District={
- id:'xa-bamin-hill',url:'/XA_BaminHill.glb?v=bamin-station',
+ id:'xa-bamin-hill',url:'/XA_BaminHill.glb?v=bamin-tunnel',
  bounds:[[711,872,-1013,-890],[820,1100,-937,-646],[570,865,-1204,-1045],[808,843,-890,-862]],
  loadRadius:158,unloadRadius:205,reserve,
  canRetry:(x,z)=>!inBaminWall(x,z,.94),
@@ -91,6 +91,10 @@ export function prepareBamin(scene:T.Group,glazing:(m:T.MeshStandardMaterial)=>v
    if(!materials.has(m)){
     if(m.name==='CampusGlass')glazing(m)
     if(m.name==='CampusLamp')glow(m,0xffd795,2.8)
+    if(m.name==='GardenGlass'||m.name==='GardenFilm'){
+     m.transparent=true
+     m.depthWrite=false
+    }
     if(m.name==='Wake'){
      m.transparent=true
      m.opacity=.47
@@ -98,7 +102,7 @@ export function prepareBamin(scene:T.Group,glazing:(m:T.MeshStandardMaterial)=>v
     }
     materials.add(m)
    }
-   if(['Wake','CampusGlass','CampusLamp'].includes(m.name))o.castShadow=false
+   if(['Wake','CampusGlass','CampusLamp','GardenGlass','GardenFilm'].includes(m.name))o.castShadow=false
    if(bird)return
    if(!groups.has(o.geometry))groups.set(o.geometry,[])
    groups.get(o.geometry)!.push(o)
