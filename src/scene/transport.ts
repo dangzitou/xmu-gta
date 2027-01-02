@@ -6,6 +6,7 @@ import {
   hideLegacyMeshes,
   loadRealTwoWheelers,
   updateRealScooterLights,
+  type Livery,
 } from './realVehicles2w'
 
 export interface VehicleState {
@@ -338,13 +339,13 @@ export function scooter(index:number) {
   }
   return {g,update,grips,seat,pedals,radius,wheelbase}
 }
-interface Spot { x:number;y:number;z:number;yaw:number }
+interface Spot { x:number;y:number;z:number;yaw:number;livery?:Livery }
 export function parkScooters(spots:Spot[]){
   const g=new T.Group()
   g.name='EastGateScooterParking'
   if (createRealScooterVisual(0)) {
-    spots.forEach(({x,y,z,yaw},i)=>{
-      const sc=createRealScooterVisual(i)
+    spots.forEach(({x,y,z,yaw,livery},i)=>{
+      const sc=createRealScooterVisual(i,livery)
       if(!sc)return
       sc.root.position.set(x,y,z)
       sc.root.rotation.set(0,yaw,-.025-(i%3)*.004,'YXZ')

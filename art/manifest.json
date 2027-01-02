@@ -1253,6 +1253,51 @@
       "usedBy": [
         "src/scene/malaysia.ts"
       ]
+    },
+    {
+      "id": "props-guardrail",
+      "visibility": "public",
+      "kind": "runtime-glb",
+      "blend": "art/PropsGuardrail.blend",
+      "export": "art/exports/PropsGuardrail.glb",
+      "output": "public/PropsGuardrail.glb",
+      "sources": [
+        "art/source/props_guardrail.py",
+        "art/source/props_guardrail_export.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [],
+      "packOptions": [
+        "--quantize-position",
+        "16",
+        "--quantize-texcoord",
+        "16"
+      ],
+      "origin": "Original three-metre modular municipal median separation fence bay: one post per bay on a 3 m pitch, rails cantilever 1.5 m to each side and butt against the neighbouring bay.",
+      "license": "Project-original geometry, no external textures",
+      "usedBy": []
+    },
+    {
+      "id": "props-bike-park",
+      "visibility": "public",
+      "kind": "pilot-blend",
+      "blend": "art/PropsBikePark.blend",
+      "export": null,
+      "output": null,
+      "sources": [
+        "art/source/props_bike_park.py",
+        "art/source/fabricate.py"
+      ],
+      "inputs": [
+        "public/veh/commuter_bike.glb",
+        "public/veh/black_moped.glb"
+      ],
+      "packOptions": [],
+      "origin": "East Gate kerbside shared-bicycle rank and e-moped bay layout sample; reuses CC0 two-wheeler GLBs",
+      "license": "Project-original layout, CC0 two-wheeler models",
+      "usedBy": [
+        "src/game.ts"
+      ]
     }
   ],
   "materialSets": [

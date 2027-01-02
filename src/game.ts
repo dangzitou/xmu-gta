@@ -41,6 +41,7 @@ import { shuttleBarrier, updateShuttle } from "./scene/shuttle";
 import { installCampusBuses } from "./scene/campusBus";
 import { installRoadVehicles } from "./scene/roadVehicles";
 import { createRealBikeVisual, hideLegacyMeshes } from "./scene/realVehicles2w";
+import { parkScooters } from "./scene/transport";
 import { createMultiplayer, type GameSession } from "./scene/multiplayer";
 import { installPauseMenu } from "./pauseMenu";
 import { createMobileControls, type MobileActionSlot } from "./mobileControls";
@@ -131,19 +132,31 @@ let cycleAxles = axles();
 const carAxles = [axles(0.335), axles(0.335)];
 world.add(caseObj);
 shadow(caseObj, 0.7, 0.55);
-for (let i = 0; i < 7; i++) {
+// East Gate kerbside row: a shared-bicycle rank in blue, black and white, then a short e-moped bay.
+const PARK_ROW_X = 13.95, PARK_YAW = 1.13, PARK_PITCH = 1.05;
+// Same livery spread as the Blender master (art/source/props_bike_park.py) so the kerb reads as one fleet.
+const PARK_LIVERY = ["blue", "black", "white", "blue", "black"] as const;
+const MOPED_LIVERY = ["blue", "black"] as const;
+for (let i = 0; i < 5; i++) {
   let parked = cycle();
-  const realParked = createRealBikeVisual(i % 2 === 0 ? "mountain" : "commuter");
+  const realParked = createRealBikeVisual("commuter", PARK_LIVERY[i]);
   if (realParked) {
     hideLegacyMeshes(parked.g);
     parked.g.add(realParked.root);
   }
-  const z = 7.33 + i * 1.22;
-  parked.g.position.set(13.95, level(13.95, z), z);
-  parked.g.rotation.y = 1.13;
+  const z = 7.33 + i * PARK_PITCH;
+  parked.g.position.set(PARK_ROW_X, level(PARK_ROW_X, z), z);
+  parked.g.rotation.y = PARK_YAW;
   parked.g.rotation.z = 0.1;
   // Solid footprint for each parked row bicycle at East Gate (yaw = 1.13 rad).
-  bounds(13.95 - 0.62, 13.95 + 0.62, z - 0.28, z + 0.28, 1.15, "东门自行车", { recoverOnLoad: true });
+  bounds(PARK_ROW_X - 0.62, PARK_ROW_X + 0.62, z - 0.28, z + 0.28, 1.15, "东门自行车", { recoverOnLoad: true });
+}
+const mopedSpots = [12.70, 13.90].map((z, i) => ({
+  x: PARK_ROW_X, y: level(PARK_ROW_X, z), z, yaw: PARK_YAW, livery: MOPED_LIVERY[i],
+}));
+world.add(parkScooters(mopedSpots));
+for (const { z } of mopedSpots) {
+  bounds(PARK_ROW_X - 0.58, PARK_ROW_X + 0.58, z - 0.32, z + 0.32, 1.25, "东门电摩", { recoverOnLoad: true });
 }
 
 const fresh = () => ({
