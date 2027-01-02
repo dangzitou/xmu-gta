@@ -1,5 +1,5 @@
 import plan from './bamin.json'
-import { rangePlan as range, stationApron, greenhousePaths } from './baminPads'
+import { rangePlan as range, stationApron, greenhousePaths, tunnelFootprint } from './baminPads'
 import { polygonDistance } from './landform'
 
 // The angled wings leave two walkable recesses. Include the brick piers
@@ -16,6 +16,8 @@ function inStation(x:number,z:number,r:number){
 
 const greenhouses=plan.greenhouses as [number,number][][]
 function inGreenhouse(x:number,z:number,r:number,y=0){
+ if(x>=910-r&&x<=921+r&&z>=-924-r&&z<=-893+r)
+  return y<=4.7&&polygonDistance(x,z,tunnelFootprint)<r+.05
  if(x<862-r||x>916+r||z< -883-r||z> -859+r)return false
  return greenhouses.some((points,i)=>y<=(i===0?6.5:3.65)&&polygonDistance(x,z,points)<r+.05)
 }

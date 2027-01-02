@@ -12,7 +12,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 const insideCourt=[[1053,-683],[1062.5,-687.5],[1056,-666],[1057,-676]]
 const aroundCourt=[[1053,-676],[1056,-689],[1063,-681],[1059.5,-665],[1048,-680]]
 const insideHalls=[...insideCourt,[812,-867],[825,-876],[839,-885],...glasshouseCenters]
-const aroundHalls=[...aroundCourt,[825,-868],[822,-880]]
+const aroundHalls=[...aroundCourt,[825,-868],[822,-880],[915.55,-892.5]]
 const {court,station,greenhouses}=JSON.parse(await readFile('src/scene/bamin.json','utf8'))
 function checkBaminSaves(site){
  // An old save near the centre can resolve the carrier and the case
@@ -37,6 +37,9 @@ function checkBaminSaves(site){
  checkRecovery(site,
   {x:910,z:-870,bx:898,bz:-879,lx:865,lz:-864,people:[[889,-871]],path:[[881,-871]]},
   {x:878,z:-875.4,bx:884,bz:-875.4,lx:876,lz:-875.4,people:[[875,-875.4]],path:[[876,-875.4]]})
+ checkRecovery(site,
+  {x:915,z:-908,bx:916,bz:-920,lx:916,lz:-896,people:[[916,-908]],path:[[915,-909]]},
+  {x:909,z:-908,bx:909,bz:-920,lx:909,lz:-896,people:[[909,-907]],path:[[909,-906]]})
 }
 
 function checkRecovery({obstacle,restoreBikeHeading,restoreExpandedBuildings},inside,outside){
@@ -238,7 +241,7 @@ try{
  checkBaminSaves(site)
  const {streamCampus,districts}=await load('campus')
  const {baminDistrict}=await load('bamin')
- const {rangePlan}=await load('baminPads')
+ const {rangePlan,tunnelFootprint}=await load('baminPads')
  // Isolate the asset's lifecycle even when adjoining plots also stream.
  districts.splice(0,districts.length,baminDistrict)
  const {xiangan,land,roadGrade}=await load('xiangan')
@@ -281,7 +284,7 @@ try{
  const parser=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
  let promise,unbatched=0
  loader.loadAsync=url=>{
-  assert.equal(url,'/XA_BaminHill.glb?v=bamin-glasshouse')
+  assert.equal(url,'/XA_BaminHill.glb?v=bamin-tunnel')
   const data=source.buffer.slice(source.byteOffset,source.byteOffset+source.byteLength)
   promise=parser.parseAsync(data,'').then(asset=>{
    const {scene}=asset
@@ -392,7 +395,7 @@ try{
   checkCourt(plot,pads.BaminYuan,obstacle,level)
   checkStation(plot,pads.SupplyStation,obstacle,level)
   if(!cycle){
-   const contacts=glasshouseContacts(plot,greenhouses,pads.Glasshouse,site)
+   const contacts=glasshouseContacts(plot,[...greenhouses,tunnelFootprint],pads,site)
    await checkFoundations(plot,load,site.terrainFloor,contacts)
   }
   checkBaminSaves(site)

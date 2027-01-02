@@ -7,7 +7,7 @@ const server=await createServer({
 })
 try{
  const {land,buildingPads}=await server.ssrLoadModule('/src/scene/xiangan.ts')
- const {rangePlan,glasshouse,podCentres,greenhousePaths}=await server.ssrLoadModule('/src/scene/baminPads.ts')
+ const {rangePlan,glasshouse,tunnelFootprint,podCentres,greenhousePaths}=await server.ssrLoadModule('/src/scene/baminPads.ts')
  const {polygonDistance}=await server.ssrLoadModule('/src/scene/landform.ts')
  const pads=Object.fromEntries(buildingPads.map(p=>[p.id,p.height]))
  const pond=land.waters.find(w=>w.name==='天鹅池')
@@ -28,7 +28,7 @@ try{
   for(let i=0;i<n;i++){
    const x=Math.round(l+(r-l)*random()),w=Math.round(a+(b-a)*random())
    if(buildingPads.some(({id,bounds:[x0,x1,z0,z1],outline})=>
-    id!=='Glasshouse'&&x>=x0-4&&x<=x1+4&&-w>=z0-4&&-w<=z1+4&&(!outline||polygonDistance(x,-w,outline)<=4)))continue
+    id!=='Glasshouse'&&id!=='GrowTunnel'&&x>=x0-4&&x<=x1+4&&-w>=z0-4&&-w<=z1+4&&(!outline||polygonDistance(x,-w,outline)<=4)))continue
    if(land.roadDistance(x,-w)<3||land.waters.some(basin=>basin.distance(x,-w,5)<5))continue
    if(planting.some(([u,v])=>(u-x)**2+(v-w)**2<54))continue
    if(x<795&&w>1040&&w<1157||x<840&&w>885&&w<945||x>893&&x<935&&w>766&&w<809)continue
@@ -39,9 +39,10 @@ try{
  // tree species and orientations across the whole hillside.
  const pods=podCentres.map(([x,z])=>[x,-z,land.height(x,z)])
  const clear=planting.map(([x,w])=>polygonDistance(x,-w,glasshouse)<3.3||
+    polygonDistance(x,-w,tunnelFootprint)<3.3||
     pods.some(([u,v])=>Math.hypot(x-u,w-v)<4.8))
  const shore=pond.points.map(([x,z])=>[x,-z,land.height(x,z)])
  await mkdir('.work',{recursive:true})
- await writeFile('.work/bamin-ground.json',JSON.stringify({grid,origin,pads,waters,shore,planting,clear,glasshouse,pods,paths:greenhousePaths,level:pond.level,rangePlan}))
+ await writeFile('.work/bamin-ground.json',JSON.stringify({grid,origin,pads,waters,shore,planting,clear,glasshouse,tunnelFootprint,pods,paths:greenhousePaths,level:pond.level,rangePlan}))
  console.log({pads,trees:clear.filter(remove=>!remove).length,shore:shore.length})
 }finally{await server.close()}

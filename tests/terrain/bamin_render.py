@@ -28,7 +28,7 @@ assert len(windows)==14 and all(ob.data==windows[0].data for ob in windows)
 ridge=max((scene.objects['SupplyRoof'].matrix_world @ Vector(corner)).z
           for corner in scene.objects['SupplyRoof'].bound_box)
 assert abs(ridge-station_frame.translation.z-6.7)<.001
-for prefix,count in [('ClimatePod',11),('GlassRangeBay',5)]:
+for prefix,count in [('ClimatePod',11),('GlassRangeBay',5),('GrowTunnelRib',16)]:
     items=[ob for ob in scene.objects if ob.name.startswith(prefix)]
     assert len(items)==count and all(ob.data==items[0].data for ob in items)
 for ob in scene.objects:
@@ -134,6 +134,10 @@ def station(u,v,h):
     return station_frame @ Vector((u,v,h))
 
 views = [
+    ('tunnel-front',(915.5,882,19.3),(915.55,894,18.8),30),
+    ('tunnel-detail',(918.3,888.4,18.54),(915.6,893.25,18.49),32),
+    ('tunnel-oblique',(886,881,38),(915.4,908.3,18.4),36),
+    ('tunnel-rear',(910,937,20.9),(915.2,923.25,18.9),33),
     ('glass-front',(882.9,875.4,17.45),(911,873.5,18.33),21),
     ('glass-detail',(877.7,875.38,16.55),(881.4,871.4,16.42),26),
     ('glass-oblique',(846,829,52),(884,873,16.3),34),
@@ -163,7 +167,9 @@ for name,eye,at,lens in views:
     if select and name not in select:
         continue
     direction=(-.54,-.36,-1) if name=='rear' else (.58,-.49,-1)
-    if name.startswith('glass-'):
+    if name.startswith('tunnel-'):
+        direction=(.52,-.65,-1) if name=='tunnel-rear' else (.59,.49,-1)
+    elif name.startswith('glass-'):
         direction=(-.71,.46,-1) if name=='glass-rear' else (.42,.52,-1)
     elif name in ('range','range-front','range-oblique'):
         direction=(-.82,.34,-1)
@@ -183,7 +189,7 @@ for name,eye,at,lens in views:
         cam.data.lens=lens
     else:
         cam.data.ortho_scale=681
-    scene.render.dither_intensity=0 if name.startswith(('station-','glass-')) else 1
+    scene.render.dither_intensity=0 if name.startswith(('station-','glass-','tunnel-')) else 1
     ext='jpg' if name.startswith(('range-','engineering-','court-')) else 'png'
     scene.render.image_settings.file_format='JPEG' if ext=='jpg' else 'PNG'
     scene.render.image_settings.quality=93

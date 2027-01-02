@@ -23,7 +23,7 @@ VENT, WOOD, BARK = 'CampusVent', 'Cedar', 'GardenBark'
 LEAF, TIP, BLOOM, REED = 'CanopyGreen', 'CanopyTip', 'Scarlet', 'Reed'
 PLUME, BILL, FOAM = 'Plumage', 'Vermilion', 'Wake'
 TURF = 'RangeMat'
-PANE, FRAME = 'GardenGlass', 'GardenAlloy'
+PANE, FRAME, FILM = 'GardenGlass', 'GardenAlloy', 'GardenFilm'
 rng = Random(7512)
 links, walls = {},[]
 terrain = json.loads((f.ROOT/'.work/bamin-ground.json').read_text())
@@ -683,14 +683,100 @@ def glass_frame():
     return b
 
 
-def greenhouses():
-    group='Glasshouse'
-    # Fit the centreline to the two long edges of OSM way 1503330503.
-    ring=terrain['glasshouse']
+# OSM way 1503330502. Local X points towards the east doors. The
+# stretched film and linked galvanised hoops follow the same arc.
+span,run,eave=4.975,15,2.05
+arch=[(span*sin(i*pi/20),eave+2.6*cos(i*pi/20)) for i in range(-10,11)]
+
+
+def tunnel_rib():
+    b=f.Batch()
+    b.sweep(FRAME,[(0,-span,.14)]+[(0,v,h) for v,h in arch]+[(0,span,.14)],.042,n=6)
+    b.box(FRAME,0,0,eave+.29,.046,2*span-.18,.046)
+    for s in (-1,1):
+        b.bar(FRAME,(0,s*span,1.47),(0,s*(span-.83),eave+.29),.042,.042)
+        b.box(VENT,0,s*span,.31,.087,.096,.36)
+    return b
+
+
+def tunnel_shell():
+    b=f.Batch()
+    b.box(STONE,0,0,-.39,2*run,2*span,1.06)
+    # Continuous normals over the membrane. The end panels have sharp seams.
+    verts=[(x,v,h) for v,h in arch for x in (-run,run)]
+    b.add(FILM,verts,[(i,i+1,i+3,i+2) for i in range(0,len(verts)-2,2)],smooth=True)
+    for v,h in arch[5:20:5]:
+        b.box(FRAME,0,v,h-.02,2*run,.065,.055)
+    for s in (-1,1):
+        b.tr=f.local(angle=0 if s==1 else pi)
+        # Roll-up side screen with a low splash strip and a take-up tube.
+        b.panel(PANE,[(-run,-span,.45),(run,-span,.45),(run,-span,eave),(-run,-span,eave)])
+        b.box(VENT,0,-span+.02,.315,2*run,.061,.35)
+        b.box(PLASTER,0,-span-.018,eave-.096,2*run,.101,.23)
+        for h in (.49,1.23,eave):
+            b.box(FRAME,0,-span,h,2*run,.085,.066)
+        b.bar(FRAME,(-run,-span,.49),(-run+2,-span,eave),.045,.045)
+        b.bar(FRAME,(run,-span,.49),(run-2,-span,eave),.045,.045)
+        # Each end faces outwards. Leave an opening in the east screen
+        # for the two sliding leaves, avoiding overlapping panes.
+        b.panel(FILM,[(run,v,h) for v,h in reversed(arch)])
+        b.box(FRAME,run,0,eave,.084,2*span,.082)
+        for a,c in ([(-span,-1.14),(1.14,span)] if s==1 else [(-span,span)]):
+            b.panel(PANE,[(run,a,.14),(run,c,.14),(run,c,eave),(run,a,eave)])
+            for h in (.45,1.21):
+                b.box(FRAME,run,(a+c)/2,h,.072,c-a,.062)
+            b.box(VENT,run-.025,(a+c)/2,.285,.061,c-a,.29)
+        for i in (-4,-2,2,4):
+            v,h=arch[10+i]
+            b.box(FRAME,run,v,(h+.14)/2,.077,.076,h-.14)
+        # Vent above the doors and a bank of louvres at the far end.
+        width=1.68 if s==1 else 3.12
+        b.box(VENT,run+.012,0,3.33,.094,width,1.03)
+        for j in range(8):
+            b.box(FRAME,run+.096,0,2.9+.124*j,.18,width+.09,.043,(0,.32,0))
+        for v in (-width/2,0,width/2):
+            b.box(FRAME,run+.11,v,3.33,.16,.051,1.08)
+        # Cultivation beds seen through the lower strip of mesh.
+        for v in (1.64,3.63):
+            b.box(STONE,0,v,.349,26,1.34,.42)
+            b.box(LEAF,0,v,.63,25.8,1.23,.19)
+            for j in range(13):
+                b.sphere(TIP if j%3 else LEAF,2*j-12,v,.71,.98,.55,.18+.06*(j%3),n=6,k=3)
+    b.tr=None
+    b.box(VENT,run+.07,0,2.16,.15,4.8,.115)
+    for s in (-1,1):
+        v=.57*s
+        b.box(FILM,run+.051,v,1.135,.045,1.14,1.99)
+        for h in (.18,1.01,2.075):
+            b.box(FRAME,run+.078,v,h,.08,1.14,.064)
+        for jamb in (.038,1.105):
+            b.box(FRAME,run+.08,s*jamb,1.135,.087,.067,2.02)
+        b.box(VENT,run+.19,s*.161,1.19,.036,.048,.36)
+        for h in (1.03,1.35):
+            b.box(VENT,run+.135,s*.161,h,.11,.044,.04)
+    return b
+
+
+def greenhouse_axis(ring):
+    # Fit the centreline between the midpoints of the two gables.
     x=sum(p[0] for p in ring)/4
     w=-sum(p[1] for p in ring)/4
     theta=atan2(ring[0][1]+ring[1][1]-ring[2][1]-ring[3][1],
                 ring[2][0]+ring[3][0]-ring[0][0]-ring[1][0])
+    return x,w,theta
+
+
+def greenhouses():
+    group='Glasshouse'
+    x,w,theta=greenhouse_axis(terrain['tunnelFootprint'])
+    y=pads['GrowTunnel']
+    place(group,'GrowTunnel',tunnel_shell,x,w,y,theta)
+    for i in range(16):
+        u=(2*i-15)*(run-.04)/15
+        place(group,'GrowTunnelRib',tunnel_rib,x+u*cos(theta),w+u*sin(theta),y,theta)
+
+    ring=terrain['glasshouse']
+    x,w,theta=greenhouse_axis(ring)
     y=pads[group]
     place(group,'GlassRange',glass_frame,x,w,y,theta)
     for i in range(-2,3):
@@ -777,12 +863,17 @@ def garden():
                 place('Pond','Reeds',reeds,a,b,terrain['level']+.091,rng.uniform(0,pi))
             else:
                 place('Pond','ShoreStone',boulder,a,b,terrain['level']+.042,atan2(w-v,x-u))
+    # The tunnel replaces the very first tree. Generate each species at
+    # its original turn in the random sequence, even if its first site is clear.
+    trees={}
     for i,(x,w,y) in enumerate(terrain['planting']):
         k=i%3
+        angle=rng.uniform(0,2*pi)
+        if k not in trees:
+            trees[k]=tree(k)
         if terrain['clear'][i]:
-            rng.uniform(0,2*pi)  # preserve the rotation of every following tree
             continue
-        place('Hillside','Tree'+str(k),lambda:tree(k),x,w,y,rng.uniform(0,2*pi))
+        place('Hillside','Tree'+str(k),lambda:trees[k],x,w,y,angle)
         wall(x,w,.41,.41,5)
 
 
@@ -841,10 +932,11 @@ def build():
                 LEAF:'446834',TIP:'70893d',BLOOM:'df5123',REED:'98a941',
                 PLUME:'272935',BILL:'d7381f',FOAM:'b4dfe4',TURF:'21613f',
                 PANE:('6eabb7',.2,.21),FRAME:('bbc5cb',.36,.45),
-                'Rooflight':('476977',.21,.38)})
-    pane=B.data.materials[PANE]
-    pane.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value=.44
-    pane.surface_render_method='BLENDED'
+                FILM:('f2f3ee',.51,0),'Rooflight':('476977',.21,.38)})
+    for name,alpha in ((PANE,.44),(FILM,.84)):
+        pane=B.data.materials[name]
+        pane.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value=alpha
+        pane.surface_render_method='BLENDED'
     labs()
     place('Engineering','Ramp',ramp,0,0,pads['Engineering'],0)
     garden()

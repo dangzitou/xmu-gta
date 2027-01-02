@@ -846,7 +846,7 @@
         "--quantize-texcoord",
         "16"
       ],
-      "origin": "Original Bamin waterfront, labs, supply station, garden glasshouses, driving range and hillside landscaping. Greenhouse form from XMU's 2021 photo series. Plan estimates from OpenStreetMap contributors (ODbL). Station area and height from XMU's project summary (refs/来源.md).",
+      "origin": "Original Bamin waterfront, labs, supply station, garden glasshouses and polytunnel, driving range and hillside landscaping. Greenhouse form from XMU's 2021 photo series. Plan estimates from OpenStreetMap contributors (ODbL). Station area and height from XMU's project summary (refs/来源.md).",
       "license": "Project-original geometry and plants, ODbL-1.0 for derived plan data",
       "usedBy": [
         "src/scene/bamin.ts"
